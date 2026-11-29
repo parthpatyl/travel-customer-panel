@@ -77,7 +77,7 @@ export default function FeaturedPackages({ packages = [], onViewPackage, setting
       id: 'default-1',
       title: 'Craft Your Bespoke Journey',
       subtitle: 'Tell us your dream destinations and let our expert planners design a tailor-made luxury itinerary just for you.',
-      imageUrl: `${API_URL}/assets/unsplash-featured.jpg`,
+      imageUrl: '/assets/unsplash-featured.webp',
       buttonText: 'Request Custom Quote',
       targetPage: 'booking'
     }

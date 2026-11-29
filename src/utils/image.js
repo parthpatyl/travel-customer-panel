@@ -23,7 +23,22 @@ export function getImgUrl(url, fallback = DEFAULT_FALLBACK_IMAGE) {
     return url
   }
   const cleanPath = url.startsWith('/') ? url : `/${url}`
-  return `${API_URL}${cleanPath}`
+
+  // Only route uploaded user assets (with timestamp prefix e.g. /assets/178...) to the backend API
+  if (cleanPath.startsWith('/assets/') && /^\/assets\/\d{10,}-/.test(cleanPath)) {
+    return `${API_URL}${cleanPath}`
+  }
+
+  // Auto-upgrade static assets to .webp if available
+  if (cleanPath.startsWith('/assets/unsplash-') && (cleanPath.endsWith('.jpg') || cleanPath.endsWith('.png'))) {
+    return cleanPath.replace(/\.(jpg|png)$/, '.webp')
+  }
+  if (cleanPath === '/photo-1506929562872-bb421503ef21.jpeg') {
+    return '/assets/hero-tropical.webp'
+  }
+
+  // All other static assets are served directly from the frontend static host / CDN
+  return cleanPath
 }
 
 /**

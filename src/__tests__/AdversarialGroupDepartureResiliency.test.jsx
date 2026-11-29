@@ -407,8 +407,8 @@ describe('Adversarial Group Departure & Resiliency Stress Tests', () => {
           page: 'booking',
           pkgId: 'pkg-golden',
           departureId: 'dep-deep-link-101',
-          departureDate: '2026-11-20',
-          returnDate: '2026-11-26',
+          departureDate: '2026-12-20',
+          returnDate: '2026-12-26',
           priceModifier: 3500,
           region: 'India',
           search: ''
@@ -419,7 +419,7 @@ describe('Adversarial Group Departure & Resiliency Stress Tests', () => {
 
       // Verify BookingPage is rendered with selected group departure details
       expect(await screen.findByText(/Golden Triangle Heritage/i)).toBeInTheDocument();
-      expect(screen.getByText(/20\/11\/2026 → 26\/11\/2026/i)).toBeInTheDocument();
+      expect(screen.getByText(/20\/12\/2026 → 26\/12\/2026/i)).toBeInTheDocument();
 
       // Submit form and verify priceModifier is reflected in payload and confirmation screen
       fireEvent.change(screen.getByPlaceholderText(/e\.g\. Jane Doe/i), { target: { value: 'Alice Smith' } });
@@ -448,8 +448,8 @@ describe('Adversarial Group Departure & Resiliency Stress Tests', () => {
 
       expect(postPayload).toEqual(expect.objectContaining({
         departureId: 'dep-deep-link-101',
-        startDate: '2026-11-20',
-        endDate: '2026-11-26'
+        startDate: '2026-12-20',
+        endDate: '2026-12-26'
       }));
       expect(postPayload).not.toHaveProperty('priceModifier');
 

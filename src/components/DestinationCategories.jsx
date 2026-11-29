@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { ArrowRight } from 'lucide-react'
+import { getImgUrl } from '../utils/image'
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000'
 
@@ -14,22 +15,21 @@ const REGION_FALLBACKS = {
 }
 
 export const DEFAULT_DESTINATION_CATEGORIES = [
-  { id: 'switzerland', name: 'Switzerland', region: 'Europe', search: 'Switzerland', image: `${API_URL}/assets/unsplash-swiss-alps.jpg`, fallback: 'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=300&q=75' },
+  { id: 'switzerland', name: 'Switzerland', region: 'Europe', search: 'Switzerland', image: '/assets/unsplash-swiss-alps.webp', fallback: 'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=300&q=75' },
   { id: 'japan', name: 'Japan', region: 'Asia', search: 'Japan', image: 'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=300&q=75', fallback: REGION_FALLBACKS.asia },
-  { id: 'dubai', name: 'Dubai & UAE', region: 'Middle East', search: 'Dubai', image: `${API_URL}/assets/unsplash-dubai.jpg`, fallback: REGION_FALLBACKS['middle-east'] },
-  { id: 'bali', name: 'Bali & Indo', region: 'Asia', search: 'Bali', image: `${API_URL}/assets/unsplash-bali.jpg`, fallback: REGION_FALLBACKS.asia },
-  { id: 'greece', name: 'Greece', region: 'Europe', search: 'Greece', image: `${API_URL}/assets/unsplash-greece.jpg`, fallback: REGION_FALLBACKS.europe },
-  { id: 'italy', name: 'Italy & Amalfi', region: 'Europe', search: 'Italy', image: `${API_URL}/assets/unsplash-amalfi.jpg`, fallback: REGION_FALLBACKS.europe },
+  { id: 'dubai', name: 'Dubai & UAE', region: 'Middle East', search: 'Dubai', image: '/assets/unsplash-dubai.webp', fallback: REGION_FALLBACKS['middle-east'] },
+  { id: 'bali', name: 'Bali & Indo', region: 'Asia', search: 'Bali', image: '/assets/unsplash-bali.webp', fallback: REGION_FALLBACKS.asia },
+  { id: 'greece', name: 'Greece', region: 'Europe', search: 'Greece', image: '/assets/unsplash-greece.webp', fallback: REGION_FALLBACKS.europe },
+  { id: 'italy', name: 'Italy & Amalfi', region: 'Europe', search: 'Italy', image: '/assets/unsplash-amalfi.webp', fallback: REGION_FALLBACKS.europe },
   { id: 'iceland', name: 'Iceland', region: 'Europe', search: 'Iceland', image: 'https://images.unsplash.com/photo-1509316975850-ff9c5deb0cd9?auto=format&fit=crop&w=300&q=75', fallback: REGION_FALLBACKS.europe },
-  { id: 'kashmir', name: 'Kashmir, India', region: 'India', search: 'Kashmir', image: `${API_URL}/assets/unsplash-kashmir.png`, fallback: REGION_FALLBACKS.asia },
-  { id: 'africa', name: 'Serengeti Safari', region: 'Africa', search: 'Safari', image: `${API_URL}/assets/unsplash-african-safari.jpg`, fallback: REGION_FALLBACKS.africa },
-  { id: 'vietnam', name: 'Vietnam', region: 'Asia', search: 'Vietnam', image: `${API_URL}/assets/unsplash-pkg-card.jpg`, fallback: REGION_FALLBACKS.asia }
+  { id: 'kashmir', name: 'Kashmir, India', region: 'India', search: 'Kashmir', image: '/assets/unsplash-kashmir.webp', fallback: REGION_FALLBACKS.asia },
+  { id: 'africa', name: 'Serengeti Safari', region: 'Africa', search: 'Safari', image: '/assets/unsplash-african-safari.webp', fallback: REGION_FALLBACKS.africa },
+  { id: 'vietnam', name: 'Vietnam', region: 'Asia', search: 'Vietnam', image: '/assets/unsplash-pkg-card.webp', fallback: REGION_FALLBACKS.asia }
 ]
 
 function getSafeImageUrl(img) {
   if (!img) return REGION_FALLBACKS.europe
-  if (img.startsWith('http')) return img
-  return `${API_URL}${img.startsWith('/') ? '' : '/'}${img}`
+  return getImgUrl(img, REGION_FALLBACKS.europe)
 }
 
 export default function DestinationCategories({ onExplore }) {

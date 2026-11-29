@@ -273,8 +273,8 @@ describe('Empirical Challenger: Milestone 1 Gen 2 & Milestone 2 Stress Test Suit
       price: 75000,
       slots: { total: 20, booked: 5 },
       departureId: 'dep-101',
-      departureDate: '2026-11-15',
-      returnDate: '2026-11-20'
+      departureDate: '2026-12-15',
+      returnDate: '2026-12-20'
     }
 
     it('submits inquiry successfully without any passport field and verifies API invocation', async () => {

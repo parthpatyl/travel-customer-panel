@@ -1,26 +1,35 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, lazy, Suspense } from 'react'
 import Navbar from './components/Navbar'
 import HeroSection from './components/HeroSection'
 import FeaturedPackages from './components/FeaturedPackages'
 import TestimonialsSection from './components/TestimonialsSection'
 import Footer from './components/Footer'
-import DestinationsPage from './components/DestinationsPage'
 import DestinationCategories from './components/DestinationCategories'
-import PackageDetail from './components/PackageDetail'
-import AboutPage from './components/AboutPage'
-import BookingPage from './components/BookingPage'
-import LuxuryExperiences from './components/LuxuryExperiences'
-import CorporateTours from './components/CorporateTours'
 import UpcomingTrips from './components/UpcomingTrips'
-import EnquiryPage from './components/EnquiryPage'
 import SpecialityCategories from './components/SpecialityCategories'
-import GiftCardsPage from './components/GiftCardsPage'
-import TripStoriesPage from './components/TripStoriesPage'
 import staticPackages from './data/packages'
 import { fallbackTestimonials } from './data/fallbackData'
 import { updatePageMeta } from './utils/meta'
 import { handleImageError, DEFAULT_HERO_IMAGE } from './utils/image'
 import { Compass } from 'lucide-react'
+
+// Route-level Code Splitting for non-home pages
+const DestinationsPage = lazy(() => import('./components/DestinationsPage'))
+const PackageDetail = lazy(() => import('./components/PackageDetail'))
+const AboutPage = lazy(() => import('./components/AboutPage'))
+const BookingPage = lazy(() => import('./components/BookingPage'))
+const LuxuryExperiences = lazy(() => import('./components/LuxuryExperiences'))
+const CorporateTours = lazy(() => import('./components/CorporateTours'))
+const EnquiryPage = lazy(() => import('./components/EnquiryPage'))
+const GiftCardsPage = lazy(() => import('./components/GiftCardsPage'))
+const TripStoriesPage = lazy(() => import('./components/TripStoriesPage'))
+
+const PageLoader = () => (
+  <div className="min-h-[50vh] flex flex-col items-center justify-center py-28 text-center px-4 animate-fade-in">
+    <div className="w-10 h-10 border-3 border-amber-600 border-t-transparent rounded-full animate-spin mb-4" />
+    <span className="text-xs uppercase tracking-widest font-semibold text-stone-500">Loading experience...</span>
+  </div>
+)
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000'
 
@@ -167,46 +176,80 @@ function App() {
     }
   })
 
-  // Load dynamic data from backend API with localStorage caching
+  // Load dynamic data with Cache-First 1-Hour TTL and non-blocking parallel SWR
   useEffect(() => {
+    const CACHE_TTL_MS = 60 * 60 * 1000 // 1 hour
+    let lastFetch = null
+    try {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        lastFetch = window.localStorage.getItem('kraft_customer_cache_timestamp')
+      }
+    } catch (_err) {
+      // ignore
+    }
+
+    // If cache is fresh (< 1 hour old), skip all network requests entirely for instantaneous load
+    if (lastFetch && Date.now() - Number(lastFetch) < CACHE_TTL_MS) {
+      return
+    }
+
     const loadDynamicData = async () => {
-      const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+      const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000'
+      const controller = new AbortController()
+      const timeoutId = setTimeout(() => controller.abort(), 3500) // 3.5s timeout prevents sleeping Render hangs
+
       try {
-        const pkgRes = await fetch(`${API_URL}/api/packages`)
-        if (pkgRes.ok) {
-          const pkgData = await pkgRes.json()
+        const [pkgRes, testRes, settingsRes, statsRes] = await Promise.allSettled([
+          fetch(`${API_URL}/api/packages`, { signal: controller.signal }),
+          fetch(`${API_URL}/api/testimonials?status=approved`, { signal: controller.signal }),
+          fetch(`${API_URL}/api/settings`, { signal: controller.signal }),
+          fetch(`${API_URL}/api/stats`, { signal: controller.signal })
+        ])
+
+        clearTimeout(timeoutId)
+        let anySuccess = false
+
+        if (pkgRes.status === 'fulfilled' && pkgRes.value.ok) {
+          const pkgData = await pkgRes.value.json()
           if (Array.isArray(pkgData) && pkgData.length > 0) {
             setPackages(pkgData)
-            try { localStorage.setItem('kraft_customer_packages', JSON.stringify(pkgData)) } catch {}
+            try { localStorage.setItem('kraft_customer_packages', JSON.stringify(pkgData)) } catch (_e) { /* ignore */ }
+            anySuccess = true
           }
         }
 
-        const testRes = await fetch(`${API_URL}/api/testimonials?status=approved`)
-        if (testRes.ok) {
-          const testData = await testRes.json()
+        if (testRes.status === 'fulfilled' && testRes.value.ok) {
+          const testData = await testRes.value.json()
           if (Array.isArray(testData) && testData.length > 0) {
             setTestimonials(testData)
-            try { localStorage.setItem('kraft_customer_testimonials', JSON.stringify(testData)) } catch {}
+            try { localStorage.setItem('kraft_customer_testimonials', JSON.stringify(testData)) } catch (_e) { /* ignore */ }
+            anySuccess = true
           }
         }
 
-        const settingsRes = await fetch(`${API_URL}/api/settings`)
-        if (settingsRes.ok) {
-          const settingsData = await settingsRes.json()
+        if (settingsRes.status === 'fulfilled' && settingsRes.value.ok) {
+          const settingsData = await settingsRes.value.json()
           setSettings(settingsData)
-          try { localStorage.setItem('kraft_customer_settings', JSON.stringify(settingsData)) } catch {}
+          try { localStorage.setItem('kraft_customer_settings', JSON.stringify(settingsData)) } catch (_e) { /* ignore */ }
+          anySuccess = true
         }
 
-        const statsRes = await fetch(`${API_URL}/api/stats`)
-        if (statsRes.ok) {
-          const statsData = await statsRes.json()
+        if (statsRes.status === 'fulfilled' && statsRes.value.ok) {
+          const statsData = await statsRes.value.json()
           setStats(statsData)
-          try { localStorage.setItem('kraft_customer_stats', JSON.stringify(statsData)) } catch {}
+          try { localStorage.setItem('kraft_customer_stats', JSON.stringify(statsData)) } catch (_e) { /* ignore */ }
+          anySuccess = true
+        }
+
+        if (anySuccess) {
+          try { localStorage.setItem('kraft_customer_cache_timestamp', Date.now().toString()) } catch (_e) { /* ignore */ }
         }
       } catch (err) {
-        console.warn('Backend API connection failed, using cached/static fallbacks:', err)
+        clearTimeout(timeoutId)
+        console.warn('Backend API connection timed out or failed, using cached/static fallbacks:', err)
       }
     }
+
     loadDynamicData()
   }, [])
 
@@ -462,7 +505,7 @@ function App() {
                         ? (settings.ctaSection.bgImage.startsWith('http') || settings.ctaSection.bgImage.startsWith('data:')
                             ? settings.ctaSection.bgImage
                             : `${API_URL}${settings.ctaSection.bgImage.startsWith('/') ? '' : '/'}${settings.ctaSection.bgImage}`)
-                        : `${API_URL}/assets/unsplash-app-hero.jpg`
+                        : '/assets/unsplash-app-hero.webp'
                     }
                     alt="CTA background image"
                     className="w-full h-full object-cover opacity-40"
@@ -496,88 +539,90 @@ function App() {
           </div>
         )}
 
-        {activePage === 'destinations' && (
-          <DestinationsPage
-            packages={packages}
-            onViewPackage={handleViewPackage}
-            initialRegion={initialRegion}
-            initialSearch={initialSearch}
-            onBook={() => navigate('booking')}
-          />
-        )}
-
-        {activePage === 'about' && <AboutPage onBook={handleBook} />}
-
-        {activePage === 'luxury' && (
-          <LuxuryExperiences onViewPackage={handleViewPackage} onBook={handleBook} />
-        )}
-
-        {activePage === 'corporate' && (
-          <CorporateTours onNavigate={(page, pkg, region, search) => navigate(page, pkg, region, search)} />
-        )}
-
-        {activePage === 'group-tours' && (
-          <UpcomingTrips onBook={handleBook} onViewPackage={handleViewPackage} />
-        )}
-
-        {activePage === 'booking' && (
-          <BookingPage
-            key={selectedPackage ? `${selectedPackage.id}-${selectedPackage.departureId || ''}` : 'booking-custom'}
-            packages={packages}
-            selectedPackage={selectedPackage}
-          />
-        )}
-
-        {activePage === 'detail' && (
-          selectedPackage ? (
-            <PackageDetail
-              pkg={selectedPackage}
-              onBack={handleExplore}
-              onBook={handleBook}
-              settings={settings}
+        <Suspense fallback={<PageLoader />}>
+          {activePage === 'destinations' && (
+            <DestinationsPage
+              packages={packages}
+              onViewPackage={handleViewPackage}
+              initialRegion={initialRegion}
+              initialSearch={initialSearch}
+              onBook={() => navigate('booking')}
             />
-          ) : isPkgLoading ? (
-            <div className="py-32 text-center max-w-md mx-auto px-4">
-              <div className="w-10 h-10 mx-auto mb-4 border-3 border-amber-600 border-t-transparent rounded-full animate-spin" />
-              <p className="text-xs font-semibold text-stone-500 uppercase tracking-widest">Loading luxury journey details...</p>
-            </div>
-          ) : (
-            <div className="py-24 text-center max-w-lg mx-auto px-4 animate-fade-in">
-              <div className="w-16 h-16 mx-auto mb-4 bg-amber-50 text-amber-600 rounded-full flex items-center justify-center">
-                <Compass className="w-8 h-8" />
+          )}
+
+          {activePage === 'about' && <AboutPage onBook={handleBook} />}
+
+          {activePage === 'luxury' && (
+            <LuxuryExperiences onViewPackage={handleViewPackage} onBook={handleBook} />
+          )}
+
+          {activePage === 'corporate' && (
+            <CorporateTours onNavigate={(page, pkg, region, search) => navigate(page, pkg, region, search)} />
+          )}
+
+          {activePage === 'group-tours' && (
+            <UpcomingTrips onBook={handleBook} onViewPackage={handleViewPackage} />
+          )}
+
+          {activePage === 'booking' && (
+            <BookingPage
+              key={selectedPackage ? `${selectedPackage.id}-${selectedPackage.departureId || ''}` : 'booking-custom'}
+              packages={packages}
+              selectedPackage={selectedPackage}
+            />
+          )}
+
+          {activePage === 'detail' && (
+            selectedPackage ? (
+              <PackageDetail
+                pkg={selectedPackage}
+                onBack={handleExplore}
+                onBook={handleBook}
+                settings={settings}
+              />
+            ) : isPkgLoading ? (
+              <div className="py-32 text-center max-w-md mx-auto px-4">
+                <div className="w-10 h-10 mx-auto mb-4 border-3 border-amber-600 border-t-transparent rounded-full animate-spin" />
+                <p className="text-xs font-semibold text-stone-500 uppercase tracking-widest">Loading luxury journey details...</p>
               </div>
-              <h2 className="font-display text-2xl text-stone-900 mb-2">Package Not Found</h2>
-              <p className="text-sm text-stone-500 mb-6 font-light">
-                The package link you followed may have expired or is unavailable. Explore all our handcrafted destinations to find your next luxury escape.
-              </p>
-              <button
-                onClick={() => handleExplore('All')}
-                className="px-6 py-3 bg-amber-600 hover:bg-amber-500 text-white rounded-full text-xs font-semibold shadow-md transition-all cursor-pointer"
-              >
-                Browse All Destinations
-              </button>
-            </div>
-          )
-        )}
+            ) : (
+              <div className="py-24 text-center max-w-lg mx-auto px-4 animate-fade-in">
+                <div className="w-16 h-16 mx-auto mb-4 bg-amber-50 text-amber-600 rounded-full flex items-center justify-center">
+                  <Compass className="w-8 h-8" />
+                </div>
+                <h2 className="font-display text-2xl text-stone-900 mb-2">Package Not Found</h2>
+                <p className="text-sm text-stone-500 mb-6 font-light">
+                  The package link you followed may have expired or is unavailable. Explore all our handcrafted destinations to find your next luxury escape.
+                </p>
+                <button
+                  onClick={() => handleExplore('All')}
+                  className="px-6 py-3 bg-amber-600 hover:bg-amber-500 text-white rounded-full text-xs font-semibold shadow-md transition-all cursor-pointer"
+                >
+                  Browse All Destinations
+                </button>
+              </div>
+            )
+          )}
 
-        {activePage === 'enquiry' && selectedEnquiryId && (
-          <EnquiryPage
-            enquiryId={selectedEnquiryId}
-            onBackToHome={() => navigate('home')}
-          />
-        )}
+          {activePage === 'enquiry' && selectedEnquiryId && (
+            <EnquiryPage
+              enquiryId={selectedEnquiryId}
+              onBackToHome={() => navigate('home')}
+            />
+          )}
 
-        {activePage === 'giftcards' && (
-          <GiftCardsPage onNavigate={(page, pkg, region, search) => navigate(page, pkg, region, search)} />
-        )}
+          {activePage === 'giftcards' && (
+            <GiftCardsPage onNavigate={(page, pkg, region, search) => navigate(page, pkg, region, search)} />
+          )}
 
-        {activePage === 'gallery' && (
-          <TripStoriesPage
-            testimonials={testimonials}
-            packages={packages}
-            onStorySubmitted={(newStory) => setTestimonials(prev => [newStory, ...prev])}
-          />
-        )}
+          {activePage === 'gallery' && (
+            <TripStoriesPage
+              testimonials={testimonials}
+              packages={packages}
+              onStorySubmitted={(newStory) => setTestimonials(prev => [newStory, ...prev])}
+            />
+          )}
+        </Suspense>
       </main>
 
       {/* Footer Branding & Links */}

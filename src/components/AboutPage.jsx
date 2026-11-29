@@ -57,8 +57,8 @@ export default function AboutPage() {
     }
   ]
 
-  const heroBg = banner.bgImage ? getImgUrl(banner.bgImage) : `${API_URL}/assets/unsplash-about-hero.jpg`
-  const philosophyImg = philosophy.image ? getImgUrl(philosophy.image) : `${API_URL}/assets/unsplash-about-section.jpg`
+  const heroBg = banner.bgImage ? getImgUrl(banner.bgImage) : '/assets/unsplash-about-hero.webp'
+  const philosophyImg = philosophy.image ? getImgUrl(philosophy.image) : '/assets/unsplash-about-section.webp'
 
   return (
     <section className="bg-[#FDFCF7]">

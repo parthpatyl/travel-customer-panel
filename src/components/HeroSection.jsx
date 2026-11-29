@@ -1,34 +1,31 @@
 import { useState, useEffect } from 'react'
 import { Compass, CalendarRange, Sparkles, Globe, MapPin, Award, Heart, ChevronLeft, ChevronRight } from 'lucide-react'
-
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000'
+import { getImgUrl as resolveImgUrl } from '../utils/image'
 
 const getImgUrl = (url) => {
-  if (!url) return '/photo-1506929562872-bb421503ef21.jpeg'
-  if (url.startsWith('http://') || url.startsWith('https://') || url.startsWith('data:')) return url
-  if (url.startsWith('/assets/')) return `${API_URL}${url}`
-  return url
+  if (!url) return '/assets/hero-tropical.webp'
+  return resolveImgUrl(url)
 }
 
 const DEFAULT_HERO_SLIDES = [
   {
-    url: '/photo-1506929562872-bb421503ef21.jpeg',
+    url: '/assets/hero-tropical.webp',
     caption: 'Tropical Paradise & Private Overwater Villas'
   },
   {
-    url: `${API_URL}/assets/unsplash-swiss-alps.jpg`,
+    url: '/assets/unsplash-swiss-alps.webp',
     caption: 'Swiss Alps & Majestic Alpine Peaks'
   },
   {
-    url: `${API_URL}/assets/unsplash-dubai.jpg`,
+    url: '/assets/unsplash-dubai.webp',
     caption: 'Dubai & Arabian Desert Splendour'
   },
   {
-    url: `${API_URL}/assets/unsplash-greece.jpg`,
+    url: '/assets/unsplash-greece.webp',
     caption: 'Santorini & Mediterranean Sea Breezes'
   },
   {
-    url: `${API_URL}/assets/unsplash-bali.jpg`,
+    url: '/assets/unsplash-bali.webp',
     caption: 'Bali & Southeast Asian Tranquility'
   }
 ]
@@ -101,8 +98,11 @@ export default function HeroSection({ onExplore, onBook, heroSettings }) {
                 src={slide.url}
                 alt={slide.caption || 'Luxury travel destination'}
                 className="w-full h-full object-cover scale-100 transform transition-transform duration-10000 ease-out"
+                fetchPriority={idx === 0 ? 'high' : 'auto'}
+                loading={idx === 0 ? 'eager' : 'lazy'}
+                decoding={idx === 0 ? 'sync' : 'async'}
                 onError={(e) => {
-                  e.currentTarget.src = '/photo-1506929562872-bb421503ef21.jpeg'
+                  e.currentTarget.src = '/assets/hero-tropical.webp'
                 }}
               />
             </div>
