@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { formatINR, formatUSD } from '../utils/currency'
-import { API_URL, getImgUrl, handleImageError, DEFAULT_HERO_IMAGE } from '../utils/image'
+import { API_URL, getImgUrl, DEFAULT_HERO_IMAGE } from '../utils/image'
+import OptimizedImage from './OptimizedImage'
 import {
   ArrowLeft, Check, CheckCircle2, X, Phone, Mail, Clock, Globe, Flame,
   MapPin, Hotel, Compass, User, Car, Plane, Ship, Printer, Share2,
@@ -486,10 +487,16 @@ export default function PackageDetail({ pkg, onBook, settings = {}, onBack }) {
     <section className="bg-[#FDFCF7] pb-24">
       {/* Hero Header */}
       <div className="relative h-[47vh] md:h-[55vh] overflow-hidden">
-        <img
-          src={imgUrl(pkg.heroImage)}
-          onError={(e) => handleImageError(e, DEFAULT_HERO_IMAGE)}
+        <OptimizedImage
+          src={pkg.heroImage}
+          fallback={DEFAULT_HERO_IMAGE}
           alt={pkg.name}
+          width={1920}
+          quality={85}
+          sizes="100vw"
+          loading="eager"
+          fetchPriority="high"
+          disablePlaceholder
           className="w-full h-full object-cover"
         />
         {/* Gradient overlays */}

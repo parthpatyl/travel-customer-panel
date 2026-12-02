@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { X, Star, Trash2, Camera, User, MapPin, Compass, CheckCircle } from 'lucide-react'
 import { validateName, validateRating } from '../utils/validation'
+import OptimizedImage from './OptimizedImage'
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000'
 
@@ -348,13 +349,9 @@ export default function SubmitStoryModal({ isOpen, onClose, packages = [], onSuc
               {/* Uploaded Thumbnails Grid */}
               {images.length > 0 && (
                 <div className="grid grid-cols-3 sm:grid-cols-6 gap-3 mt-3">
-                  {images.map((imgUrl, idx) => {
-                    const fullSrc = imgUrl.startsWith('http') || imgUrl.startsWith('data:')
-                      ? imgUrl
-                      : `${API_URL}${imgUrl.startsWith('/') ? '' : '/'}${imgUrl}`
-                    return (
+                  {images.map((imgUrl, idx) => (
                       <div key={idx} className="relative group aspect-square rounded-xl overflow-hidden border border-stone-200 shadow-sm bg-stone-100">
-                        <img src={fullSrc} alt={`Trip photo ${idx + 1}`} className="w-full h-full object-cover" />
+                        <OptimizedImage src={imgUrl} alt={`Trip photo ${idx + 1}`} width={320} sizes="120px" className="w-full h-full object-cover" />
                         <button
                           type="button"
                           onClick={() => handleRemoveImage(idx)}
@@ -364,8 +361,7 @@ export default function SubmitStoryModal({ isOpen, onClose, packages = [], onSuc
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
                       </div>
-                    )
-                  })}
+                  ))}
                 </div>
               )}
             </div>

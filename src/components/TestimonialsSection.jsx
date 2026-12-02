@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { Star, ChevronLeft, ChevronRight, X, BadgeCheck } from 'lucide-react'
-import { getImgUrl, handleImageError, DEFAULT_FALLBACK_IMAGE } from '../utils/image'
+import { DEFAULT_FALLBACK_IMAGE } from '../utils/image'
+import OptimizedImage from './OptimizedImage'
 
 const DEFAULT_AVATAR = 'data:image/svg+xml,' + encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#e4d5c5" rx="50"/><circle cx="50" cy="38" r="18" fill="#d4c4b5"/><path d="M20 80c0-18 13-32 30-32s30 14 30 32" fill="#d4c4b5"/></svg>'
@@ -119,7 +120,6 @@ export default function TestimonialsSection({ testimonials = [], onNavigate }) {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 animate-fade-in-up">
           {displayedReviews.map((t, idx) => {
             const imageList = parseImageList(t.images)
-            const avatarSrc = t.avatar ? getImgUrl(t.avatar, DEFAULT_AVATAR) : DEFAULT_AVATAR
 
             return (
               <figure
@@ -161,12 +161,13 @@ export default function TestimonialsSection({ testimonials = [], onNavigate }) {
                           className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden bg-stone-100 border border-stone-200 shrink-0 cursor-pointer hover:opacity-90 transition-opacity focus:outline-none focus:ring-2 focus:ring-amber-500"
                           aria-label={`View photo ${imgIdx + 1} from ${t.name || 'guest'}'s trip`}
                         >
-                          <img
-                            src={getImgUrl(url, DEFAULT_FALLBACK_IMAGE)}
+                          <OptimizedImage
+                            src={url}
+                            fallback={DEFAULT_FALLBACK_IMAGE}
                             alt={`Photo from ${t.name || 'guest'}'s review`}
-                            onError={(e) => handleImageError(e, DEFAULT_FALLBACK_IMAGE)}
+                            width={320}
+                            sizes="80px"
                             className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
-                            loading="lazy"
                           />
                         </button>
                       ))}
@@ -190,12 +191,13 @@ export default function TestimonialsSection({ testimonials = [], onNavigate }) {
 
                 {/* Reviewer Details */}
                 <figcaption className="flex items-center gap-3 pt-4 border-t border-stone-100 mt-auto">
-                  <img
-                    src={avatarSrc}
+                  <OptimizedImage
+                    src={t.avatar || DEFAULT_AVATAR}
+                    fallback={DEFAULT_AVATAR}
                     alt={`${t.name || 'Guest'} avatar`}
-                    onError={(e) => handleImageError(e, DEFAULT_AVATAR)}
+                    width={320}
+                    sizes="44px"
                     className="w-11 h-11 rounded-full object-cover border border-stone-200/80 shrink-0"
-                    loading="lazy"
                   />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-2">
@@ -270,9 +272,12 @@ export default function TestimonialsSection({ testimonials = [], onNavigate }) {
               </button>
             </>
           )}
-          <img
-            src={getImgUrl(lightbox[slideIndex], DEFAULT_FALLBACK_IMAGE)}
+          <OptimizedImage
+            src={lightbox[slideIndex]}
+            fallback={DEFAULT_FALLBACK_IMAGE}
             alt={`Photo ${slideIndex + 1}`}
+            width={1200}
+            loading="eager"
             className="max-h-[85vh] max-w-[90vw] object-contain rounded-lg shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           />

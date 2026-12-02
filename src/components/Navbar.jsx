@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef } from 'react'
-import logo from '../assets/logo.png'
+import logo from '../assets/logo.webp'
 import { Menu, X, CalendarDays, Search, PhoneCall, Compass, MapPin, ArrowRight, Sparkles } from 'lucide-react'
 import MegaNavBar from './MegaNavBar'
+import OptimizedImage from './OptimizedImage'
 import { useAgencySettings } from '../context/AgencyContext'
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000'
@@ -112,7 +113,7 @@ export default function Navbar({ activePage, onNavigate, settings = {} }) {
               aria-label="Kraft Your Trip home"
             >
               <div className="w-9 h-9 rounded-lg overflow-hidden flex items-center justify-center shadow-md border border-stone-700 bg-white">
-                <img src={logo} alt="KRAFT YOUR TRIP Logo" className="w-full h-full object-contain p-0.5" />
+                <OptimizedImage src={logo} alt="KRAFT YOUR TRIP Logo" loading="eager" decoding="sync" disablePlaceholder vercelOptimize={false} className="w-full h-full object-contain p-0.5" />
               </div>
               <div className="flex flex-col items-start leading-none">
                 <span className="text-sm font-bold tracking-[0.05em] text-white uppercase group-hover:text-amber-400 transition-colors leading-none">
@@ -235,11 +236,13 @@ export default function Navbar({ activePage, onNavigate, settings = {} }) {
                               >
                                 <div className="flex items-center gap-3 min-w-0 pr-2">
                                   <div className="w-10 h-10 rounded-lg bg-stone-100 overflow-hidden shrink-0 border border-stone-200">
-                                    <img
+                                    <OptimizedImage
                                       src={pkg.cardImage || pkg.heroImage}
                                       alt={pkg.name}
+                                      width={320}
+                                      sizes="40px"
+                                      fallback="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=400&q=80"
                                       className="w-full h-full object-cover"
-                                      onError={(e) => { e.target.src = 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=400&q=80' }}
                                     />
                                   </div>
                                   <div className="min-w-0">
@@ -319,7 +322,7 @@ export default function Navbar({ activePage, onNavigate, settings = {} }) {
               aria-label="Kraft Your Trip home"
             >
               <div className="w-8 h-8 rounded-lg overflow-hidden flex items-center justify-center border border-stone-700 bg-white">
-                <img src={logo} alt="KRAFT YOUR TRIP Logo" className="w-full h-full object-contain p-0.5" />
+                <OptimizedImage src={logo} alt="KRAFT YOUR TRIP Logo" loading="eager" decoding="sync" disablePlaceholder vercelOptimize={false} className="w-full h-full object-contain p-0.5" />
               </div>
               <span className="text-sm font-bold tracking-[0.04em] text-white uppercase leading-none">
                 {agencyName}
@@ -356,7 +359,7 @@ export default function Navbar({ activePage, onNavigate, settings = {} }) {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
               <div className="w-9 h-9 rounded-lg overflow-hidden border border-stone-700 bg-white">
-                <img src={logo} alt="Logo" className="w-full h-full object-contain p-0.5" />
+                <OptimizedImage src={logo} alt="Logo" loading="eager" disablePlaceholder vercelOptimize={false} className="w-full h-full object-contain p-0.5" />
               </div>
               <div>
                 <span className="block text-sm font-bold text-white uppercase leading-none">

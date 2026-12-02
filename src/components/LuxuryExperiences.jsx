@@ -1,10 +1,9 @@
 import { useState, useEffect } from 'react'
 import { ArrowRight, Sparkles, Search } from 'lucide-react'
 import { formatINR, formatUSD } from '../utils/currency'
-import { API_URL, getImgUrl, handleImageError } from '../utils/image'
+import { API_URL } from '../utils/image'
+import OptimizedImage from './OptimizedImage'
 import Markdown from 'react-markdown'
-
-const imgUrl = getImgUrl
 
 const MarkdownInline = ({ children, className }) => (
   <Markdown
@@ -120,10 +119,11 @@ export default function LuxuryExperiences({ onViewPackage, onBook }) {
                 style={{ animationDelay: `${i * 80}ms` }}
               >
                 <div className="relative aspect-[4/3] w-full overflow-hidden shrink-0 bg-stone-100">
-                  <img
-                    src={imgUrl(pkg.cardImage)}
-                    onError={handleImageError}
+                  <OptimizedImage
+                    src={pkg.cardImage}
                     alt={pkg.name}
+                    width={640}
+                    sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-stone-950/30 via-transparent to-transparent" />

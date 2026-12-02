@@ -2,10 +2,9 @@ import { useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { Printer, X, Check, CheckCircle2, Phone, Mail, MapPin, Hotel, Compass, User, Car, Plane, Ship } from 'lucide-react'
 import { formatINR, formatUSD } from '../utils/currency'
-import { getImgUrl, handleImageError, DEFAULT_HERO_IMAGE } from '../utils/image'
+import { DEFAULT_HERO_IMAGE } from '../utils/image'
+import OptimizedImage from './OptimizedImage'
 import { SmartMarkdown, SmartMarkdownInline, flattenBulletedItems } from '../utils/markdownUtils'
-
-const imgUrl = (url) => getImgUrl(url, DEFAULT_HERO_IMAGE)
 
 export default function PackageBrochureModal({ pkg, isOpen, onClose, settings = {} }) {
   useEffect(() => {
@@ -115,10 +114,12 @@ export default function PackageBrochureModal({ pkg, isOpen, onClose, settings = 
             {/* Package Title Banner */}
             <div className="relative rounded-2xl overflow-hidden border border-stone-200 shadow-sm bg-stone-900 text-white min-h-[100px] flex flex-col justify-end p-4">
               {pkg.heroImage && (
-                <img
-                  src={imgUrl(pkg.heroImage)}
-                  onError={(e) => handleImageError(e, DEFAULT_HERO_IMAGE)}
+                <OptimizedImage
+                  src={pkg.heroImage}
+                  fallback={DEFAULT_HERO_IMAGE}
                   alt={pkg.name}
+                  width={1200}
+                  loading="eager"
                   className="absolute inset-0 w-full h-full object-cover opacity-40 mix-blend-overlay"
                 />
               )}

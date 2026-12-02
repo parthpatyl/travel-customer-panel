@@ -5,11 +5,11 @@ import { formatINR } from '../utils/currency'
 import { SmartMarkdown } from '../utils/markdownUtils'
 import PackageBrochureModal from './PackageBrochureModal'
 import ItineraryDownloadLeadModal from './ItineraryDownloadLeadModal'
-import corporateHero from '../assets/corporate-hero.jpg'
+import OptimizedImage from './OptimizedImage'
+import { API_URL, getImgUrl } from '../utils/image'
+import corporateHero from '../assets/corporate-hero.webp'
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000'
-
-const imgUrl = (url) => url ? (url.startsWith('http') ? url : `${API_URL}${url}`) : ''
+const imgUrl = getImgUrl
 
 export default function CorporateTours({ onNavigate }) {
   const [packages, setPackages] = useState([])
@@ -193,7 +193,7 @@ export default function CorporateTours({ onNavigate }) {
                   <div>
                     {pkg.image_url && (
                       <div className="h-48 overflow-hidden relative">
-                        <img src={imgUrl(pkg.image_url)} alt={pkg.destination} className="w-full h-full object-cover" />
+                        <OptimizedImage src={pkg.image_url} alt={pkg.destination} width={640} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="w-full h-full object-cover" />
                         {pkg.itinerary && pkg.itinerary.length > 0 && (
                           <div className="absolute top-3 right-3 bg-stone-900/80 backdrop-blur-sm text-white px-2.5 py-1 rounded-full text-[11px] font-bold flex items-center gap-1 shadow-sm">
                             <Calendar className="w-3 h-3 text-amber-400" />
@@ -254,7 +254,7 @@ export default function CorporateTours({ onNavigate }) {
             <div className="relative bg-stone-950 text-white px-6 py-6 sm:px-10 sm:py-8 shrink-0 overflow-hidden border-b border-stone-800">
               {selectedItineraryPkg.image_url && (
                 <div className="absolute inset-0 opacity-20 pointer-events-none">
-                  <img src={imgUrl(selectedItineraryPkg.image_url)} alt="" className="w-full h-full object-cover" />
+                  <OptimizedImage src={selectedItineraryPkg.image_url} alt="" width={1200} loading="eager" className="w-full h-full object-cover" />
                 </div>
               )}
               <div className="relative z-10 max-w-6xl mx-auto flex justify-between items-start gap-6 w-full">
@@ -447,7 +447,7 @@ export default function CorporateTours({ onNavigate }) {
                       </div>
                       <div className="flex items-center gap-3">
                         {t.avatar && (
-                          <img src={imgUrl(t.avatar)} alt={t.name} className="w-10 h-10 rounded-full object-cover" />
+                          <OptimizedImage src={t.avatar} alt={t.name} width={320} sizes="40px" className="w-10 h-10 rounded-full object-cover" />
                         )}
                         <div>
                           <p className="font-semibold text-slate-900">{t.name}</p>
@@ -503,7 +503,7 @@ export default function CorporateTours({ onNavigate }) {
               {clients.map((client) => (
                 <div key={client.id} className="flex flex-col items-center gap-2">
                   {client.logo_url ? (
-                    <img src={imgUrl(client.logo_url)} alt={client.name} className="h-12 object-contain grayscale opacity-60 hover:grayscale-0 hover:opacity-100 transition-all" />
+                    <OptimizedImage src={client.logo_url} alt={client.name} width={320} sizes="160px" className="h-12 object-contain grayscale opacity-60 hover:grayscale-0 hover:opacity-100 transition-all" />
                   ) : (
                     <div className="w-24 h-12 bg-gray-100 rounded flex items-center justify-center text-xs text-gray-400 font-medium">
                       {client.name}

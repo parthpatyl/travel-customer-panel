@@ -10,7 +10,8 @@ import SpecialityCategories from './components/SpecialityCategories'
 import staticPackages from './data/packages'
 import { fallbackTestimonials } from './data/fallbackData'
 import { updatePageMeta } from './utils/meta'
-import { handleImageError, DEFAULT_HERO_IMAGE } from './utils/image'
+import { DEFAULT_HERO_IMAGE } from './utils/image'
+import OptimizedImage from './components/OptimizedImage'
 import { Compass } from 'lucide-react'
 
 // Route-level Code Splitting for non-home pages
@@ -499,17 +500,13 @@ function App() {
             {isSectionVisible('cta') && (
               <section className="py-20 sm:py-24 text-center relative overflow-hidden bg-stone-900 text-white">
                 <div className="absolute inset-0">
-                  <img
-                    src={
-                      settings.ctaSection?.bgImage
-                        ? (settings.ctaSection.bgImage.startsWith('http') || settings.ctaSection.bgImage.startsWith('data:')
-                            ? settings.ctaSection.bgImage
-                            : `${API_URL}${settings.ctaSection.bgImage.startsWith('/') ? '' : '/'}${settings.ctaSection.bgImage}`)
-                        : '/assets/unsplash-app-hero.webp'
-                    }
+                  <OptimizedImage
+                    src={settings.ctaSection?.bgImage || '/assets/unsplash-app-hero.webp'}
+                    fallback={DEFAULT_HERO_IMAGE}
                     alt="CTA background image"
+                    width={1920}
+                    sizes="100vw"
                     className="w-full h-full object-cover opacity-40"
-                    onError={(e) => handleImageError(e, DEFAULT_HERO_IMAGE)}
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-stone-950 via-stone-950/50 to-transparent" />
                   <div className="absolute inset-0 bg-gradient-to-r from-stone-950/50 via-transparent to-stone-950/50" />

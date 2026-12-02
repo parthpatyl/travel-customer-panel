@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Compass, CalendarRange, Sparkles, Globe, MapPin, Award, Heart, ChevronLeft, ChevronRight } from 'lucide-react'
 import { getImgUrl as resolveImgUrl } from '../utils/image'
+import OptimizedImage from './OptimizedImage'
 
 const getImgUrl = (url) => {
   if (!url) return '/assets/hero-tropical.webp'
@@ -94,16 +95,18 @@ export default function HeroSection({ onExplore, onBook, heroSettings }) {
                 isActive ? 'opacity-100 z-0' : 'opacity-0 -z-10 pointer-events-none'
               }`}
             >
-              <img
+              <OptimizedImage
                 src={slide.url}
+                fallback="/assets/hero-tropical.webp"
                 alt={slide.caption || 'Luxury travel destination'}
+                width={1920}
+                quality={85}
+                sizes="100vw"
                 className="w-full h-full object-cover scale-100 transform transition-transform duration-10000 ease-out"
                 fetchPriority={idx === 0 ? 'high' : 'auto'}
                 loading={idx === 0 ? 'eager' : 'lazy'}
                 decoding={idx === 0 ? 'sync' : 'async'}
-                onError={(e) => {
-                  e.currentTarget.src = '/assets/hero-tropical.webp'
-                }}
+                disablePlaceholder={idx === 0}
               />
             </div>
           )

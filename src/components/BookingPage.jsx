@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { formatINR } from '../utils/currency'
-import { API_URL, getImgUrl, handleImageError } from '../utils/image'
+import { API_URL, getImgUrl } from '../utils/image'
+import OptimizedImage from './OptimizedImage'
 import { BadgeCheck, Calendar, Users, Compass, MessageSquare, Sparkles, ChevronDown, ChevronUp, AlertTriangle, AlertCircle, CheckCircle2, Search, Plus, Minus, ArrowRight, X } from 'lucide-react'
 import { parsePhoneNumber } from 'libphonenumber-js'
 import PhoneInput from './PhoneInput'
@@ -9,11 +10,11 @@ import { getDefaultDialCode } from '../utils/dialCodes'
 import { validateEmail, validatePhone, validateName, validateGuests } from '../utils/validation'
 
 const BESPOKE_DESTINATIONS_DEFAULTS = [
-  { id: 'custom-maldives', name: 'Maldives Overwater Villas', region: 'Indian Ocean', image: '/assets/unsplash-maldives.jpg' },
-  { id: 'custom-kyoto', name: 'Kyoto Ancient Temples & Ryokans', region: 'Asia', image: '/assets/unsplash-kyoto.jpg' },
-  { id: 'custom-swiss-alps', name: 'Swiss Alps Luxury Chalet', region: 'Europe', image: '/assets/unsplash-swiss-alps.jpg' },
-  { id: 'custom-amalfi', name: 'Amalfi Coast Villa & Yachting', region: 'Europe', image: '/assets/unsplash-amalfi.jpg' },
-  { id: 'custom-serengeti', name: 'Serengeti Safari & Flying Lodge', region: 'Africa', image: '/assets/unsplash-safari.jpg' }
+  { id: 'custom-maldives', name: 'Maldives Overwater Villas', region: 'Indian Ocean', image: '/assets/unsplash-maldives.webp' },
+  { id: 'custom-kyoto', name: 'Kyoto Ancient Temples & Ryokans', region: 'Asia', image: '/assets/unsplash-kyoto.webp' },
+  { id: 'custom-swiss-alps', name: 'Swiss Alps Luxury Chalet', region: 'Europe', image: '/assets/unsplash-swiss-alps.webp' },
+  { id: 'custom-amalfi', name: 'Amalfi Coast Villa & Yachting', region: 'Europe', image: '/assets/unsplash-amalfi.webp' },
+  { id: 'custom-serengeti', name: 'Serengeti Safari & Flying Lodge', region: 'Africa', image: '/assets/unsplash-safari.webp' }
 ]
 
 const DIETARY_OPTIONS = ['None', 'Vegetarian', 'Vegan', 'Gluten-Free', 'Halal', 'Kosher', 'No Preference']
@@ -578,7 +579,7 @@ ${formData.notes || 'No special requests specified.'}
         name: p.name,
         subtitle: `${p.nights || 'Multi-day'} Corporate Event`,
         badge: 'Corporate',
-        image: getImgUrl('/assets/corporate-hero.jpg')
+        image: getImgUrl('/assets/corporate-hero.webp')
       }))
       list.push({
         id: 'custom-other',
@@ -892,10 +893,11 @@ ${formData.notes || 'No special requests specified.'}
                         >
                           <div className="flex items-center gap-3 overflow-hidden">
                             {opt.image ? (
-                              <img
+                              <OptimizedImage
                                 src={opt.image}
                                 alt={opt.name}
-                                onError={handleImageError}
+                                width={320}
+                                sizes="40px"
                                 className="w-10 h-10 rounded-lg object-cover shrink-0 border border-stone-200"
                               />
                             ) : (

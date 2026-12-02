@@ -3,12 +3,12 @@ import { createPortal } from 'react-dom'
 import { CalendarDays, MapPin, Users, ArrowRight, Calendar, X, Download } from 'lucide-react'
 import { formatINR } from '../utils/currency'
 import { SmartMarkdown } from '../utils/markdownUtils'
-import { handleImageError, DEFAULT_FALLBACK_IMAGE } from '../utils/image'
+import { DEFAULT_FALLBACK_IMAGE } from '../utils/image'
+import OptimizedImage from './OptimizedImage'
 import PackageBrochureModal from './PackageBrochureModal'
 import ItineraryDownloadLeadModal from './ItineraryDownloadLeadModal'
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000'
-const imgUrl = (url) => url?.startsWith('http') ? url : `${API_URL}${url || ''}`
 
 function formatDate(dateStr) {
   if (!dateStr) return ''
@@ -236,12 +236,13 @@ export default function UpcomingTrips({ onBook, onViewPackage }) {
               >
                 {/* 1. Card Top Image with Badges */}
                 <div className="relative aspect-[16/10] w-full overflow-hidden bg-stone-100 shrink-0">
-                  <img
-                    src={imgUrl(dep.packageCardImage || dep.cardImage || depPkg?.cardImage || '/assets/unsplash-pkg-card.jpg')}
+                  <OptimizedImage
+                    src={dep.packageCardImage || dep.cardImage || depPkg?.cardImage || '/assets/unsplash-pkg-card.webp'}
+                    fallback={DEFAULT_FALLBACK_IMAGE}
                     alt={packageTitle}
+                    width={640}
+                    sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    loading="lazy"
-                    onError={(e) => handleImageError(e, DEFAULT_FALLBACK_IMAGE)}
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-stone-950/70 via-stone-950/20 to-transparent" />
 
@@ -404,7 +405,7 @@ export default function UpcomingTrips({ onBook, onViewPackage }) {
             <div className="bg-stone-900 text-white px-5 py-4 sm:px-6 sm:py-5 shrink-0 relative overflow-hidden">
               {selectedDepartureItinerary.dep.packageCardImage && (
                 <div className="absolute inset-0 opacity-20 pointer-events-none">
-                  <img src={imgUrl(selectedDepartureItinerary.dep.packageCardImage)} alt="" className="w-full h-full object-cover" />
+                  <OptimizedImage src={selectedDepartureItinerary.dep.packageCardImage} alt="" width={1200} loading="eager" className="w-full h-full object-cover" />
                 </div>
               )}
               <div className="relative z-10 flex justify-between items-start gap-4">

@@ -1,4 +1,5 @@
-import logo from '../assets/logo.png'
+import logo from '../assets/logo.webp'
+import OptimizedImage from './OptimizedImage'
 import { MapPin, Phone, Mail, Clock } from 'lucide-react'
 import { useAgencySettings } from '../context/AgencyContext'
 
@@ -68,7 +69,7 @@ export default function Footer({ onNavigate }) {
             aria-label="Home"
           >
             <div className="w-11 h-11 rounded-xl overflow-hidden flex items-center justify-center bg-white shadow-md border border-stone-700/60 transition-transform duration-300 group-hover:scale-105">
-              <img src={logo} alt="Logo" className="w-full h-full object-contain p-1" />
+              <OptimizedImage src={logo} alt="Logo" disablePlaceholder vercelOptimize={false} className="w-full h-full object-contain p-1" />
             </div>
             <div className="text-left">
               <h3 className="text-base font-bold tracking-[0.05em] text-white uppercase leading-tight group-hover:text-amber-400 transition-colors">

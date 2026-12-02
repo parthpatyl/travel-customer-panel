@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { ArrowRight } from 'lucide-react'
-import { getImgUrl } from '../utils/image'
+import OptimizedImage from './OptimizedImage'
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000'
 
@@ -26,11 +26,6 @@ export const DEFAULT_DESTINATION_CATEGORIES = [
   { id: 'africa', name: 'Serengeti Safari', region: 'Africa', search: 'Safari', image: '/assets/unsplash-african-safari.webp', fallback: REGION_FALLBACKS.africa },
   { id: 'vietnam', name: 'Vietnam', region: 'Asia', search: 'Vietnam', image: '/assets/unsplash-pkg-card.webp', fallback: REGION_FALLBACKS.asia }
 ]
-
-function getSafeImageUrl(img) {
-  if (!img) return REGION_FALLBACKS.europe
-  return getImgUrl(img, REGION_FALLBACKS.europe)
-}
 
 export default function DestinationCategories({ onExplore }) {
   const [destinations, setDestinations] = useState(DEFAULT_DESTINATION_CATEGORIES)
@@ -110,8 +105,8 @@ export default function DestinationCategories({ onExplore }) {
             {destinations.map((dest, index) => {
               const dynamicCount = loading ? undefined : (tourCounts[dest.region] ?? 0)
               const countBadge = dest.tourCount || (dynamicCount !== undefined ? `${dynamicCount} ${dynamicCount === 1 ? 'tour' : 'tours'}` : undefined)
-              const img = getSafeImageUrl(dest.image)
               const fallback = dest.fallback || REGION_FALLBACKS[dest.region?.toLowerCase()] || REGION_FALLBACKS.europe
+              const img = dest.image || fallback
 
               return (
                 <button
@@ -124,15 +119,13 @@ export default function DestinationCategories({ onExplore }) {
                   {/* ── Circular image wrapper (prevents ring clipping / crescents) ── */}
                   <div className="p-[3px] rounded-full border-2 border-transparent group-hover:border-[#1A1A2E] transition-all duration-300">
                     <div className="relative w-[80px] h-[80px] sm:w-[96px] sm:h-[96px] rounded-full overflow-hidden bg-stone-100 shadow-md shadow-stone-200/60 ring-1 ring-stone-200/80 transition-all duration-400">
-                      <img
+                      <OptimizedImage
                         src={img}
+                        fallback={fallback}
                         alt={`${dest.name} travel destinations`}
+                        width={320}
+                        sizes="96px"
                         className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
-                        loading="lazy"
-                        onError={(e) => {
-                          e.currentTarget.onerror = null
-                          e.currentTarget.src = fallback
-                        }}
                       />
                       <div className="absolute inset-0 bg-stone-900/0 group-hover:bg-stone-900/10 transition-colors duration-400 rounded-full" />
 

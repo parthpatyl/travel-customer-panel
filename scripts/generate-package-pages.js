@@ -38,14 +38,15 @@ async function fetchPackages() {
 }
 
 function resolveImageUrl(img) {
-  if (!img) return `${SITE_URL}/logo.png`
+  if (!img) return `${SITE_URL}/logo.webp`
   if (img.startsWith('http://') || img.startsWith('https://')) return img
   const clean = img.startsWith('/') ? img : `/${img}`
-  // If it points to an asset upload, it's served by backend
-  if (clean.startsWith('/assets/')) {
+  // Only legacy timestamped uploads point to backend
+  if (/^\/assets\/\d{10,}-/.test(clean)) {
     return `${API_URL}${clean}`
   }
-  return `${SITE_URL}${clean}`
+  const webpPath = clean.replace(/\.(png|jpe?g)$/i, '.webp')
+  return `${SITE_URL}${webpPath}`
 }
 
 function escapeHtml(str) {

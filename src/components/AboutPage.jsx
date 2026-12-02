@@ -1,8 +1,7 @@
 import { Sparkles, Compass, Sliders, PhoneCall, ShieldCheck, HeartHandshake, Award } from 'lucide-react'
 import { useAgencySettings } from '../context/AgencyContext'
-import { getImgUrl, handleImageError, DEFAULT_HERO_IMAGE, DEFAULT_FALLBACK_IMAGE } from '../utils/image'
-
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000'
+import { DEFAULT_HERO_IMAGE, DEFAULT_FALLBACK_IMAGE } from '../utils/image'
+import OptimizedImage from './OptimizedImage'
 
 const ICON_MAP = {
   Sparkles,
@@ -23,7 +22,7 @@ export default function AboutPage() {
     badge: 'Our Story',
     title: 'Curating bespoke travel',
     description: `Every journey with ${agencyName} is designed as an original work—combining private access, vetted local guides, and seamless concierge support.`,
-    bgImage: '/assets/unsplash-about-hero.jpg'
+    bgImage: '/assets/unsplash-about-hero.webp'
   }
 
   const philosophy = about.philosophy || {
@@ -31,7 +30,7 @@ export default function AboutPage() {
     heading: 'Bespoke travel, curated down to the finest detail.',
     p1: "Real travel luxury lies in peace of mind, deep local connection, and frictionless logistics from doorstep to destination.",
     p2: "Whether it is exploring Kyoto's historic shrines in traditional dress, trekking the alpine trails facing the Matterhorn, or floating in a private overwater bungalow in the Maldives, our specialists spend months designing, testing, and perfecting each detail to guarantee a perfect trip.",
-    image: '/assets/unsplash-about-section.jpg'
+    image: '/assets/unsplash-about-section.webp'
   }
 
   const valuesData = about.values || [
@@ -57,19 +56,22 @@ export default function AboutPage() {
     }
   ]
 
-  const heroBg = banner.bgImage ? getImgUrl(banner.bgImage) : '/assets/unsplash-about-hero.webp'
-  const philosophyImg = philosophy.image ? getImgUrl(philosophy.image) : '/assets/unsplash-about-section.webp'
+  const heroBg = banner.bgImage || '/assets/unsplash-about-hero.webp'
+  const philosophyImg = philosophy.image || '/assets/unsplash-about-section.webp'
 
   return (
     <section className="bg-[#FDFCF7]">
       {/* Banner */}
       <div className="relative py-20 sm:py-28 bg-stone-900 overflow-hidden flex items-center justify-center">
         <div className="absolute inset-0">
-          <img
+          <OptimizedImage
             src={heroBg}
+            fallback={DEFAULT_HERO_IMAGE}
             alt="Scenic mountain peaks banner"
+            width={1920}
+            loading="eager"
+            fetchPriority="high"
             className="w-full h-full object-cover opacity-50"
-            onError={(e) => handleImageError(e, DEFAULT_HERO_IMAGE)}
           />
           <div className="absolute inset-0 bg-gradient-to-b from-stone-900/40 via-stone-900/20 to-stone-900/70" />
         </div>
@@ -109,11 +111,13 @@ export default function AboutPage() {
             )}
           </div>
           <div className="relative rounded-2xl overflow-hidden shadow-2xl aspect-[4/5] lg:aspect-square animate-fade-in-up delay-100">
-            <img
+            <OptimizedImage
               src={philosophyImg}
+              fallback={DEFAULT_FALLBACK_IMAGE}
               alt="Travel design roadmap"
+              width={828}
+              sizes="(min-width: 1024px) 50vw, 100vw"
               className="w-full h-full object-cover"
-              onError={(e) => handleImageError(e, DEFAULT_FALLBACK_IMAGE)}
             />
           </div>
         </div>

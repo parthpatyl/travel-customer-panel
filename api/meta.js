@@ -2,13 +2,14 @@ const API_URL = process.env.VITE_API_URL || 'https://kraft-backend-ndss.onrender
 const SITE_URL = 'https://www.kraftyourtrip.com'
 
 function resolveImageUrl(img) {
-  if (!img) return `${SITE_URL}/logo.png`
+  if (!img) return `${SITE_URL}/logo.webp`
   if (img.startsWith('http://') || img.startsWith('https://')) return img
   const clean = img.startsWith('/') ? img : `/${img}`
-  if (clean.startsWith('/assets/')) {
+  if (/^\/assets\/\d{10,}-/.test(clean)) {
     return `${API_URL}${clean}`
   }
-  return `${SITE_URL}${clean}`
+  const webpPath = clean.replace(/\.(png|jpe?g)$/i, '.webp')
+  return `${SITE_URL}${webpPath}`
 }
 
 function escapeHtml(str) {

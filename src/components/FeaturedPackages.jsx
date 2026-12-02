@@ -1,10 +1,8 @@
 import { useState, useEffect } from 'react'
 import { formatINR, formatUSD } from '../utils/currency'
-import { API_URL, getImgUrl, handleImageError } from '../utils/image'
+import OptimizedImage from './OptimizedImage'
 import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react'
 import Markdown from 'react-markdown'
-
-const imgUrl = getImgUrl
 
 const MarkdownInline = ({ children, className }) => (
   <Markdown
@@ -149,11 +147,13 @@ export default function FeaturedPackages({ packages = [], onViewPackage, setting
                 aria-label={`View offer: ${offer.title}`}
               >
                 {/* Background Image with hover zoom and error fallback */}
-                <img
-                  src={imgUrl(offer.imageUrl)}
+                <OptimizedImage
+                  src={offer.imageUrl}
                   alt={offer.title}
+                  width={1200}
+                  sizes="(min-width: 1024px) 1200px, 100vw"
+                  loading={index === 0 ? 'eager' : 'lazy'}
                   className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                  onError={handleImageError}
                 />
                 {/* Gradient Overlay */}
                 <div className="absolute inset-0 bg-gradient-to-r from-stone-950/85 via-stone-950/45 to-transparent" />
@@ -241,12 +241,11 @@ export default function FeaturedPackages({ packages = [], onViewPackage, setting
               >
                 {/* Image */}
                 <div className="relative aspect-[4/3] w-full overflow-hidden shrink-0 bg-stone-100">
-                  <img
-                    src={imgUrl(pkg.cardImage)}
-                    onError={handleImageError}
+                  <OptimizedImage
+                    src={pkg.cardImage}
                     alt={pkg.name}
-                    loading="lazy"
-                    decoding="async"
+                    width={640}
+                    sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-stone-950/30 via-transparent to-transparent" />

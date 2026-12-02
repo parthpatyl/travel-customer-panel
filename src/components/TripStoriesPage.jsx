@@ -1,7 +1,8 @@
 import { useState, useMemo } from 'react'
 import { Star, MapPin, Camera, Filter, Search, PlusCircle, ChevronLeft, ChevronRight, X, Sparkles, Quote } from 'lucide-react'
 import SubmitStoryModal from './SubmitStoryModal'
-import { API_URL, getImgUrl, handleImageError, DEFAULT_FALLBACK_IMAGE, DEFAULT_HERO_IMAGE } from '../utils/image'
+import { getImgUrl, DEFAULT_FALLBACK_IMAGE, DEFAULT_HERO_IMAGE } from '../utils/image'
+import OptimizedImage from './OptimizedImage'
 
 const DEFAULT_AVATAR = 'data:image/svg+xml,' + encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#e4d5c5" rx="50"/><circle cx="50" cy="38" r="18" fill="#d4c4b5"/><path d="M20 80c0-18 13-32 30-32s30 14 30 32" fill="#d4c4b5"/></svg>'
@@ -108,11 +109,14 @@ export default function TripStoriesPage({ testimonials = [], packages = [], onSt
       {/* Hero Banner Section */}
       <section className="relative bg-stone-900 text-white py-16 sm:py-24 overflow-hidden">
         <div className="absolute inset-0">
-          <img
-            src={getImgUrl('/assets/unsplash-app-hero.jpg', DEFAULT_HERO_IMAGE)}
+          <OptimizedImage
+            src="/assets/unsplash-app-hero.webp"
+            fallback={DEFAULT_HERO_IMAGE}
             alt="Trip Stories & Gallery background"
+            width={1920}
+            loading="eager"
+            fetchPriority="high"
             className="w-full h-full object-cover opacity-25"
-            onError={(e) => handleImageError(e, DEFAULT_HERO_IMAGE)}
           />
           <div className="absolute inset-0 bg-gradient-to-t from-stone-950 via-stone-900/80 to-stone-950/90" />
         </div>
@@ -221,10 +225,10 @@ export default function TripStoriesPage({ testimonials = [], packages = [], onSt
           <div className="flex flex-col sm:flex-row items-center gap-4 z-10">
             {/* Stacked traveler avatars */}
             <div className="flex -space-x-3 overflow-hidden p-1">
-              <img className="inline-block h-10 w-10 rounded-full ring-2 ring-stone-900 object-cover" src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=100&q=75" alt="" />
-              <img className="inline-block h-10 w-10 rounded-full ring-2 ring-stone-900 object-cover" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&q=75" alt="" />
-              <img className="inline-block h-10 w-10 rounded-full ring-2 ring-stone-900 object-cover" src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=100&q=75" alt="" />
-              <img className="inline-block h-10 w-10 rounded-full ring-2 ring-stone-900 object-cover" src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=100&q=75" alt="" />
+              <OptimizedImage width={320} sizes="40px" className="inline-block h-10 w-10 rounded-full ring-2 ring-stone-900 object-cover" src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=100&q=75" alt="" />
+              <OptimizedImage width={320} sizes="40px" className="inline-block h-10 w-10 rounded-full ring-2 ring-stone-900 object-cover" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&q=75" alt="" />
+              <OptimizedImage width={320} sizes="40px" className="inline-block h-10 w-10 rounded-full ring-2 ring-stone-900 object-cover" src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=100&q=75" alt="" />
+              <OptimizedImage width={320} sizes="40px" className="inline-block h-10 w-10 rounded-full ring-2 ring-stone-900 object-cover" src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=100&q=75" alt="" />
               <div className="h-10 w-10 rounded-full ring-2 ring-stone-900 bg-amber-600 text-white font-bold text-xs flex items-center justify-center">
                 +340
               </div>
@@ -272,12 +276,13 @@ export default function TripStoriesPage({ testimonials = [], packages = [], onSt
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-center gap-3">
                         {story.avatar ? (
-                          <img
-                            src={getImgUrl(story.avatar, DEFAULT_AVATAR)}
+                          <OptimizedImage
+                            src={story.avatar}
+                            fallback={DEFAULT_AVATAR}
                             alt={story.name || 'Traveler'}
-                            onError={(e) => handleImageError(e, DEFAULT_AVATAR)}
+                            width={320}
+                            sizes="40px"
                             className="w-10 h-10 rounded-full object-cover border-2 border-amber-500/20 shadow-xs"
-                            loading="lazy"
                           />
                         ) : (
                           <div className="w-10 h-10 rounded-full bg-amber-100 text-amber-800 font-semibold flex items-center justify-center text-sm border border-amber-200">
@@ -341,26 +346,24 @@ export default function TripStoriesPage({ testimonials = [], packages = [], onSt
                     {imageList.length > 0 && (
                       <div className="pt-2">
                         <div className={`grid gap-2 ${imageList.length === 1 ? 'grid-cols-1' : 'grid-cols-2'}`}>
-                          {imageList.slice(0, 2).map((imgItem, idx) => {
-                            const fullImgUrl = getImgUrl(imgItem, DEFAULT_FALLBACK_IMAGE)
-                            return (
+                          {imageList.slice(0, 2).map((imgItem, idx) => (
                               <button
                                 key={idx}
                                 type="button"
                                 onClick={() => openLightbox(imageList, idx, `${story.name} — ${story.package || 'Trip Photo'}`)}
                                 className="relative aspect-[4/3] rounded-xl overflow-hidden group/img focus:outline-none focus:ring-2 focus:ring-amber-500 cursor-pointer shadow-2xs border border-stone-200/60"
                               >
-                                <img
-                                  src={fullImgUrl}
+                                <OptimizedImage
+                                  src={imgItem}
+                                  fallback={DEFAULT_FALLBACK_IMAGE}
                                   alt={`Trip photo ${idx + 1}`}
-                                  onError={(e) => handleImageError(e, DEFAULT_FALLBACK_IMAGE)}
+                                  width={640}
+                                  sizes="(min-width: 1280px) 25vw, (min-width: 1024px) 33vw, 50vw"
                                   className="w-full h-full object-cover group-hover/img:scale-105 transition-transform duration-500"
-                                  loading="lazy"
                                 />
                                 <div className="absolute inset-0 bg-stone-900/10 group-hover/img:bg-stone-900/25 transition-colors" />
                               </button>
-                            )
-                          })}
+                          ))}
                         </div>
                       </div>
                     )}
@@ -421,9 +424,12 @@ export default function TripStoriesPage({ testimonials = [], packages = [], onSt
           )}
 
           <div className="max-w-4xl max-h-[85vh] relative flex flex-col items-center justify-center">
-            <img
+            <OptimizedImage
               src={lightbox.images[lightbox.currentIndex]}
+              fallback={DEFAULT_FALLBACK_IMAGE}
               alt="Trip high-res view"
+              width={1200}
+              loading="eager"
               className="max-h-[75vh] w-auto max-w-full object-contain rounded-2xl shadow-2xl"
             />
             <div className="mt-4 text-center text-white">

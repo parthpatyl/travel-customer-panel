@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react'
 import { formatINR, formatUSD } from '../utils/currency'
-import { getImgUrl, handleImageError } from '../utils/image'
+import OptimizedImage from './OptimizedImage'
 import {
   Search,
   SlidersHorizontal,
@@ -13,7 +13,6 @@ import {
 import Markdown from 'react-markdown'
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000'
-const imgUrl = getImgUrl
 
 const MarkdownInline = ({ children, className }) => (
   <Markdown
@@ -578,10 +577,11 @@ export default function DestinationsPage({ packages = [], onViewPackage, initial
                 >
                   {/* Card Image */}
                   <div className="relative aspect-[16/9] sm:aspect-[16/9] lg:aspect-[2.2/1] w-full overflow-hidden shrink-0 bg-stone-100">
-                    <img
-                      src={imgUrl(pkg.cardImage)}
-                      onError={handleImageError}
+                    <OptimizedImage
+                      src={pkg.cardImage}
                       alt={pkg.name}
+                      width={640}
+                      sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-stone-950/30 via-transparent to-transparent" />

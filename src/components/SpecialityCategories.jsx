@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo } from 'react'
 import { ArrowRight, Sparkle } from 'lucide-react'
+import OptimizedImage from './OptimizedImage'
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000'
 
@@ -144,7 +145,7 @@ export default function SpecialityCategories({ packages = [], onSelectCategory }
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5 sm:gap-4 lg:gap-5">
           {categories.filter((cat) => cat.isActive !== false).map((cat, idx) => {
             const count = categoryCounts[cat.id]
-            const imgUrl = cat.imageUrl?.startsWith('http') ? cat.imageUrl : (cat.imageUrl ? `${API_URL}${cat.imageUrl}` : 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=800&q=80')
+            const imgSrc = cat.imageUrl || 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=800&q=80'
 
             return (
               <div
@@ -154,15 +155,13 @@ export default function SpecialityCategories({ packages = [], onSelectCategory }
                 style={{ animationDelay: `${idx * 50}ms` }}
               >
                 {/* Full-card photographic background */}
-                <img
-                  src={imgUrl}
+                <OptimizedImage
+                  src={imgSrc}
+                  fallback="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=800&q=80"
                   alt={cat.name}
+                  width={640}
+                  sizes="(min-width: 768px) 25vw, 50vw"
                   className="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-out"
-                  loading="lazy"
-                  onError={(e) => {
-                    e.currentTarget.onerror = null
-                    e.currentTarget.src = 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=800&q=80'
-                  }}
                 />
 
                 {/* Dark Luxury Gradient Overlay */}
