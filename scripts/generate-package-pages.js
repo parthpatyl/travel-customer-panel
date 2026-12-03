@@ -8,33 +8,29 @@ const rootDir = path.resolve(__dirname, '..')
 const distDir = path.resolve(rootDir, 'dist')
 const indexHtmlPath = path.resolve(distDir, 'index.html')
 
-const API_URL = process.env.VITE_API_URL || 'https://kraft-backend-ndss.onrender.com'
+const API_URL = process.env.VITE_API_URL || process.env.API_URL || ''
 const SITE_URL = 'https://www.kraftyourtrip.com'
 
 async function fetchPackages() {
+  if (!API_URL) {
+    console.warn('[pre-render] VITE_API_URL is not set; skipping static package page generation.')
+    return []
+  }
+
   try {
     const res = await fetch(`${API_URL}/api/packages`)
     if (res.ok) {
       const data = await res.json()
-      if (Array.isArray(data) && data.length > 0) {
+      if (Array.isArray(data)) {
         console.log(`[pre-render] Fetched ${data.length} packages from backend API.`)
         return data
       }
     }
   } catch (err) {
-    console.warn('[pre-render] Could not fetch packages from API, using fallback data:', err.message)
+    console.warn('[pre-render] Could not fetch packages from API:', err.message)
   }
 
-  // Fallback to local static packages
-  try {
-    const staticPackagesModule = await import('../src/data/packages.js')
-    const pkgs = staticPackagesModule.default || []
-    console.log(`[pre-render] Loaded ${pkgs.length} packages from src/data/packages.js.`)
-    return pkgs
-  } catch (err) {
-    console.warn('[pre-render] Fallback package import failed:', err.message)
-    return []
-  }
+  return []
 }
 
 function resolveImageUrl(img) {

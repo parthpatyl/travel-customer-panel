@@ -27,7 +27,8 @@ const AgencyContext = createContext({
 export function AgencyProvider({ children }) {
   const [settings, setSettings] = useState(() => {
     try {
-      const cached = localStorage.getItem('kraft_customer_settings')
+      const cachedApiUrl = localStorage.getItem('kraft_customer_cache_api_url')
+      const cached = cachedApiUrl === API_URL ? localStorage.getItem('kraft_customer_settings') : null
       if (cached) {
         const parsed = JSON.parse(cached)
         return {

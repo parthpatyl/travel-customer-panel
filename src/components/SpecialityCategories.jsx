@@ -87,7 +87,7 @@ export default function SpecialityCategories({ packages = [], onSelectCategory }
     fetch(`${API_URL}/api/speciality-categories`)
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
-        if (Array.isArray(data) && data.length > 0) {
+        if (Array.isArray(data)) {
           const merged = data.map((dbCat) => {
             const defCat = DEFAULT_CATEGORIES.find((c) => c.id === dbCat.id)
             return {

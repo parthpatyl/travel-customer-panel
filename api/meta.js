@@ -1,4 +1,4 @@
-const API_URL = process.env.VITE_API_URL || 'https://kraft-backend-ndss.onrender.com'
+const API_URL = process.env.VITE_API_URL || process.env.API_URL || ''
 const SITE_URL = 'https://www.kraftyourtrip.com'
 
 function resolveImageUrl(img) {
@@ -33,16 +33,18 @@ export default async function handler(req, res) {
   }
 
   let pkg = null
-  try {
-    const response = await fetch(`${API_URL}/api/packages`)
-    if (response.ok) {
-      const packages = await response.json()
-      if (Array.isArray(packages)) {
-        pkg = packages.find(p => p.id?.toLowerCase() === id.toLowerCase())
+  if (API_URL) {
+    try {
+      const response = await fetch(`${API_URL}/api/packages`)
+      if (response.ok) {
+        const packages = await response.json()
+        if (Array.isArray(packages)) {
+          pkg = packages.find(p => p.id?.toLowerCase() === id.toLowerCase())
+        }
       }
+    } catch (err) {
+      console.warn('Failed to fetch package details for crawler:', err.message)
     }
-  } catch (err) {
-    console.warn('Failed to fetch package details for crawler:', err.message)
   }
 
   const pkgTitle = pkg ? `${pkg.name} | ${pkg.duration || ''} - Kraft Your Trip` : 'Kraft Your Trip | Luxury Travel Experiences'

@@ -7,8 +7,6 @@ import Footer from './components/Footer'
 import DestinationCategories from './components/DestinationCategories'
 import UpcomingTrips from './components/UpcomingTrips'
 import SpecialityCategories from './components/SpecialityCategories'
-import staticPackages from './data/packages'
-import { fallbackTestimonials } from './data/fallbackData'
 import { updatePageMeta } from './utils/meta'
 import { DEFAULT_HERO_IMAGE } from './utils/image'
 import OptimizedImage from './components/OptimizedImage'
@@ -104,6 +102,16 @@ function getInitialRoute() {
   return { page: validPages.includes(hash) ? hash : 'home', pkgId: null, enquiryId: null, region: 'All', search: querySearch }
 }
 
+function getValidCustomerCache(key) {
+  try {
+    if (localStorage.getItem('kraft_customer_cache_api_url') !== API_URL) return null
+    const cached = localStorage.getItem(key)
+    return cached ? JSON.parse(cached) : null
+  } catch {
+    return null
+  }
+}
+
 function App() {
   const initialRoute = getInitialRoute()
   const [activePage, setActivePage] = useState(initialRoute.page)
@@ -111,51 +119,22 @@ function App() {
   const [initialRegion, setInitialRegion] = useState(initialRoute.region || 'All')
 
   const [packages, setPackages] = useState(() => {
-    try {
-      const cached = localStorage.getItem('kraft_customer_packages')
-      if (cached) {
-        const parsed = JSON.parse(cached)
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed
-      }
-    } catch {
-      // ignore
-    }
-    return staticPackages
+    const parsed = getValidCustomerCache('kraft_customer_packages')
+    return Array.isArray(parsed) ? parsed : []
   })
 
   const [detailPkgId, setDetailPkgId] = useState(initialRoute.pkgId || null)
-  const [selectedPackage, setSelectedPackage] = useState(() => {
-    if (initialRoute.pkgId) {
-      const q = initialRoute.pkgId.toLowerCase()
-      return staticPackages.find(p => 
-        p.id?.toLowerCase() === q ||
-        p.name?.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') === q
-      ) || null
-    }
-    return null
-  })
-  const [isPkgLoading, setIsPkgLoading] = useState(Boolean(initialRoute.pkgId && !staticPackages.some(p => p.id?.toLowerCase() === initialRoute.pkgId?.toLowerCase())))
+  const [selectedPackage, setSelectedPackage] = useState(null)
+  const [isPkgLoading, setIsPkgLoading] = useState(Boolean(initialRoute.pkgId))
   const [pkgNotFound, setPkgNotFound] = useState(false)
   const [testimonials, setTestimonials] = useState(() => {
-    try {
-      const cached = localStorage.getItem('kraft_customer_testimonials')
-      if (cached) {
-        const parsed = JSON.parse(cached)
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed
-      }
-    } catch {
-      // ignore
-    }
-    return fallbackTestimonials
+    const parsed = getValidCustomerCache('kraft_customer_testimonials')
+    return Array.isArray(parsed) ? parsed : []
   })
   const [initialSearch, setInitialSearch] = useState(initialRoute.search || '')
   const [stats, setStats] = useState(() => {
-    try {
-      const cached = localStorage.getItem('kraft_customer_stats')
-      if (cached) return JSON.parse(cached)
-    } catch {
-      // ignore
-    }
+    const parsed = getValidCustomerCache('kraft_customer_stats')
+    if (parsed && typeof parsed === 'object') return parsed
     return {
       tripsCrafted: '10+',
       satisfaction: '52%',
@@ -163,12 +142,8 @@ function App() {
     }
   })
   const [settings, setSettings] = useState(() => {
-    try {
-      const cached = localStorage.getItem('kraft_customer_settings')
-      if (cached) return JSON.parse(cached)
-    } catch {
-      // ignore
-    }
+    const parsed = getValidCustomerCache('kraft_customer_settings')
+    if (parsed && typeof parsed === 'object') return parsed
     return {
       agencyName: 'KRAFT YOUR TRIP',
       agencyAddress: 'Mumbai, Maharashtra, India',
@@ -177,27 +152,25 @@ function App() {
     }
   })
 
-  // Load dynamic data with Cache-First 1-Hour TTL and non-blocking parallel SWR
+  // Load dynamic data with SWR (instant cache hydration per API_URL + background revalidation)
   useEffect(() => {
-    const CACHE_TTL_MS = 60 * 60 * 1000 // 1 hour
-    let lastFetch = null
     try {
-      if (typeof window !== 'undefined' && window.localStorage) {
-        lastFetch = window.localStorage.getItem('kraft_customer_cache_timestamp')
+      const cachedApiUrl = localStorage.getItem('kraft_customer_cache_api_url')
+      if (cachedApiUrl && cachedApiUrl !== API_URL) {
+        localStorage.removeItem('kraft_customer_packages')
+        localStorage.removeItem('kraft_customer_testimonials')
+        localStorage.removeItem('kraft_customer_stats')
+        localStorage.removeItem('kraft_customer_settings')
+        localStorage.removeItem('kraft_customer_cache_timestamp')
+        localStorage.removeItem('kraft_customer_cache_api_url')
       }
-    } catch (_err) {
+    } catch {
       // ignore
     }
 
-    // If cache is fresh (< 1 hour old), skip all network requests entirely for instantaneous load
-    if (lastFetch && Date.now() - Number(lastFetch) < CACHE_TTL_MS) {
-      return
-    }
-
     const loadDynamicData = async () => {
-      const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000'
       const controller = new AbortController()
-      const timeoutId = setTimeout(() => controller.abort(), 3500) // 3.5s timeout prevents sleeping Render hangs
+      const timeoutId = setTimeout(() => controller.abort(), 5000)
 
       try {
         const [pkgRes, testRes, settingsRes, statsRes] = await Promise.allSettled([
@@ -212,7 +185,7 @@ function App() {
 
         if (pkgRes.status === 'fulfilled' && pkgRes.value.ok) {
           const pkgData = await pkgRes.value.json()
-          if (Array.isArray(pkgData) && pkgData.length > 0) {
+          if (Array.isArray(pkgData)) {
             setPackages(pkgData)
             try { localStorage.setItem('kraft_customer_packages', JSON.stringify(pkgData)) } catch (_e) { /* ignore */ }
             anySuccess = true
@@ -221,7 +194,7 @@ function App() {
 
         if (testRes.status === 'fulfilled' && testRes.value.ok) {
           const testData = await testRes.value.json()
-          if (Array.isArray(testData) && testData.length > 0) {
+          if (Array.isArray(testData)) {
             setTestimonials(testData)
             try { localStorage.setItem('kraft_customer_testimonials', JSON.stringify(testData)) } catch (_e) { /* ignore */ }
             anySuccess = true
@@ -243,11 +216,14 @@ function App() {
         }
 
         if (anySuccess) {
-          try { localStorage.setItem('kraft_customer_cache_timestamp', Date.now().toString()) } catch (_e) { /* ignore */ }
+          try {
+            localStorage.setItem('kraft_customer_cache_timestamp', Date.now().toString())
+            localStorage.setItem('kraft_customer_cache_api_url', API_URL)
+          } catch (_e) { /* ignore */ }
         }
       } catch (err) {
         clearTimeout(timeoutId)
-        console.warn('Backend API connection timed out or failed, using cached/static fallbacks:', err)
+        console.warn('Backend API connection timed out or failed, using cached state:', err)
       }
     }
 

@@ -27,13 +27,10 @@ function getStatusColor(status) {
   }
 }
 
-import { fallbackGroupDepartures } from '../data/fallbackData'
-import defaultPackages from '../data/packages'
-
 export default function UpcomingTrips({ onBook, onViewPackage }) {
-  const [departures, setDepartures] = useState(fallbackGroupDepartures)
-  const [packages, setPackages] = useState(defaultPackages)
-  const [loading, setLoading] = useState(false)
+  const [departures, setDepartures] = useState([])
+  const [packages, setPackages] = useState([])
+  const [loading, setLoading] = useState(true)
   const [statusFilter, setStatusFilter] = useState('all')
   const [selectedDepartureItinerary, setSelectedDepartureItinerary] = useState(null)
   const [leadGateDeparturePkg, setLeadGateDeparturePkg] = useState(null)
@@ -67,13 +64,13 @@ export default function UpcomingTrips({ onBook, onViewPackage }) {
         ])
         if (mounted && depRes.ok) {
           const depData = await depRes.json()
-          if (Array.isArray(depData) && depData.length > 0) {
+          if (Array.isArray(depData)) {
             setDepartures(depData)
           }
         }
         if (mounted && pkgRes.ok) {
           const pkgData = await pkgRes.json()
-          if (Array.isArray(pkgData) && pkgData.length > 0) {
+          if (Array.isArray(pkgData)) {
             setPackages(pkgData)
           }
         }
@@ -195,13 +192,17 @@ export default function UpcomingTrips({ onBook, onViewPackage }) {
         {!loading && filtered.length === 0 && (
           <div className="text-center py-20">
             <CalendarDays className="w-10 h-10 text-stone-300 mx-auto mb-3" />
-            <p className="text-stone-500 text-sm">No departures scheduled for this filter.</p>
-            <button
-              onClick={() => setStatusFilter('all')}
-              className="mt-3 text-amber-700 text-xs font-semibold hover:underline cursor-pointer"
-            >
-              Show All Departures
-            </button>
+            <p className="text-stone-500 text-sm">
+              {statusFilter === 'all' ? 'No group departures scheduled yet.' : 'No departures scheduled for this filter.'}
+            </p>
+            {statusFilter !== 'all' && (
+              <button
+                onClick={() => setStatusFilter('all')}
+                className="mt-3 text-amber-700 text-xs font-semibold hover:underline cursor-pointer"
+              >
+                Show All Departures
+              </button>
+            )}
           </div>
         )}
 

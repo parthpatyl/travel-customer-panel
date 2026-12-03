@@ -35,20 +35,17 @@ export default function DestinationCategories({ onExplore }) {
   const [canScrollRight, setCanScrollRight] = useState(true)
   const scrollRef = useRef(null)
 
-  // Fetch dynamic carousel items from API with graceful fallback
+  // Fetch dynamic carousel items from API
   useEffect(() => {
     fetch(`${API_URL}/api/navigation/carousel`)
       .then(res => res.ok ? res.json() : null)
       .then(data => {
-        if (Array.isArray(data) && data.length > 0) {
-          const activeItems = data.filter(item => item.isActive !== false)
-          if (activeItems.length > 0) {
-            setDestinations(activeItems)
-          }
+        if (Array.isArray(data)) {
+          setDestinations(data.filter(item => item.isActive !== false))
         }
       })
       .catch(() => {
-        // Fall back to static defaults
+        // Keep current state on network failure
       })
   }, [])
 
