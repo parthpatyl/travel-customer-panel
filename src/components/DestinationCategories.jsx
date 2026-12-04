@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useMemo } from 'react'
 import { ArrowRight } from 'lucide-react'
 import OptimizedImage from './OptimizedImage'
 
@@ -16,10 +16,36 @@ const REGION_FALLBACKS = {
 
 export const DEFAULT_DESTINATION_CATEGORIES = []
 
-export default function DestinationCategories({ onExplore }) {
+function countPackagesForDestination(packages, dest) {
+  if (!Array.isArray(packages) || packages.length === 0) return 0
+  const searchTerm = (dest.search || dest.name || '').toLowerCase().trim()
+  const regionTerm = (dest.region || '').toLowerCase().trim()
+  const tokens = searchTerm
+    ? searchTerm.split(/\s*(?:&|\band\b|\/|,)\s*/).map(t => t.trim()).filter(t => t.length > 1)
+    : []
+
+  return packages.filter(pkg => {
+    const haystack = [
+      pkg.name,
+      pkg.description,
+      pkg.region,
+      pkg.category,
+      ...(pkg.highlights || []),
+      ...(pkg.inclusions || [])
+    ].filter(Boolean).join(' ').toLowerCase()
+
+    if (tokens.length > 0) {
+      return tokens.some(t => haystack.includes(t))
+    }
+    if (searchTerm) {
+      return haystack.includes(searchTerm)
+    }
+    return regionTerm ? (pkg.region || '').toLowerCase() === regionTerm || haystack.includes(regionTerm) : false
+  }).length
+}
+
+export default function DestinationCategories({ onExplore, packages = [] }) {
   const [destinations, setDestinations] = useState(DEFAULT_DESTINATION_CATEGORIES)
-  const [tourCounts, setTourCounts] = useState({})
-  const [loading, setLoading] = useState(true)
   const [canScrollLeft, setCanScrollLeft] = useState(false)
   const [canScrollRight, setCanScrollRight] = useState(true)
   const scrollRef = useRef(null)
@@ -38,19 +64,14 @@ export default function DestinationCategories({ onExplore }) {
       })
   }, [])
 
-  useEffect(() => {
-    fetch(`${API_URL}/api/destinations`)
-      .then(res => res.ok ? res.json() : [])
-      .then(data => {
-        const map = {}
-        data.forEach(d => { map[d.region] = d.tour_count })
-        setTourCounts(map)
-        setLoading(false)
-      })
-      .catch(() => {
-        setLoading(false)
-      })
-  }, [])
+  const liveCounts = useMemo(() => {
+    const map = {}
+    destinations.forEach(dest => {
+      const key = dest.id || dest.name
+      map[key] = countPackagesForDestination(packages, dest)
+    })
+    return map
+  }, [destinations, packages])
 
   const checkScroll = () => {
     const el = scrollRef.current
@@ -91,14 +112,15 @@ export default function DestinationCategories({ onExplore }) {
             style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
           >
             {destinations.map((dest, index) => {
-              const dynamicCount = loading ? undefined : (tourCounts[dest.region] ?? 0)
-              const countBadge = dest.tourCount || (dynamicCount !== undefined ? `${dynamicCount} ${dynamicCount === 1 ? 'tour' : 'tours'}` : undefined)
+              const key = dest.id || dest.name
+              const dynamicCount = liveCounts[key] ?? 0
+              const countBadge = dynamicCount === 0
+                ? 'Coming soon'
+                : `${dynamicCount} ${dynamicCount === 1 ? 'tour' : 'tours'}`
               const fallback = dest.fallback || REGION_FALLBACKS[dest.region?.toLowerCase()] || REGION_FALLBACKS.europe
               const img = dest.image || fallback
 
-              if (destinations.length === 0) return null
-
-  return (
+              return (
                 <button
                   key={dest.id || dest.name + index}
                   onClick={() => onExplore(dest.region, dest.search || dest.name || '')}
@@ -120,31 +142,23 @@ export default function DestinationCategories({ onExplore }) {
                       <div className="absolute inset-0 bg-stone-900/0 group-hover:bg-stone-900/10 transition-colors duration-400 rounded-full" />
 
                       {/* Tour count badge — revealed on hover */}
-                      {countBadge && (
-                        <div className="absolute bottom-0 left-0 right-0 pt-5 pb-1 bg-gradient-to-t from-[#1A1A2E]/70 via-[#1A1A2E]/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-400 flex items-end justify-center">
-                          <span className="text-[10px] font-mono font-semibold text-white tabular-nums tracking-wider px-1 text-center">
-                            {countBadge}
-                          </span>
-                        </div>
-                      )}
+                      <div className="absolute bottom-0 left-0 right-0 pt-5 pb-1 bg-gradient-to-t from-[#1A1A2E]/70 via-[#1A1A2E]/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-400 flex items-end justify-center">
+                        <span className="text-xs font-mono font-semibold text-white tabular-nums tracking-wider px-1 text-center">
+                          {countBadge}
+                        </span>
+                      </div>
                     </div>
                   </div>
 
                   {/* ── Label ── */}
                   <div className="text-center">
-                    <p className="text-xs sm:text-sm font-semibold text-stone-800 group-hover:text-[#1A1A2E] transition-colors duration-300 leading-snug">
+                    <p className="text-sm sm:text-base font-semibold text-stone-800 group-hover:text-[#1A1A2E] transition-colors duration-300 leading-snug">
                       {dest.name}
                     </p>
-                    {dest.tourCount ? (
-                      <span className="text-[10px] text-stone-400 font-mono tracking-wider">
-                        {dest.tourCount}
-                      </span>
-                    ) : dynamicCount === undefined ? (
-                      <span className="text-[10px] text-stone-400 font-mono tracking-wider">&nbsp;</span>
-                    ) : dynamicCount === 0 ? (
-                      <span className="text-[10px] text-stone-400 italic">Coming soon</span>
+                    {dynamicCount === 0 ? (
+                      <span className="text-xs text-stone-400 italic">Coming soon</span>
                     ) : (
-                      <span className="text-[10px] text-stone-400 font-mono tracking-wider">
+                      <span className="text-xs text-stone-500 font-mono tracking-wider">
                         {dynamicCount} {dynamicCount === 1 ? 'tour' : 'tours'}
                       </span>
                     )}

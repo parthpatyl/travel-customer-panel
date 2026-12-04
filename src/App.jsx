@@ -435,7 +435,7 @@ function App() {
 
             {/* Destination Categories Strip */}
             {isSectionVisible('categories') && (
-              <DestinationCategories onExplore={handleExplore} />
+              <DestinationCategories onExplore={handleExplore} packages={packages} />
             )}
 
             {/* Featured Luxury Packages (2 Full Rows) */}
