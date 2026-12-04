@@ -75,7 +75,7 @@ export default function FeaturedPackages({ packages = [], onViewPackage, setting
       id: 'default-1',
       title: 'Craft Your Bespoke Journey',
       subtitle: 'Tell us your dream destinations and let our expert planners design a tailor-made luxury itinerary just for you.',
-      imageUrl: '/assets/unsplash-featured.webp',
+      imageUrl: '',
       buttonText: 'Request Custom Quote',
       targetPage: 'booking'
     }
@@ -147,14 +147,16 @@ export default function FeaturedPackages({ packages = [], onViewPackage, setting
                 aria-label={`View offer: ${offer.title}`}
               >
                 {/* Background Image with hover zoom and error fallback */}
-                <OptimizedImage
-                  src={offer.imageUrl}
-                  alt={offer.title}
-                  width={1200}
-                  sizes="(min-width: 1024px) 1200px, 100vw"
-                  loading={index === 0 ? 'eager' : 'lazy'}
-                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                />
+                {offer.imageUrl && (
+                  <OptimizedImage
+                    src={offer.imageUrl}
+                    alt={offer.title}
+                    width={1200}
+                    sizes="(min-width: 1024px) 1200px, 100vw"
+                    loading={index === 0 ? 'eager' : 'lazy'}
+                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                  />
+                )}
                 {/* Gradient Overlay */}
                 <div className="absolute inset-0 bg-gradient-to-r from-stone-950/85 via-stone-950/45 to-transparent" />
 

@@ -476,14 +476,16 @@ function App() {
             {isSectionVisible('cta') && (
               <section className="py-20 sm:py-24 text-center relative overflow-hidden bg-stone-900 text-white">
                 <div className="absolute inset-0">
-                  <OptimizedImage
-                    src={settings.ctaSection?.bgImage || '/assets/unsplash-app-hero.webp'}
-                    fallback={DEFAULT_HERO_IMAGE}
-                    alt="CTA background image"
-                    width={1920}
-                    sizes="100vw"
-                    className="w-full h-full object-cover opacity-40"
-                  />
+                  {settings.ctaSection?.bgImage && (
+                    <OptimizedImage
+                      src={settings.ctaSection.bgImage}
+                      fallback={DEFAULT_HERO_IMAGE}
+                      alt="CTA background image"
+                      width={1920}
+                      sizes="100vw"
+                      className="w-full h-full object-cover opacity-40"
+                    />
+                  )}
                   <div className="absolute inset-0 bg-gradient-to-t from-stone-950 via-stone-950/50 to-transparent" />
                   <div className="absolute inset-0 bg-gradient-to-r from-stone-950/50 via-transparent to-stone-950/50" />
                 </div>

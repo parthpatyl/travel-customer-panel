@@ -5,7 +5,7 @@ export const fallbackGroupDepartures = [
     packageName: 'Swiss Alps & Glacier Wonders Odyssey',
     packageRegion: 'Europe',
     packageDuration: '7 Days',
-    packageCardImage: '/assets/unsplash-swiss-alps.webp',
+    packageCardImage: '',
     packageBasePrice: 185000,
     price: 190000,
     title: 'Swiss Alps Autumn Panorama — Oct 2026 Batch',
@@ -26,7 +26,7 @@ export const fallbackGroupDepartures = [
     packageName: 'Explore Vietnam',
     packageRegion: 'Asia',
     packageDuration: '10 Days',
-    packageCardImage: '/assets/unsplash-pkg-card.webp',
+    packageCardImage: '',
     packageBasePrice: 166000,
     price: 166000,
     title: 'Vietnam Heritage & Ha Long Bay Cruise — Nov 2026 Batch',
@@ -47,7 +47,7 @@ export const fallbackGroupDepartures = [
     packageName: 'Kashmir Valley & Dal Lake Paradise',
     packageRegion: 'India',
     packageDuration: '6 Days',
-    packageCardImage: '/assets/unsplash-kashmir.webp',
+    packageCardImage: '',
     packageBasePrice: 65000,
     price: 67000,
     title: 'Kashmir Autumn Houseboat & Snow Valley — Oct 2026',
@@ -68,7 +68,7 @@ export const fallbackGroupDepartures = [
     packageName: 'Greece Island Hopper & Aegean Odyssey',
     packageRegion: 'Europe',
     packageDuration: '9 Days',
-    packageCardImage: '/assets/unsplash-greece.webp',
+    packageCardImage: '',
     packageBasePrice: 195000,
     price: 203000,
     title: 'Aegean Blue Santorini & Mykonos Cruise — Sep 2026',
@@ -89,7 +89,7 @@ export const fallbackGroupDepartures = [
     packageName: 'Serengeti & Masai Mara Wildlife Safari',
     packageRegion: 'Africa',
     packageDuration: '8 Days',
-    packageCardImage: '/assets/unsplash-safari.webp',
+    packageCardImage: '',
     packageBasePrice: 245000,
     price: 245000,
     title: 'Great Migration Safari Expedition — Nov 2026',
@@ -111,14 +111,14 @@ export const fallbackTestimonials = [
     id: 2,
     name: 'Ananya & Vikram Sharma',
     location: 'Mumbai, India',
-    avatar: '/assets/unsplash-avatar.webp',
+    avatar: '',
     rating: 5,
     text: 'Our Swiss Alps anniversary trip curated by Kraft Your Trip was nothing short of a fairytale. The 1st class rail journeys, private champagne cruise on Lake Lucerne, and hotel balcony views of the Matterhorn exceeded every expectation.',
     package: 'Swiss Alps & Glacier Wonders Odyssey',
     type: 'consumer',
     role: 'Luxury Traveler',
     company: '',
-    images: ['/assets/unsplash-swiss-alps.webp', '/assets/unsplash-paris.webp', '/assets/unsplash-amalfi.webp']
+    images: ['', '', '']
   },
   {
     id: 3,
@@ -131,20 +131,20 @@ export const fallbackTestimonials = [
     type: 'consumer',
     role: 'Solo Explorer',
     company: '',
-    images: ['/assets/unsplash-pkg-card.webp', '/assets/unsplash-pkg-hero.webp', '/assets/unsplash-thailand.webp']
+    images: ['', '', '']
   },
   {
     id: 4,
     name: 'Dr. Meera Nambiar',
     location: 'Chennai, India',
-    avatar: '/assets/unsplash-avatar.webp',
+    avatar: '',
     rating: 5,
     text: 'Kashmir in autumn took our breath away. The luxury cedarwood houseboat on Dal Lake, morning Shikara rides, and the Gondola up to Apharwat Peak were unforgettable.',
     package: 'Kashmir Valley & Dal Lake Paradise',
     type: 'consumer',
     role: 'Family Vacationer',
     company: '',
-    images: ['/assets/unsplash-kashmir.webp', '/assets/unsplash-himachal.webp']
+    images: ['', '']
   },
   {
     id: 5,
@@ -157,20 +157,20 @@ export const fallbackTestimonials = [
     type: 'consumer',
     role: 'Honeymoon Couple',
     company: '',
-    images: ['/assets/unsplash-santorini.webp', '/assets/unsplash-greece.webp']
+    images: ['', '']
   },
   {
     id: 6,
     name: 'Arjun Singhal',
     location: 'New Delhi, India',
-    avatar: '/assets/unsplash-avatar.webp',
+    avatar: '',
     rating: 5,
     text: 'The Serengeti wildlife safari was an absolute masterclass in luxury adventure. We saw the Big Five on day two, and campfire bush dinners under the Milky Way were surreal.',
     package: 'Serengeti & Masai Mara Wildlife Safari',
     type: 'consumer',
     role: 'Wildlife Photographer',
     company: '',
-    images: ['/assets/unsplash-safari.webp', '/assets/unsplash-african-safari.webp']
+    images: ['', '']
   },
   {
     id: 7,
@@ -183,7 +183,7 @@ export const fallbackTestimonials = [
     type: 'consumer',
     role: 'Adventure Enthusiast',
     company: '',
-    images: ['/assets/unsplash-bali.webp', '/assets/unsplash-maldives.webp']
+    images: ['', '']
   },
   {
     id: 8,

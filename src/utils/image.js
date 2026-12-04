@@ -5,7 +5,7 @@ export const VERCEL_IMAGE_QUALITIES = [75, 85]
 
 export const DEFAULT_FALLBACK_IMAGE =
   'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=75'
-export const DEFAULT_HERO_IMAGE = '/assets/hero-tropical.webp'
+export const DEFAULT_HERO_IMAGE = DEFAULT_FALLBACK_IMAGE
 export const DEFAULT_AVATAR_IMAGE = '/assets/default-avatar.webp'
 
 export function snapVercelWidth(width = 828) {

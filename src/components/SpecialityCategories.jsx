@@ -10,7 +10,7 @@ const DEFAULT_CATEGORIES = [
     name: 'Adventure',
     subtitle: 'Thrilling treks & expeditions',
     keyword: 'Adventure',
-    imageUrl: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=800&q=80',
+    imageUrl: '',
     accentColor: 'text-amber-400 group-hover:text-amber-300',
     defaultCount: 24,
   },
@@ -19,7 +19,7 @@ const DEFAULT_CATEGORIES = [
     name: 'Wellness',
     subtitle: 'Rejuvenate mind & body',
     keyword: 'Wellness',
-    imageUrl: 'https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=800&q=80',
+    imageUrl: '',
     accentColor: 'text-amber-400 group-hover:text-amber-300',
     defaultCount: 18,
   },
@@ -28,7 +28,7 @@ const DEFAULT_CATEGORIES = [
     name: 'Honeymoon',
     subtitle: 'Romantic getaways & escapes',
     keyword: 'Honeymoon',
-    imageUrl: 'https://images.unsplash.com/photo-1510414842594-a61c69b5ae57?auto=format&fit=crop&w=800&q=80',
+    imageUrl: '',
     accentColor: 'text-amber-400 group-hover:text-amber-300',
     defaultCount: 31,
   },
@@ -37,7 +37,7 @@ const DEFAULT_CATEGORIES = [
     name: 'Wildlife',
     subtitle: 'Safari & nature tours',
     keyword: 'Wildlife',
-    imageUrl: 'https://images.unsplash.com/photo-1516426122078-c23e76319801?auto=format&fit=crop&w=800&q=80',
+    imageUrl: '',
     accentColor: 'text-amber-400 group-hover:text-amber-300',
     defaultCount: 15,
   },
@@ -46,7 +46,7 @@ const DEFAULT_CATEGORIES = [
     name: 'Culinary',
     subtitle: 'Taste authentic world flavors',
     keyword: 'Culinary',
-    imageUrl: 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=800&q=80',
+    imageUrl: '',
     accentColor: 'text-amber-400 group-hover:text-amber-300',
     defaultCount: 22,
   },
@@ -55,7 +55,7 @@ const DEFAULT_CATEGORIES = [
     name: 'Cruises',
     subtitle: 'Sail the seas in private luxury',
     keyword: 'Cruise',
-    imageUrl: 'https://images.unsplash.com/photo-1548574505-5e239809ee19?auto=format&fit=crop&w=800&q=80',
+    imageUrl: '',
     accentColor: 'text-amber-400 group-hover:text-amber-300',
     defaultCount: 9,
   },
@@ -64,7 +64,7 @@ const DEFAULT_CATEGORIES = [
     name: 'Photography',
     subtitle: 'Capture cinematic landscapes',
     keyword: 'Photography',
-    imageUrl: 'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=800&q=80',
+    imageUrl: '',
     accentColor: 'text-amber-400 group-hover:text-amber-300',
     defaultCount: 11,
   },
@@ -73,7 +73,7 @@ const DEFAULT_CATEGORIES = [
     name: 'Group Tours',
     subtitle: 'Travel with like-minded people',
     keyword: 'Group',
-    imageUrl: 'https://images.unsplash.com/photo-1523906834658-6e24ef2386f9?auto=format&fit=crop&w=800&q=80',
+    imageUrl: '',
     accentColor: 'text-amber-400 group-hover:text-amber-300',
     defaultCount: 27,
   },
@@ -92,7 +92,7 @@ export default function SpecialityCategories({ packages = [], onSelectCategory }
             const defCat = DEFAULT_CATEGORIES.find((c) => c.id === dbCat.id)
             return {
               ...dbCat,
-              imageUrl: dbCat.imageUrl || defCat?.imageUrl || 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=800&q=80',
+              imageUrl: dbCat.imageUrl || defCat?.imageUrl || '',
               accentColor: dbCat.accentColor || defCat?.accentColor || 'text-amber-400 group-hover:text-amber-300',
               subtitle: dbCat.subtitle || defCat?.subtitle || `Explore handpicked ${dbCat.name.toLowerCase()} tours.`,
             }
@@ -145,24 +145,25 @@ export default function SpecialityCategories({ packages = [], onSelectCategory }
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5 sm:gap-4 lg:gap-5">
           {categories.filter((cat) => cat.isActive !== false).map((cat, idx) => {
             const count = categoryCounts[cat.id]
-            const imgSrc = cat.imageUrl || 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=800&q=80'
+            const imgSrc = cat.imageUrl || ''
 
             return (
               <div
                 key={cat.id}
                 onClick={() => onSelectCategory?.(cat.name, cat.keyword || cat.name, cat.id)}
-                className="group relative aspect-[3/4] sm:aspect-[4/5] rounded-2xl overflow-hidden border border-stone-800/80 shadow-md hover:shadow-2xl hover:shadow-stone-950/40 transition-all duration-500 hover:-translate-y-1.5 cursor-pointer flex flex-col justify-end p-4 sm:p-5"
+                className="group relative aspect-[3/4] sm:aspect-[4/5] rounded-2xl overflow-hidden bg-stone-900 border border-stone-800/80 shadow-md hover:shadow-2xl hover:shadow-stone-950/40 transition-all duration-500 hover:-translate-y-1.5 cursor-pointer flex flex-col justify-end p-4 sm:p-5"
                 style={{ animationDelay: `${idx * 50}ms` }}
               >
                 {/* Full-card photographic background */}
-                <OptimizedImage
-                  src={imgSrc}
-                  fallback="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=800&q=80"
-                  alt={cat.name}
-                  width={640}
-                  sizes="(min-width: 768px) 25vw, 50vw"
-                  className="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-out"
-                />
+                {imgSrc && (
+                  <OptimizedImage
+                    src={imgSrc}
+                    alt={cat.name}
+                    width={640}
+                    sizes="(min-width: 768px) 25vw, 50vw"
+                    className="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-out"
+                  />
+                )}
 
                 {/* Dark Luxury Gradient Overlay */}
                 <div className="absolute inset-0 bg-gradient-to-t from-stone-950/95 via-stone-950/50 to-stone-950/20 group-hover:from-stone-950 group-hover:via-stone-950/40 transition-colors duration-500 pointer-events-none" />

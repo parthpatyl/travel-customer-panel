@@ -22,7 +22,7 @@ export default function AboutPage() {
     badge: 'Our Story',
     title: 'Curating bespoke travel',
     description: `Every journey with ${agencyName} is designed as an original work—combining private access, vetted local guides, and seamless concierge support.`,
-    bgImage: '/assets/unsplash-about-hero.webp'
+    bgImage: ''
   }
 
   const philosophy = about.philosophy || {
@@ -30,7 +30,7 @@ export default function AboutPage() {
     heading: 'Bespoke travel, curated down to the finest detail.',
     p1: "Real travel luxury lies in peace of mind, deep local connection, and frictionless logistics from doorstep to destination.",
     p2: "Whether it is exploring Kyoto's historic shrines in traditional dress, trekking the alpine trails facing the Matterhorn, or floating in a private overwater bungalow in the Maldives, our specialists spend months designing, testing, and perfecting each detail to guarantee a perfect trip.",
-    image: '/assets/unsplash-about-section.webp'
+    image: ''
   }
 
   const valuesData = about.values || [
@@ -56,23 +56,25 @@ export default function AboutPage() {
     }
   ]
 
-  const heroBg = banner.bgImage || '/assets/unsplash-about-hero.webp'
-  const philosophyImg = philosophy.image || '/assets/unsplash-about-section.webp'
+  const heroBg = banner.bgImage || ''
+  const philosophyImg = philosophy.image || ''
 
   return (
     <section className="bg-[#FDFCF7]">
       {/* Banner */}
       <div className="relative py-20 sm:py-28 bg-stone-900 overflow-hidden flex items-center justify-center">
         <div className="absolute inset-0">
-          <OptimizedImage
-            src={heroBg}
-            fallback={DEFAULT_HERO_IMAGE}
-            alt="Scenic mountain peaks banner"
-            width={1920}
-            loading="eager"
-            fetchPriority="high"
-            className="w-full h-full object-cover opacity-50"
-          />
+          {heroBg && (
+            <OptimizedImage
+              src={heroBg}
+              fallback={DEFAULT_HERO_IMAGE}
+              alt="Scenic mountain peaks banner"
+              width={1920}
+              loading="eager"
+              fetchPriority="high"
+              className="w-full h-full object-cover opacity-50"
+            />
+          )}
           <div className="absolute inset-0 bg-gradient-to-b from-stone-900/40 via-stone-900/20 to-stone-900/70" />
         </div>
 
@@ -110,16 +112,18 @@ export default function AboutPage() {
               </p>
             )}
           </div>
-          <div className="relative rounded-2xl overflow-hidden shadow-2xl aspect-[4/5] lg:aspect-square animate-fade-in-up delay-100">
-            <OptimizedImage
-              src={philosophyImg}
-              fallback={DEFAULT_FALLBACK_IMAGE}
-              alt="Travel design roadmap"
-              width={828}
-              sizes="(min-width: 1024px) 50vw, 100vw"
-              className="w-full h-full object-cover"
-            />
-          </div>
+          {philosophyImg && (
+            <div className="relative rounded-2xl overflow-hidden shadow-2xl aspect-[4/5] lg:aspect-square animate-fade-in-up delay-100">
+              <OptimizedImage
+                src={philosophyImg}
+                fallback={DEFAULT_FALLBACK_IMAGE}
+                alt="Travel design roadmap"
+                width={828}
+                sizes="(min-width: 1024px) 50vw, 100vw"
+                className="w-full h-full object-cover"
+              />
+            </div>
+          )}
         </div>
       </div>
 

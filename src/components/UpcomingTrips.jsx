@@ -238,15 +238,17 @@ export default function UpcomingTrips({ onBook, onViewPackage }) {
                 style={{ animationDelay: `${i * 60}ms` }}
               >
                 {/* 1. Card Top Image with Badges */}
-                <div className="relative aspect-[16/10] w-full overflow-hidden bg-stone-100 shrink-0">
-                  <OptimizedImage
-                    src={dep.packageCardImage || dep.cardImage || depPkg?.cardImage || '/assets/unsplash-pkg-card.webp'}
-                    fallback={DEFAULT_FALLBACK_IMAGE}
-                    alt={packageTitle}
-                    width={640}
-                    sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
+                <div className="relative aspect-[16/10] w-full overflow-hidden bg-stone-900 shrink-0">
+                  {(dep.packageCardImage || dep.cardImage || depPkg?.cardImage) && (
+                    <OptimizedImage
+                      src={dep.packageCardImage || dep.cardImage || depPkg?.cardImage}
+                      fallback={DEFAULT_FALLBACK_IMAGE}
+                      alt={packageTitle}
+                      width={640}
+                      sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                  )}
                   <div className="absolute inset-0 bg-gradient-to-t from-stone-950/70 via-stone-950/20 to-transparent" />
 
                   {/* Top Overlay Badges */}

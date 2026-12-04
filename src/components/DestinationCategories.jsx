@@ -14,18 +14,7 @@ const REGION_FALLBACKS = {
   australia: 'https://images.unsplash.com/photo-1523482580672-f109ba8cb9be?auto=format&fit=crop&w=400&q=80'
 }
 
-export const DEFAULT_DESTINATION_CATEGORIES = [
-  { id: 'switzerland', name: 'Switzerland', region: 'Europe', search: 'Switzerland', image: '/assets/unsplash-swiss-alps.webp', fallback: 'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=300&q=75' },
-  { id: 'japan', name: 'Japan', region: 'Asia', search: 'Japan', image: 'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=300&q=75', fallback: REGION_FALLBACKS.asia },
-  { id: 'dubai', name: 'Dubai & UAE', region: 'Middle East', search: 'Dubai', image: '/assets/unsplash-dubai.webp', fallback: REGION_FALLBACKS['middle-east'] },
-  { id: 'bali', name: 'Bali & Indo', region: 'Asia', search: 'Bali', image: '/assets/unsplash-bali.webp', fallback: REGION_FALLBACKS.asia },
-  { id: 'greece', name: 'Greece', region: 'Europe', search: 'Greece', image: '/assets/unsplash-greece.webp', fallback: REGION_FALLBACKS.europe },
-  { id: 'italy', name: 'Italy & Amalfi', region: 'Europe', search: 'Italy', image: '/assets/unsplash-amalfi.webp', fallback: REGION_FALLBACKS.europe },
-  { id: 'iceland', name: 'Iceland', region: 'Europe', search: 'Iceland', image: 'https://images.unsplash.com/photo-1509316975850-ff9c5deb0cd9?auto=format&fit=crop&w=300&q=75', fallback: REGION_FALLBACKS.europe },
-  { id: 'kashmir', name: 'Kashmir, India', region: 'India', search: 'Kashmir', image: '/assets/unsplash-kashmir.webp', fallback: REGION_FALLBACKS.asia },
-  { id: 'africa', name: 'Serengeti Safari', region: 'Africa', search: 'Safari', image: '/assets/unsplash-african-safari.webp', fallback: REGION_FALLBACKS.africa },
-  { id: 'vietnam', name: 'Vietnam', region: 'Asia', search: 'Vietnam', image: '/assets/unsplash-pkg-card.webp', fallback: REGION_FALLBACKS.asia }
-]
+export const DEFAULT_DESTINATION_CATEGORIES = []
 
 export default function DestinationCategories({ onExplore }) {
   const [destinations, setDestinations] = useState(DEFAULT_DESTINATION_CATEGORIES)
@@ -70,6 +59,8 @@ export default function DestinationCategories({ onExplore }) {
     setCanScrollRight(el.scrollLeft < el.scrollWidth - el.clientWidth - 4)
   }
 
+  if (destinations.length === 0) return null
+
   return (
     <section className="relative z-10 py-12 sm:py-16 bg-[#FDFCF7] overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -105,7 +96,9 @@ export default function DestinationCategories({ onExplore }) {
               const fallback = dest.fallback || REGION_FALLBACKS[dest.region?.toLowerCase()] || REGION_FALLBACKS.europe
               const img = dest.image || fallback
 
-              return (
+              if (destinations.length === 0) return null
+
+  return (
                 <button
                   key={dest.id || dest.name + index}
                   onClick={() => onExplore(dest.region, dest.search || dest.name || '')}

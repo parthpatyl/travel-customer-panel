@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react'
 import { Star, MapPin, Camera, Filter, Search, PlusCircle, ChevronLeft, ChevronRight, X, Sparkles, Quote } from 'lucide-react'
 import SubmitStoryModal from './SubmitStoryModal'
-import { getImgUrl, DEFAULT_FALLBACK_IMAGE, DEFAULT_HERO_IMAGE } from '../utils/image'
+import { getImgUrl, DEFAULT_FALLBACK_IMAGE } from '../utils/image'
 import OptimizedImage from './OptimizedImage'
 
 const DEFAULT_AVATAR = 'data:image/svg+xml,' + encodeURIComponent(
@@ -109,15 +109,6 @@ export default function TripStoriesPage({ testimonials = [], packages = [], onSt
       {/* Hero Banner Section */}
       <section className="relative bg-stone-900 text-white py-16 sm:py-24 overflow-hidden">
         <div className="absolute inset-0">
-          <OptimizedImage
-            src="/assets/unsplash-app-hero.webp"
-            fallback={DEFAULT_HERO_IMAGE}
-            alt="Trip Stories & Gallery background"
-            width={1920}
-            loading="eager"
-            fetchPriority="high"
-            className="w-full h-full object-cover opacity-25"
-          />
           <div className="absolute inset-0 bg-gradient-to-t from-stone-950 via-stone-900/80 to-stone-950/90" />
         </div>
 
@@ -223,16 +214,6 @@ export default function TripStoriesPage({ testimonials = [], packages = [], onSt
           </div>
 
           <div className="flex flex-col sm:flex-row items-center gap-4 z-10">
-            {/* Stacked traveler avatars */}
-            <div className="flex -space-x-3 overflow-hidden p-1">
-              <OptimizedImage width={320} sizes="40px" className="inline-block h-10 w-10 rounded-full ring-2 ring-stone-900 object-cover" src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=100&q=75" alt="" />
-              <OptimizedImage width={320} sizes="40px" className="inline-block h-10 w-10 rounded-full ring-2 ring-stone-900 object-cover" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&q=75" alt="" />
-              <OptimizedImage width={320} sizes="40px" className="inline-block h-10 w-10 rounded-full ring-2 ring-stone-900 object-cover" src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=100&q=75" alt="" />
-              <OptimizedImage width={320} sizes="40px" className="inline-block h-10 w-10 rounded-full ring-2 ring-stone-900 object-cover" src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=100&q=75" alt="" />
-              <div className="h-10 w-10 rounded-full ring-2 ring-stone-900 bg-amber-600 text-white font-bold text-xs flex items-center justify-center">
-                +340
-              </div>
-            </div>
             <button
               onClick={() => setIsSubmitModalOpen(true)}
               className="px-5 py-3 bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold uppercase tracking-wider rounded-full shadow-lg shadow-amber-950/40 transition-all cursor-pointer whitespace-nowrap active:scale-95"

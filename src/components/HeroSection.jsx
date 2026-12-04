@@ -4,32 +4,11 @@ import { getImgUrl as resolveImgUrl } from '../utils/image'
 import OptimizedImage from './OptimizedImage'
 
 const getImgUrl = (url) => {
-  if (!url) return '/assets/hero-tropical.webp'
+  if (!url) return ''
   return resolveImgUrl(url)
 }
 
-const DEFAULT_HERO_SLIDES = [
-  {
-    url: '/assets/hero-tropical.webp',
-    caption: 'Tropical Paradise & Private Overwater Villas'
-  },
-  {
-    url: '/assets/unsplash-swiss-alps.webp',
-    caption: 'Swiss Alps & Majestic Alpine Peaks'
-  },
-  {
-    url: '/assets/unsplash-dubai.webp',
-    caption: 'Dubai & Arabian Desert Splendour'
-  },
-  {
-    url: '/assets/unsplash-greece.webp',
-    caption: 'Santorini & Mediterranean Sea Breezes'
-  },
-  {
-    url: '/assets/unsplash-bali.webp',
-    caption: 'Bali & Southeast Asian Tranquility'
-  }
-]
+const DEFAULT_HERO_SLIDES = []
 
 const iconMap = {
   Compass,
@@ -43,12 +22,12 @@ const iconMap = {
 
 export default function HeroSection({ onExplore, onBook, heroSettings }) {
   const customImages = Array.isArray(heroSettings?.bgImages) && heroSettings.bgImages.length > 0
-    ? heroSettings.bgImages.map(img => ({ url: getImgUrl(img), caption: '' }))
+    ? heroSettings.bgImages.map(img => ({ url: getImgUrl(img), caption: '' })).filter(s => s.url)
     : heroSettings?.bgImage
-      ? [{ url: getImgUrl(heroSettings.bgImage), caption: '' }, ...DEFAULT_HERO_SLIDES.slice(1)]
+      ? [{ url: getImgUrl(heroSettings.bgImage), caption: '' }].filter(s => s.url)
       : DEFAULT_HERO_SLIDES
 
-  const slides = customImages.length > 0 ? customImages : DEFAULT_HERO_SLIDES
+  const slides = customImages
 
   const [currentSlide, setCurrentSlide] = useState(0)
   const [isPaused, setIsPaused] = useState(false)
