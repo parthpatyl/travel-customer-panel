@@ -35,6 +35,7 @@ export default function UpcomingTrips({ onBook, onViewPackage }) {
   const [selectedDepartureItinerary, setSelectedDepartureItinerary] = useState(null)
   const [leadGateDeparturePkg, setLeadGateDeparturePkg] = useState(null)
   const [brochureDeparturePkg, setBrochureDeparturePkg] = useState(null)
+  const [toast, setToast] = useState(null)
 
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -99,8 +100,9 @@ export default function UpcomingTrips({ onBook, onViewPackage }) {
 
   const handleBookDeparture = (dep) => {
     if (!dep.packageId) {
-      alert('Package data missing. Please refresh and try again.');
-      return;
+      setToast('Package data missing. Please refresh and try again.')
+      setTimeout(() => setToast(null), 3500)
+      return
     }
     const pkg = packages.find(p => p.id === dep.packageId)
     if (pkg) {
@@ -560,6 +562,15 @@ export default function UpcomingTrips({ onBook, onViewPackage }) {
           onClose={() => setBrochureDeparturePkg(null)}
           pkg={brochureDeparturePkg}
         />
+      )}
+
+      {toast && (
+        <div
+          role="alert"
+          className="fixed bottom-6 right-6 z-50 flex items-center gap-2 rounded-xl bg-rose-600 px-5 py-3 text-white shadow-lg"
+        >
+          <span className="text-sm font-medium">{toast}</span>
+        </div>
       )}
     </section>
   )
