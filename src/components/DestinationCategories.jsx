@@ -84,7 +84,7 @@ export default function DestinationCategories({ onExplore, packages = [] }) {
 
   return (
     <section className="relative z-10 py-12 sm:py-16 bg-[#FDFCF7] overflow-hidden">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-7xl mx-auto px-6 sm:px-10 lg:px-14">
         {/* ── Section Header (Centered) ── */}
         <div className="text-center flex flex-col items-center max-w-2xl mx-auto mb-8 sm:mb-10 animate-fade-in-up">
           <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-amber-700 mb-1.5 block">
@@ -108,9 +108,10 @@ export default function DestinationCategories({ onExplore, packages = [] }) {
           <div
             ref={scrollRef}
             onScroll={checkScroll}
-            className="flex justify-start sm:justify-center gap-5 sm:gap-7 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-3 -mb-3 pt-1 px-1"
+            className="overflow-x-auto snap-x snap-mandatory scroll-smooth pb-3 -mb-3 pt-1"
             style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
           >
+            <div className="flex w-fit min-w-full justify-center gap-5 sm:gap-7 px-4 sm:px-6">
             {destinations.map((dest, index) => {
               const key = dest.id || dest.name
               const dynamicCount = liveCounts[key] ?? 0
@@ -166,6 +167,7 @@ export default function DestinationCategories({ onExplore, packages = [] }) {
                 </button>
               )
             })}
+            </div>
           </div>
         </div>
 
