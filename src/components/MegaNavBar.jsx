@@ -708,12 +708,7 @@ export default function MegaNavBar({ activePage, onNavigate, isMobile = false, c
     return DEFAULT_MENU_FALLBACK
   })
 
-  const [popularExpeditions, setPopularExpeditions] = useState([
-    { label: 'Greece & Turkey Odyssey', page: 'destinations', region: 'Europe', search: 'Greece' },
-    { label: 'Northern Lights Iceland', page: 'destinations', region: 'Europe', search: 'Iceland' },
-    { label: 'Tuscany Gourmet Trail', page: 'destinations', region: 'Europe', search: 'Tuscany' },
-    { label: 'Kerala Backwaters Group', page: 'destinations', region: 'Asia', search: 'Kerala' },
-  ])
+  const [popularExpeditions, setPopularExpeditions] = useState([])
 
   useEffect(() => {
     // 1. Fetch live CMS navigation structure
@@ -797,7 +792,7 @@ export default function MegaNavBar({ activePage, onNavigate, isMobile = false, c
             columns: [
               {
                 heading: item.columns?.[0]?.heading || 'Popular Group Expeditions',
-                links: cmsLinks || (popularExpeditions.length > 0 ? popularExpeditions : [])
+                links: popularExpeditions.length > 0 ? popularExpeditions : (cmsLinks || [])
               }
             ]
           }

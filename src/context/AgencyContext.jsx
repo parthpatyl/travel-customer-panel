@@ -11,6 +11,7 @@ const DEFAULT_AGENCY_SETTINGS = {
   agencyEmail: 'contact@kraftyourtrip.com',
   workingHours: 'Mon – Sat: 9:00 AM – 7:00 PM IST',
   inrToUsdRate: 83.5,
+  eurToInrRate: 92,
   socialLinks: {
     instagram: 'https://instagram.com/kraftyourtrip',
     facebook: 'https://facebook.com/kraftyourtrip',

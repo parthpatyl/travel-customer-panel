@@ -1,0 +1,105 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { render, screen, waitFor, fireEvent } from '@testing-library/react'
+import MegaNavBar from '../components/MegaNavBar'
+import PackageDetail from '../components/PackageDetail'
+import { formatDurationDisplay, resolvePackagePrices } from '../utils/currency'
+
+vi.mock('../context/AgencyContext', () => ({
+  useAgencySettings: () => ({
+    settings: {
+      agencyName: 'KRAFT YOUR TRIP',
+      agencyAddress: '42 Marine Drive, Mumbai, India',
+      agencyPhone: '+91 7046704693',
+      agencyEmail: 'info@kraftyourtrip.com',
+      inrToUsdRate: 85,
+      eurToInrRate: 92
+    },
+    loading: false,
+    refreshSettings: vi.fn()
+  })
+}))
+
+describe('Customer Site Group Departure Sync & PackageDetail Fixes', () => {
+  beforeEach(() => {
+    vi.restoreAllMocks()
+    if (typeof localStorage?.clear === 'function') {
+      localStorage.clear()
+    }
+  })
+
+  it('syncs live group departures into Popular Group Expeditions in MegaNavBar', async () => {
+    global.fetch = vi.fn((url) => {
+      if (String(url).includes('/api/navigation')) {
+        return Promise.resolve({
+          ok: true,
+          json: async () => ([
+            {
+              id: 'group_tours',
+              label: 'Group Tours',
+              type: 'dropdown',
+              visible: true,
+              tourHighlights: [{ id: 'th-old', title: 'Old Static Tour', region: 'Asia', active: true }]
+            }
+          ])
+        })
+      }
+      if (String(url).includes('/api/group-departures')) {
+        return Promise.resolve({
+          ok: true,
+          json: async () => ([
+            {
+              id: 101,
+              packageId: 'PKG-SA',
+              packageName: 'Splendind South Africa Group Departure 2027',
+              packageRegion: 'Africa',
+              title: 'Splendind South Africa Group Departure 2027'
+            }
+          ])
+        })
+      }
+      return Promise.resolve({ ok: true, json: async () => [] })
+    })
+
+    render(<MegaNavBar activePage="home" onNavigate={vi.fn()} />)
+
+    await waitFor(() => {
+      fireEvent.mouseEnter(screen.getByText('Group Tours').closest('div'))
+      expect(screen.getAllByText('Splendind South Africa Group Departure 2027').length).toBeGreaterThan(0)
+    })
+  })
+
+  it('renders 08 Days / 07 Nights, dynamic agencyAddress, and Special Notes in PackageDetail', () => {
+    global.fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => [] })
+
+    const pkg = {
+      id: 'PKG-SA',
+      name: 'Splendind South Africa Group Departure 2027',
+      duration: '7 Days',
+      region: 'Africa',
+      price: 157900,
+      currency: 'INR',
+      slots: { booked: 0, total: 15 },
+      description: 'Explore Cape Town and Kruger.',
+      highlights: ['Table Mountain'],
+      inclusions: ['Hotel'],
+      exclusions: ['Flights'],
+      specialNotes: 'Yellow fever vaccination is mandatory for travelers visiting Africa.',
+      itinerary: Array.from({ length: 8 }, (_, i) => ({ day: i + 1, title: `Day ${i + 1}`, desc: 'Touring' }))
+    }
+
+    render(<PackageDetail pkg={pkg} onBack={vi.fn()} />)
+
+    expect(screen.getAllByText('08 Days / 07 Nights').length).toBeGreaterThan(0)
+    expect(screen.getByText(/Mumbai/i)).toBeInTheDocument()
+    expect(screen.queryByText(/456 Sandstone Ave/i)).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /Inclusions & Exclusions/i }))
+    expect(screen.getByText(/Important Information \/ Special Notes/i)).toBeInTheDocument()
+  })
+
+  it('formats duration and converts EUR/USD package prices to INR and USD', () => {
+    expect(formatDurationDisplay('7 Days', new Array(8).fill({}))).toBe('08 Days / 07 Nights')
+    const eurResolved = resolvePackagePrices({ basePrice: 1000, currency: 'EUR' }, { inrToUsdRate: 85, eurToInrRate: 92 })
+    expect(eurResolved.inrPrice).toBe(92000)
+    expect(eurResolved.usdPrice).toBe(1082.35)
+  })
+})

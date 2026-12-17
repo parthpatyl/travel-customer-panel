@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { formatINR, formatUSD } from '../utils/currency'
+import { formatINR, formatUSD, resolvePackagePrices, formatDurationDisplay } from '../utils/currency'
 import { API_URL, getImgUrl, DEFAULT_HERO_IMAGE } from '../utils/image'
 import OptimizedImage from './OptimizedImage'
 import {
@@ -68,6 +68,9 @@ export default function PackageDetail({ pkg, onBook, settings = {}, onBack }) {
 
   const agencyPhone = (settings.agencyPhone && !settings.agencyPhone.includes('(555)')) ? settings.agencyPhone : '+91 7046704693'
   const agencyEmail = settings.agencyEmail || 'contact@kraftyourtrip.com'
+  const agencyAddress = (settings.agencyAddress && !settings.agencyAddress.includes('Sandstone')) ? settings.agencyAddress : 'Mumbai, Maharashtra, India'
+  const formattedDuration = formatDurationDisplay(pkg?.duration, pkg?.itinerary, pkg?.days, pkg?.nights)
+  const { inrPrice: resolvedInrPrice, usdPrice: resolvedUsdPrice } = resolvePackagePrices(pkg, settings)
 
   const totalSlots = pkg?.slots?.total ?? pkg?.slotsTotal ?? 20
   const bookedSlots = pkg?.slots?.booked ?? pkg?.slotsBooked ?? 0
@@ -545,7 +548,7 @@ export default function PackageDetail({ pkg, onBook, settings = {}, onBack }) {
               {pkg.region}
             </span>
             <span className="px-2.5 py-1 bg-white/95 text-stone-900 text-xs font-bold uppercase tracking-[0.15em] rounded-full">
-              {pkg.duration}
+              {formattedDuration}
             </span>
             {pkg.isBespoke && (
               <span className="px-2.5 py-1 bg-stone-900 text-white text-xs font-bold uppercase tracking-[0.15em] rounded-full border border-stone-700">
@@ -704,6 +707,18 @@ export default function PackageDetail({ pkg, onBook, settings = {}, onBack }) {
                         </ul>
                       </div>
 
+                      {/* Special Notes / Important Information */}
+                      {pkg.specialNotes && (
+                        <div className="md:col-span-2 pt-4 border-t border-stone-100 space-y-2">
+                          <h4 className="text-xs font-bold text-stone-900 uppercase tracking-[0.15em] flex items-center gap-2">
+                            <span className="w-1.5 h-1.5 bg-rose-500 rounded-full" /> Important Information / Special Notes
+                          </h4>
+                          <div className="p-4 bg-rose-50/60 border border-rose-200/70 rounded-xl text-xs text-stone-700 leading-relaxed">
+                            <SmartMarkdown content={pkg.specialNotes} />
+                          </div>
+                        </div>
+                      )}
+
                       {/* Terms & Conditions */}
                       {pkg.termsAndConditions && (
                         <div className="md:col-span-2 pt-4 border-t border-stone-100 space-y-2">
@@ -759,9 +774,9 @@ export default function PackageDetail({ pkg, onBook, settings = {}, onBack }) {
                   <div className="flex items-baseline justify-between gap-1 mt-1.5">
                     <div>
                       <div className="flex items-baseline gap-1.5">
-                        <span className="font-display text-3xl text-stone-900 tabular-nums">{formatINR(pkg.price)}</span>
+                        <span className="font-display text-3xl text-stone-900 tabular-nums">{formatINR(resolvedInrPrice)}</span>
                         <span className="text-xs text-stone-400 font-medium">INR</span>
-                        {pkg.usdPrice != null && <span className="text-sm text-stone-400 font-medium ml-1">{formatUSD(pkg.usdPrice)}</span>}
+                        {resolvedUsdPrice != null && <span className="text-sm text-stone-400 font-medium ml-1">{formatUSD(resolvedUsdPrice)}</span>}
                       </div>
                       <span className="text-[11px] font-bold text-red-600 tracking-wider uppercase block mt-0.5">T&C apply</span>
                     </div>
@@ -796,8 +811,8 @@ export default function PackageDetail({ pkg, onBook, settings = {}, onBack }) {
                   <div className="flex justify-between text-sm">
                     <span className="text-stone-500">Subtotal</span>
                     <span className="text-stone-700 font-medium tabular-nums">
-                      {formatINR(pkg.price)}
-                      {pkg.usdPrice != null && <span className="ml-1.5 text-xs text-stone-400">{formatUSD(pkg.usdPrice)}</span>}
+                      {formatINR(resolvedInrPrice)}
+                      {resolvedUsdPrice != null && <span className="ml-1.5 text-xs text-stone-400">{formatUSD(resolvedUsdPrice)}</span>}
                     </span>
                   </div>
                   <div className="flex justify-between text-xs">
@@ -824,7 +839,7 @@ export default function PackageDetail({ pkg, onBook, settings = {}, onBack }) {
                     <Clock className="w-3.5 h-3.5 text-stone-400" />
                     Trip Duration
                   </span>
-                  <span className="font-semibold text-stone-800">{pkg.duration}</span>
+                  <span className="font-semibold text-stone-800">{formattedDuration}</span>
                 </div>
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-stone-500 flex items-center gap-1.5">
@@ -1178,7 +1193,7 @@ export default function PackageDetail({ pkg, onBook, settings = {}, onBack }) {
                 </a>
                 <div className="flex items-start gap-2 text-stone-300">
                   <MapPin className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
-                  <span>456 Sandstone Ave, Suite 100, San Francisco, CA</span>
+                  <span>{agencyAddress}</span>
                 </div>
               </div>
             </div>
