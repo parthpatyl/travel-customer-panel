@@ -139,7 +139,9 @@ export default function MegaMenu({
                   <>
                     <h4 className="text-[12px] font-bold uppercase tracking-widest text-amber-400/80 mb-1 pl-1">{col.heading}</h4>
                     <div className="space-y-0.5 pl-2">
-                      {col.links.map(link => (
+                      {col.links.length === 0 ? (
+                        <p className="text-[13.5px] text-stone-400 italic py-1">No group tours scheduled yet.</p>
+                      ) : col.links.map(link => (
                         <button
                           key={link.label}
                           onClick={() => handleLinkClick(link)}
@@ -337,6 +339,9 @@ export default function MegaMenu({
                             <MapPin className="w-3 h-3 shrink-0" />
                             {col.heading}
                           </h4>
+                          {col.links.length === 0 ? (
+                            <p className="text-[13px] text-stone-400 italic py-2">No group tours scheduled yet.</p>
+                          ) : (
                           <ul className={gridClass}>
                             {col.links.map(link => (
                               <li key={link.label}>
@@ -350,6 +355,7 @@ export default function MegaMenu({
                               </li>
                             ))}
                           </ul>
+                          )}
                         </>
                       )}
                     </div>

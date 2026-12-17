@@ -68,6 +68,41 @@ describe('Customer Site Group Departure Sync & PackageDetail Fixes', () => {
     })
   })
 
+  it('shows empty state instead of seeded static tours when /api/group-departures is empty', async () => {
+    global.fetch = vi.fn((url) => {
+      if (String(url).includes('/api/navigation')) {
+        return Promise.resolve({
+          ok: true,
+          json: async () => ([
+            {
+              id: 'group_tours',
+              label: 'Group Tours',
+              type: 'dropdown',
+              visible: true,
+              tourHighlights: [{ id: 'th-1', title: 'Vietnam Group tour', region: 'Asia', active: true }]
+            }
+          ])
+        })
+      }
+      if (String(url).includes('/api/group-departures')) {
+        return Promise.resolve({ ok: true, json: async () => [] })
+      }
+      if (String(url).includes('/api/packages')) {
+        return Promise.resolve({ ok: true, json: async () => [{ id: 'PKG-BESPOKE', name: 'Private Bali Villa' }] })
+      }
+      return Promise.resolve({ ok: true, json: async () => [] })
+    })
+
+    render(<MegaNavBar activePage="home" onNavigate={vi.fn()} />)
+
+    await waitFor(() => {
+      fireEvent.mouseEnter(screen.getByText('Group Tours').closest('div'))
+      expect(screen.getByText(/No group tours scheduled yet\./i)).toBeInTheDocument()
+      expect(screen.queryByText('Vietnam Group tour')).not.toBeInTheDocument()
+      expect(screen.queryByText('Private Bali Villa')).not.toBeInTheDocument()
+    })
+  })
+
   it('renders 08 Days / 07 Nights, dynamic agencyAddress, and Special Notes in PackageDetail', () => {
     global.fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => [] })
 

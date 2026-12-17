@@ -645,29 +645,11 @@ const DEFAULT_MENU_FALLBACK = [
     label: 'Group Tours',
     type: 'dropdown',
     visible: true,
-    tourHighlights: [
-      { id: 'th-1', title: 'Vietnam Group tour', region: 'Asia', destination: 'Vietnam', active: true },
-      { id: 'th-2', title: 'Aegean Blue Santorini & Mykonos Cruise — Sep 2026', region: 'Europe', destination: 'Greece', active: true },
-      { id: 'th-3', title: 'Swiss Alps Autumn Panorama — Oct 2026 Batch', region: 'Europe', destination: 'Switzerland', active: true },
-      { id: 'th-4', title: 'Kashmir Autumn Houseboat & Snow Valley — Oct 2026', region: 'India', destination: 'Kashmir', active: true },
-      { id: 'th-5', title: 'Great Migration Safari Expedition — Nov 2026', region: 'Africa', destination: 'Safari', active: true },
-      { id: 'th-6', title: 'Vietnam Heritage & Ha Long Bay Cruise — Nov 2026 Batch', region: 'Asia', destination: 'Vietnam', active: true },
-      { id: 'th-7', title: 'Bali Tropical Escape & Nusa Penida', region: 'Asia', destination: 'Bali', active: true },
-      { id: 'th-8', title: 'Serengeti & Masai Mara Wildlife Safari', region: 'Africa', destination: 'Masai Mara', active: true }
-    ],
+    tourHighlights: [],
     columns: [
       {
         heading: 'Popular Group Expeditions',
-        links: [
-          { label: 'Vietnam Group tour', page: 'destinations', region: 'Asia', search: 'Vietnam' },
-          { label: 'Aegean Blue Santorini & Mykonos Cruise — Sep 2026', page: 'destinations', region: 'Europe', search: 'Greece' },
-          { label: 'Swiss Alps Autumn Panorama — Oct 2026 Batch', page: 'destinations', region: 'Europe', search: 'Switzerland' },
-          { label: 'Kashmir Autumn Houseboat & Snow Valley — Oct 2026', page: 'destinations', region: 'India', search: 'Kashmir' },
-          { label: 'Great Migration Safari Expedition — Nov 2026', page: 'destinations', region: 'Africa', search: 'Safari' },
-          { label: 'Vietnam Heritage & Ha Long Bay Cruise — Nov 2026 Batch', page: 'destinations', region: 'Asia', search: 'Vietnam' },
-          { label: 'Bali Tropical Escape & Nusa Penida', page: 'destinations', region: 'Asia', search: 'Bali' },
-          { label: 'Serengeti & Masai Mara Wildlife Safari', page: 'destinations', region: 'Africa', search: 'Masai Mara' }
-        ]
+        links: []
       }
     ]
   },
@@ -747,25 +729,10 @@ export default function MegaNavBar({ activePage, onNavigate, isMobile = false, c
         })
       }
 
-      if (Array.isArray(pkgData) && pkgData.length > 0) {
-        pkgData.forEach((p) => {
-          if (p.name && !seen.has(p.name)) {
-            seen.add(p.name)
-            items.push({
-              label: p.name,
-              page: 'detail',
-              pkg: p,
-              region: p.region || 'All',
-              search: p.name
-            })
-          }
-        })
-      }
-
-      if (items.length > 0) {
-        setPopularExpeditions(items.slice(0, 8))
-      }
-    }).catch(() => {})
+      setPopularExpeditions(items.slice(0, 8))
+    }).catch(() => {
+      setPopularExpeditions([])
+    })
   }, [])
 
   const filteredMenuItems = useMemo(() => {
@@ -774,25 +741,12 @@ export default function MegaNavBar({ activePage, onNavigate, isMobile = false, c
       .filter((item) => item.visible !== false)
       .map((item) => {
         if (item.id === 'group_tours' || item.type === 'dropdown') {
-          const cmsHighlights = Array.isArray(item.tourHighlights) && item.tourHighlights.length > 0
-            ? item.tourHighlights
-                .filter((h) => h.active !== false)
-                .map((h) => ({
-                  label: h.title,
-                  page: 'destinations',
-                  region: h.region || 'All',
-                  search: h.destination || h.title
-                }))
-            : null
-
-          const cmsLinks = cmsHighlights || (Array.isArray(item.columns?.[0]?.links) && item.columns[0].links.length > 0 ? item.columns[0].links : null)
-
           return {
             ...item,
             columns: [
               {
                 heading: item.columns?.[0]?.heading || 'Popular Group Expeditions',
-                links: popularExpeditions.length > 0 ? popularExpeditions : (cmsLinks || [])
+                links: popularExpeditions
               }
             ]
           }
