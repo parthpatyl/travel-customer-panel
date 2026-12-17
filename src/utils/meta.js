@@ -20,7 +20,7 @@ export const updatePageMeta = (pageKey, customSectionTitle = null, details = {})
   if (typeof document === 'undefined') return
 
   const section = details.title || customSectionTitle || PAGE_TITLES[pageKey] || 'Luxury Travel Experiences'
-  const fullTitle = details.title ? `${details.title} | Kraft Your Trip` : `Kraft Your Trip | ${section}`
+  const fullTitle = details.exactTitle || (details.title ? `${details.title} | Kraft Your Trip` : `Kraft Your Trip | ${section}`)
 
   document.title = fullTitle
 

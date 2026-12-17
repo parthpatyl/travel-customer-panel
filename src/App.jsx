@@ -400,8 +400,14 @@ function App() {
 
   // Update dynamic document.title and Open Graph meta tags per section
   useEffect(() => {
-    updatePageMeta(activePage)
-  }, [activePage])
+    updatePageMeta(
+      activePage,
+      null,
+      activePage === 'home'
+        ? { exactTitle: settings?.seoTitle, description: settings?.seoDescription }
+        : {}
+    )
+  }, [activePage, settings?.seoTitle, settings?.seoDescription])
 
   const handleViewPackage = (pkg) => navigate('detail', pkg)
   const handleExplore = (region = 'All') => {
