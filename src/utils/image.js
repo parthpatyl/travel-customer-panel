@@ -102,6 +102,14 @@ export function buildVercelImageUrl(localPath, { width = 828, quality = 75 } = {
   return `/_vercel/image?url=${encodeURIComponent(localPath)}&w=${w}&q=${q}`
 }
 
+export function upgradeToHttpsIfRemote(url) {
+  if (!url || typeof url !== 'string') return url
+  if (url.startsWith('http://') && !/^http:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/i.test(url)) {
+    return `https://${url.slice('http://'.length)}`
+  }
+  return url
+}
+
 export function getRawImgUrl(url, fallback = DEFAULT_FALLBACK_IMAGE) {
   if (!url || typeof url !== 'string' || url.trim() === '') {
     return fallback
@@ -110,7 +118,7 @@ export function getRawImgUrl(url, fallback = DEFAULT_FALLBACK_IMAGE) {
     return url
   }
   if (url.startsWith('http://') || url.startsWith('https://')) {
-    return url
+    return upgradeToHttpsIfRemote(url)
   }
   const cleanPath = normalizeLegacyAssetPath(url)
   if (import.meta.env.MODE !== 'test' && LEGACY_UNSPLASH_URLS[cleanPath]) {
@@ -137,16 +145,17 @@ export function getImgUrl(url, fallback = DEFAULT_FALLBACK_IMAGE, options = {}) 
   }
 
   if (target.startsWith('http://') || target.startsWith('https://')) {
-    if (isImageKitUrl(target)) {
-      return applyImageKitTransform(target, options)
+    const safeTarget = upgradeToHttpsIfRemote(target)
+    if (isImageKitUrl(safeTarget)) {
+      return applyImageKitTransform(safeTarget, options)
     }
-    if (target.includes('images.unsplash.com')) {
-      return applyUnsplashTransform(target, {
-        width: options.width || (target.includes('w=') ? undefined : 1000),
-        quality: options.quality || (target.includes('q=') ? undefined : 75),
+    if (safeTarget.includes('images.unsplash.com')) {
+      return applyUnsplashTransform(safeTarget, {
+        width: options.width || (safeTarget.includes('w=') ? undefined : 1000),
+        quality: options.quality || (safeTarget.includes('q=') ? undefined : 75),
       })
     }
-    return target
+    return safeTarget
   }
 
   const cleanPath = normalizeLegacyAssetPath(target)
@@ -172,14 +181,15 @@ export function getImgSrcSet(url, widths = [320, 640, 828, 1200], options = {}) 
   if (url.startsWith('data:') || url.startsWith('blob:')) return undefined
 
   if (url.startsWith('http://') || url.startsWith('https://')) {
-    if (isImageKitUrl(url)) {
+    const safeUrl = upgradeToHttpsIfRemote(url)
+    if (isImageKitUrl(safeUrl)) {
       return widths
-        .map((w) => `${applyImageKitTransform(url, { ...options, width: w })} ${w}w`)
+        .map((w) => `${applyImageKitTransform(safeUrl, { ...options, width: w })} ${w}w`)
         .join(', ')
     }
-    if (url.includes('images.unsplash.com')) {
+    if (safeUrl.includes('images.unsplash.com')) {
       return widths
-        .map((w) => `${applyUnsplashTransform(url, { ...options, width: w })} ${w}w`)
+        .map((w) => `${applyUnsplashTransform(safeUrl, { ...options, width: w })} ${w}w`)
         .join(', ')
     }
     return undefined
