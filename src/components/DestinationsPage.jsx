@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo } from 'react'
-import { formatINR, formatUSD } from '../utils/currency'
+import { formatCurrency, resolvePackagePrices } from '../utils/currency'
+import { useAgencySettings } from '../context/AgencyContext'
 import OptimizedImage from './OptimizedImage'
 import {
   Search,
@@ -146,6 +147,18 @@ function parseDays(duration) {
   return match ? parseInt(match[1], 10) : 0
 }
 
+function getComparableInrPrice(pkg, settings) {
+  const rawPrice = pkg.price != null ? pkg.price : (pkg.basePrice != null ? pkg.basePrice : pkg.base_price)
+  const numeric = typeof rawPrice === 'number' ? rawPrice : parseFloat(String(rawPrice || 0).replace(/[^0-9.]/g, ''))
+  if (!Number.isFinite(numeric) || numeric <= 0) return 0
+  const rates = {
+    inrToUsdRate: settings?.inrToUsdRate || 83.5,
+    eurToInrRate: settings?.eurToInrRate || 92,
+    ...settings,
+  }
+  return resolvePackagePrices({ ...pkg, price: undefined, basePrice: numeric }, rates).inrPrice
+}
+
 
 // ─── Pill Button ─────────────────────────────────────────────────────────────
 function Pill({ active, onClick, children }) {
@@ -206,6 +219,7 @@ const DEST_PLACEHOLDERS = [
 
 // ─── Main Component ───────────────────────────────────────────────────────────
 export default function DestinationsPage({ packages = [], onViewPackage, initialRegion = 'All', initialSearch = '', onBook }) {
+  const { settings } = useAgencySettings()
   const safeInitialRegion = typeof initialRegion === 'string' ? initialRegion : 'All'
   const safeInitialSearch = typeof initialSearch === 'string' ? initialSearch : ''
   const [searchQuery, setSearchQuery] = useState(safeInitialSearch)
@@ -321,9 +335,8 @@ export default function DestinationsPage({ packages = [], onViewPackage, initial
       if (selectedDuration === '6-8' && (days < 6 || days > 8)) return false
       if (selectedDuration === '9+' && days < 9) return false
 
-      // Budget
-      const rawPrice = pkg.price != null ? pkg.price : (pkg.basePrice != null ? pkg.basePrice : pkg.base_price)
-      const price = typeof rawPrice === 'number' ? rawPrice : parseFloat(String(rawPrice || 0).replace(/[^0-9.]/g, ''))
+      // Budget (compare in INR equivalent so USD/EUR packages filter accurately)
+      const price = getComparableInrPrice(pkg, settings)
       if (pkg.isBespoke) {
         /* bespoke has no fixed price — include in all budget ranges */
       } else if (selectedBudget === 'under-50k' && price >= 50000) return false
@@ -370,14 +383,14 @@ export default function DestinationsPage({ packages = [], onViewPackage, initial
       return true
     })
 
-    const bespokeSortVal = (p) => p.isBespoke ? Infinity : (typeof p.price === 'number' ? p.price : parseFloat(String(p.price || p.basePrice || 0).replace(/,/g, '')))
+    const bespokeSortVal = (p) => p.isBespoke ? Infinity : getComparableInrPrice(p, settings)
     if (sortBy === 'price-asc') result = [...result].sort((a, b) => bespokeSortVal(a) - bespokeSortVal(b))
     else if (sortBy === 'price-desc') result = [...result].sort((a, b) => bespokeSortVal(b) - bespokeSortVal(a))
     else if (sortBy === 'dur-asc') result = [...result].sort((a, b) => parseDays(a.duration) - parseDays(b.duration))
     else if (sortBy === 'avail') result = [...result].sort((a, b) => ((b.slots?.total ?? b.slotsTotal ?? 20) - (b.slots?.booked ?? b.slotsBooked ?? 0)) - ((a.slots?.total ?? a.slotsTotal ?? 20) - (a.slots?.booked ?? a.slotsBooked ?? 0)))
 
     return result
-  }, [packages, searchQuery, selectedRegion, selectedType, selectedDuration, selectedBudget, selectedAvail, sortBy, categories])
+  }, [packages, searchQuery, selectedRegion, selectedType, selectedDuration, selectedBudget, selectedAvail, sortBy, categories, settings])
 
   return (
     <section className="py-10 sm:py-14 bg-[#FDFCF7]">
@@ -646,10 +659,7 @@ export default function DestinationsPage({ packages = [], onViewPackage, initial
                       <div>
                         <span className="text-[10px] font-bold text-stone-400 uppercase tracking-widest block mb-0.5">From</span>
                         <span className="text-lg sm:text-xl font-extrabold text-stone-900 tabular-nums leading-none">
-                          {pkg.isBespoke ? 'Custom Quote' : formatINR(pkg.price)}
-                          {!pkg.isBespoke && pkg.usdPrice != null && (
-                            <span className="ml-1.5 text-xs text-stone-400 font-medium tabular-nums">{formatUSD(pkg.usdPrice)}</span>
-                          )}
+                          {pkg.isBespoke ? 'Custom Quote' : formatCurrency(pkg.price ?? pkg.basePrice, pkg.currency)}
                         </span>
                       </div>
                       <span className="text-stone-800 group-hover:text-amber-700 text-xs font-bold transition-colors flex items-center gap-1.5 pb-0.5">

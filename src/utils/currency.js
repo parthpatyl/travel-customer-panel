@@ -1,3 +1,40 @@
+const CURRENCY_LOCALES = {
+  INR: 'en-IN',
+  USD: 'en-US',
+  EUR: 'en-IE',
+};
+
+/**
+ * Returns the currency symbol for a given ISO currency code.
+ *
+ * @param {string} currency - Currency code ('INR', 'USD', 'EUR')
+ * @returns {string} Currency symbol ('₹', '$', '€')
+ */
+export function getCurrencySymbol(currency = 'INR') {
+  const code = String(currency || 'INR').trim().toUpperCase();
+  if (code === 'USD') return '$';
+  if (code === 'EUR') return '€';
+  return '₹';
+}
+
+/**
+ * Formats a numeric price in the package's native currency.
+ *
+ * @param {number|string} price - Numeric price value
+ * @param {string} currency - Currency code ('INR', 'USD', 'EUR')
+ * @param {Intl.NumberFormatOptions} options - Optional locale formatting options
+ * @returns {string} Formatted currency string (e.g. ₹3,98,400, $4,799, €1,250)
+ */
+export function formatCurrency(price, currency = 'INR', options = {}) {
+  if (price === null || price === undefined || price === '') return '';
+  const num = Number(price);
+  if (Number.isNaN(num)) return '';
+  const code = String(currency || 'INR').trim().toUpperCase();
+  const locale = CURRENCY_LOCALES[code] || 'en-IN';
+  const symbol = getCurrencySymbol(code);
+  return `${symbol}${num.toLocaleString(locale, options)}`;
+}
+
 /**
  * Formats a numeric price to INR string with Indian locale formatting (lakhs/crores).
  *

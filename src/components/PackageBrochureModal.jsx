@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { Printer, X, Check, CheckCircle2, Phone, Mail, MapPin, Hotel, Compass, User, Car, Plane, Ship } from 'lucide-react'
-import { formatINR, formatUSD } from '../utils/currency'
+import { formatCurrency } from '../utils/currency'
 import { DEFAULT_HERO_IMAGE } from '../utils/image'
 import OptimizedImage from './OptimizedImage'
 import { SmartMarkdown, SmartMarkdownInline, flattenBulletedItems } from '../utils/markdownUtils'
@@ -159,9 +159,8 @@ export default function PackageBrochureModal({ pkg, isOpen, onClose, settings = 
                 ) : (
                   <div>
                     <div className="flex items-baseline gap-1.5 flex-wrap">
-                      <span className="font-display text-xl font-bold text-stone-900">{formatINR(pkg.price)}</span>
-                      <span className="text-xs text-stone-500 font-medium">INR / person</span>
-                      {pkg.usdPrice != null && <span className="text-xs text-stone-400">({formatUSD(pkg.usdPrice)})</span>}
+                      <span className="font-display text-xl font-bold text-stone-900">{formatCurrency(pkg.price ?? pkg.basePrice, pkg.currency)}</span>
+                      <span className="text-xs text-stone-500 font-medium">{(pkg.currency || 'INR').toUpperCase()} / person</span>
                     </div>
                     <span className="text-[10px] font-bold text-red-600 tracking-wider uppercase block mt-0.5">T&C apply</span>
                   </div>

@@ -1,6 +1,7 @@
 import fs from 'fs'
 import path from 'path'
 import { fileURLToPath } from 'url'
+import { formatCurrency } from '../src/utils/currency.js'
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
@@ -74,7 +75,7 @@ async function generate() {
 
     const pkgTitle = `${pkg.name} | ${pkg.duration || ''} - Kraft Your Trip`
     const rawPrice = pkg.price != null ? pkg.price : pkg.basePrice
-    const priceText = rawPrice ? `Starting from Rs. ${Number(rawPrice).toLocaleString('en-IN')}. ` : ''
+    const priceText = rawPrice ? `Starting from ${formatCurrency(rawPrice, pkg.currency)}. ` : ''
     const cleanDesc = (pkg.description || `Handcrafted luxury journeys to ${pkg.name}.`)
       .replace(/[\r\n]+/g, ' ')
       .replace(/[\u2018\u2019\u201A\u201B]/g, "'")

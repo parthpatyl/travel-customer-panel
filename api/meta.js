@@ -25,6 +25,13 @@ function escapeHtml(str) {
     .replace(/>/g, '&gt;')
 }
 
+function formatMetaPrice(price, currency = 'INR') {
+  const code = String(currency || 'INR').trim().toUpperCase()
+  const symbol = code === 'USD' ? '$' : code === 'EUR' ? '€' : '₹'
+  const locale = code === 'USD' ? 'en-US' : code === 'EUR' ? 'en-IE' : 'en-IN'
+  return `${symbol}${Number(price).toLocaleString(locale)}`
+}
+
 export default async function handler(req, res) {
   const { id } = req.query || {}
 
@@ -33,9 +40,10 @@ export default async function handler(req, res) {
   }
 
   let pkg = null
-  if (API_URL) {
+  const apiUrl = API_URL || process.env.VITE_API_URL || process.env.API_URL || ''
+  if (apiUrl) {
     try {
-      const response = await fetch(`${API_URL}/api/packages`)
+      const response = await fetch(`${apiUrl}/api/packages`)
       if (response.ok) {
         const packages = await response.json()
         if (Array.isArray(packages)) {
@@ -49,7 +57,7 @@ export default async function handler(req, res) {
 
   const pkgTitle = pkg ? `${pkg.name} | ${pkg.duration || ''} - Kraft Your Trip` : 'Kraft Your Trip | Luxury Travel Experiences'
   const rawPrice = pkg?.price != null ? pkg.price : pkg?.basePrice
-  const priceText = rawPrice ? `Starting from Rs. ${Number(rawPrice).toLocaleString('en-IN')}. ` : ''
+  const priceText = rawPrice ? `Starting from ${formatMetaPrice(rawPrice, pkg?.currency)}. ` : ''
   const cleanDesc = (pkg?.description || 'Handcrafted luxury travel packages to the world’s most extraordinary destinations.')
     .replace(/[\r\n]+/g, ' ')
     .replace(/[\u2018\u2019\u201A\u201B]/g, "'")

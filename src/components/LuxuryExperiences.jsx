@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { ArrowRight, Sparkles, Search } from 'lucide-react'
-import { formatINR, formatUSD } from '../utils/currency'
+import { formatCurrency } from '../utils/currency'
 import { API_URL } from '../utils/image'
 import OptimizedImage from './OptimizedImage'
 import Markdown from 'react-markdown'
@@ -159,8 +159,7 @@ export default function LuxuryExperiences({ onViewPackage, onBook }) {
                   <div className="flex items-center justify-between pt-4 mt-auto border-t border-stone-100">
                     <div>
                       <span className="text-xs text-stone-400 font-semibold uppercase tracking-wider block">From</span>
-                      <span className="text-lg font-semibold text-stone-900 tabular-nums">{formatINR(pkg.price)}</span>
-                      {pkg.usdPrice != null && <span className="ml-2 text-xs text-stone-400 font-medium">{formatUSD(pkg.usdPrice)}</span>}
+                      <span className="text-lg font-semibold text-stone-900 tabular-nums">{formatCurrency(pkg.price ?? pkg.basePrice, pkg.currency)}</span>
                     </div>
                     <span className="text-stone-700 group-hover:text-amber-700 text-xs font-semibold transition-colors flex items-center gap-1.5">
                       Explore

@@ -4,6 +4,7 @@ import { Menu, X, CalendarDays, Search, PhoneCall, Compass, MapPin, ArrowRight, 
 import MegaNavBar from './MegaNavBar'
 import OptimizedImage from './OptimizedImage'
 import { useAgencySettings } from '../context/AgencyContext'
+import { formatCurrency } from '../utils/currency'
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000'
 
@@ -256,7 +257,9 @@ export default function Navbar({ activePage, onNavigate, settings = {} }) {
                                   </div>
                                 </div>
                                 <span className="text-xs font-bold text-amber-700 shrink-0">
-                                  ₹{pkg.price ? pkg.price.toLocaleString('en-IN') : 'Custom'}
+                                  {!pkg.isBespoke && (pkg.price || pkg.basePrice)
+                                    ? formatCurrency(pkg.price ?? pkg.basePrice, pkg.currency)
+                                    : 'Custom'}
                                 </span>
                               </button>
                             ))}

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { formatINR, formatUSD } from '../utils/currency'
+import { formatCurrency } from '../utils/currency'
 import OptimizedImage from './OptimizedImage'
 import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react'
 import Markdown from 'react-markdown'
@@ -293,8 +293,7 @@ export default function FeaturedPackages({ packages = [], onViewPackage, setting
                   <div className="flex items-end justify-between pt-3.5 mt-auto border-t border-stone-100">
                     <div>
                       <span className="text-[10px] font-bold text-stone-400 uppercase tracking-widest block mb-0.5">FROM</span>
-                      <span className="text-xl font-extrabold text-stone-900 tabular-nums leading-none">{formatINR(pkg.price)}</span>
-                      {pkg.usdPrice != null && <span className="ml-1.5 text-xs text-stone-400 font-medium tabular-nums">{formatUSD(pkg.usdPrice)}</span>}
+                      <span className="text-xl font-extrabold text-stone-900 tabular-nums leading-none">{formatCurrency(pkg.price ?? pkg.basePrice, pkg.currency)}</span>
                     </div>
                     <span className="text-stone-800 group-hover:text-amber-700 text-xs font-bold transition-colors flex items-center gap-1.5 pb-0.5">
                       Explore

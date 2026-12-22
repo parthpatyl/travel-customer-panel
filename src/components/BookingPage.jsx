@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import { formatINR } from '../utils/currency'
+import { formatCurrency } from '../utils/currency'
 import { API_URL, getImgUrl } from '../utils/image'
 import OptimizedImage from './OptimizedImage'
 import { BadgeCheck, Calendar, Users, Compass, MessageSquare, Sparkles, ChevronDown, ChevronUp, AlertTriangle, AlertCircle, CheckCircle2, Search, Plus, Minus, ArrowRight, X } from 'lucide-react'
@@ -183,6 +183,8 @@ export default function BookingPage({ packages, selectedPackage }) {
       endDate,
       departureId,
       priceModifier,
+      adults: isCorp ? 10 : 2,
+      children: 0,
       guests: isCorp ? '10' : '2',
       notes: '',
       companyName: ''
@@ -226,7 +228,9 @@ export default function BookingPage({ packages, selectedPackage }) {
     return () => document.removeEventListener('mousedown', handleClickOutside)
   }, [])
 
-  const guestCount = parseInt(formData.guests) || (inquiryType === 'corporate' ? 10 : 2)
+  const adultsCount = inquiryType === 'corporate' ? (parseInt(formData.guests) || 10) : (formData.adults ?? 2)
+  const childrenCount = inquiryType === 'corporate' ? 0 : (formData.children ?? 0)
+  const guestCount = inquiryType === 'corporate' ? adultsCount : (adultsCount + childrenCount)
 
   // Package lookup
   const selectedPkg = inquiryType === 'corporate'
@@ -234,6 +238,8 @@ export default function BookingPage({ packages, selectedPackage }) {
     : (formData.packageId && !formData.packageId.startsWith('custom-')
         ? (packages || []).find(p => p.id === formData.packageId)
         : null)
+
+  const pkgCurrency = selectedPkg?.currency || selectedPackage?.currency || 'INR'
 
   const isStandardPackage = selectedPkg && !selectedPkg.isBespoke
 
@@ -269,16 +275,32 @@ export default function BookingPage({ packages, selectedPackage }) {
   }
 
   const handleGuestIncrement = () => {
-    const newCount = Math.min(25, guestCount + 1)
-    setFormData(prev => ({ ...prev, guests: String(newCount) }))
-    syncGroupMembers(newCount)
+    const newAdults = Math.min(25 - childrenCount, adultsCount + 1)
+    const newTotal = newAdults + childrenCount
+    setFormData(prev => ({ ...prev, adults: newAdults, guests: String(newTotal) }))
+    syncGroupMembers(newTotal)
   }
 
   const handleGuestDecrement = () => {
     const minVal = inquiryType === 'corporate' ? 5 : 1
-    const newCount = Math.max(minVal, guestCount - 1)
-    setFormData(prev => ({ ...prev, guests: String(newCount) }))
-    syncGroupMembers(newCount)
+    const newAdults = Math.max(minVal, adultsCount - 1)
+    const newTotal = newAdults + childrenCount
+    setFormData(prev => ({ ...prev, adults: newAdults, guests: String(newTotal) }))
+    syncGroupMembers(newTotal)
+  }
+
+  const handleChildrenIncrement = () => {
+    const newChildren = Math.min(25 - adultsCount, childrenCount + 1)
+    const newTotal = adultsCount + newChildren
+    setFormData(prev => ({ ...prev, children: newChildren, guests: String(newTotal) }))
+    syncGroupMembers(newTotal)
+  }
+
+  const handleChildrenDecrement = () => {
+    const newChildren = Math.max(0, childrenCount - 1)
+    const newTotal = adultsCount + newChildren
+    setFormData(prev => ({ ...prev, children: newChildren, guests: String(newTotal) }))
+    syncGroupMembers(newTotal)
   }
 
   const handleGroupMemberChange = (index, field, value) => {
@@ -528,6 +550,7 @@ ${formData.notes || 'No special requests specified.'}
             startDate: formData.startDate,
             endDate: effectiveEndDate,
             guests: String(guestCount),
+            ...(inquiryType !== 'corporate' ? { adults: adultsCount, children: childrenCount } : {}),
             notes: formData.notes,
             groupMembers: members,
             departureId: formData.departureId || null
@@ -679,7 +702,7 @@ ${formData.notes || 'No special requests specified.'}
                 <div className="flex justify-between gap-4">
                   <span className="text-stone-500">Departure Adjustment</span>
                   <span className={`font-semibold ${formData.priceModifier > 0 ? 'text-rose-600' : 'text-emerald-600'}`}>
-                    {formData.priceModifier > 0 ? '+' : ''}{formatINR(formData.priceModifier)} / guest
+                    {formData.priceModifier > 0 ? '+' : ''}{formatCurrency(formData.priceModifier, pkgCurrency)} / guest
                   </span>
                 </div>
               )}
@@ -687,13 +710,20 @@ ${formData.notes || 'No special requests specified.'}
                 <div className="flex justify-between gap-4">
                   <span className="text-stone-500">Est. Total</span>
                   <span className="font-semibold text-stone-900">
-                    {formatINR(((selectedPkg.price || selectedPkg.basePrice || 0) + (formData.priceModifier || 0)) * guestCount)}
+                    {formatCurrency(((selectedPkg.price || selectedPkg.basePrice || 0) + (formData.priceModifier || 0)) * guestCount, pkgCurrency)}
                   </span>
                 </div>
               )}
               <div className="flex justify-between gap-4">
                 <span className="text-stone-500">Guests</span>
-                <span className="font-semibold text-stone-900">{guestCount} Guests</span>
+                <span className="font-semibold text-stone-900">
+                  {guestCount} {guestCount === 1 ? 'Guest' : 'Guests'}
+                  {inquiryType !== 'corporate' && (
+                    <span className="text-stone-500 font-normal">
+                      {' '}({adultsCount} {adultsCount === 1 ? 'Adult' : 'Adults'}{childrenCount > 0 ? `, ${childrenCount} ${childrenCount === 1 ? 'Child' : 'Children'}` : ''})
+                    </span>
+                  )}
+                </span>
               </div>
               <div className="flex justify-between gap-4">
                 <span className="text-stone-500">Travel Dates</span>
@@ -755,7 +785,7 @@ ${formData.notes || 'No special requests specified.'}
                 type="button"
                 onClick={() => {
                   setInquiryType('leisure')
-                  setFormData(prev => ({ ...prev, guests: '2' }))
+                  setFormData(prev => ({ ...prev, adults: 2, children: 0, guests: '2' }))
                   syncGroupMembers(2)
                 }}
                 className={`px-5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
@@ -770,7 +800,7 @@ ${formData.notes || 'No special requests specified.'}
                 type="button"
                 onClick={() => {
                   setInquiryType('corporate')
-                  setFormData(prev => ({ ...prev, guests: '10' }))
+                  setFormData(prev => ({ ...prev, adults: 10, children: 0, guests: '10' }))
                   syncGroupMembers(10)
                 }}
                 className={`px-5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
@@ -1062,36 +1092,90 @@ ${formData.notes || 'No special requests specified.'}
               </div>
 
               {/* Guests Stepper Bar */}
-              <div className="bg-stone-50 border border-stone-200 rounded-2xl p-3 flex items-center justify-between shadow-sm">
-                <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-lg bg-white border border-stone-200 flex items-center justify-center text-stone-700 shrink-0">
-                    <Users className="w-4 h-4 text-amber-700" />
+              <div className="bg-stone-50 border border-stone-200 rounded-2xl p-3 space-y-2 shadow-sm">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded-lg bg-white border border-stone-200 flex items-center justify-center text-stone-700 shrink-0">
+                      <Users className="w-4 h-4 text-amber-700" />
+                    </div>
+                    <div>
+                      <span className="text-[10px] font-bold text-stone-400 uppercase tracking-wider block">Guests</span>
+                      <span className="text-xs font-bold text-stone-900 block">
+                        {guestCount} {guestCount === 1 ? 'Guest' : 'Guests'}
+                      </span>
+                    </div>
                   </div>
-                  <div>
-                    <span className="text-[10px] font-bold text-stone-400 uppercase tracking-wider block">Guests</span>
-                    <span className="text-xs font-bold text-stone-900 block">
-                      {guestCount} {guestCount === 1 ? 'Guest' : 'Guests'}
-                    </span>
-                  </div>
+
+                  {inquiryType === 'corporate' && (
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={handleGuestDecrement}
+                        className="w-7 h-7 rounded-lg bg-white border border-stone-200 hover:bg-stone-100 flex items-center justify-center text-stone-700 transition-colors cursor-pointer"
+                      >
+                        <Minus className="w-3.5 h-3.5" />
+                      </button>
+                      <span className="w-6 text-center text-xs font-bold text-stone-900">{guestCount}</span>
+                      <button
+                        type="button"
+                        onClick={handleGuestIncrement}
+                        className="w-7 h-7 rounded-lg bg-white border border-stone-200 hover:bg-stone-100 flex items-center justify-center text-stone-700 transition-colors cursor-pointer"
+                      >
+                        <Plus className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  )}
                 </div>
 
-                <div className="flex items-center gap-1">
-                  <button
-                    type="button"
-                    onClick={handleGuestDecrement}
-                    className="w-7 h-7 rounded-lg bg-white border border-stone-200 hover:bg-stone-100 flex items-center justify-center text-stone-700 transition-colors cursor-pointer"
-                  >
-                    <Minus className="w-3.5 h-3.5" />
-                  </button>
-                  <span className="w-6 text-center text-xs font-bold text-stone-900">{guestCount}</span>
-                  <button
-                    type="button"
-                    onClick={handleGuestIncrement}
-                    className="w-7 h-7 rounded-lg bg-white border border-stone-200 hover:bg-stone-100 flex items-center justify-center text-stone-700 transition-colors cursor-pointer"
-                  >
-                    <Plus className="w-3.5 h-3.5" />
-                  </button>
-                </div>
+                {inquiryType !== 'corporate' && (
+                  <div className="grid grid-cols-2 gap-2 pt-2 border-t border-stone-200/70">
+                    <div className="flex items-center justify-between bg-white border border-stone-200/80 rounded-xl px-2.5 py-1.5">
+                      <span className="text-[11px] font-semibold text-stone-600">Adults</span>
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          aria-label="Decrease adults"
+                          onClick={handleGuestDecrement}
+                          className="w-6 h-6 rounded-md bg-stone-50 border border-stone-200 hover:bg-stone-100 flex items-center justify-center text-stone-700 transition-colors cursor-pointer"
+                        >
+                          <Minus className="w-3 h-3" />
+                        </button>
+                        <span className="w-5 text-center text-xs font-bold text-stone-900 tabular-nums">{adultsCount}</span>
+                        <button
+                          type="button"
+                          aria-label="Increase adults"
+                          onClick={handleGuestIncrement}
+                          className="w-6 h-6 rounded-md bg-stone-50 border border-stone-200 hover:bg-stone-100 flex items-center justify-center text-stone-700 transition-colors cursor-pointer"
+                        >
+                          <Plus className="w-3 h-3" />
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between bg-white border border-stone-200/80 rounded-xl px-2.5 py-1.5">
+                      <span className="text-[11px] font-semibold text-stone-600">Children</span>
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          aria-label="Decrease children"
+                          onClick={handleChildrenDecrement}
+                          className="w-6 h-6 rounded-md bg-stone-50 border border-stone-200 hover:bg-stone-100 flex items-center justify-center text-stone-700 transition-colors cursor-pointer"
+                        >
+                          <Minus className="w-3 h-3" />
+                        </button>
+                        <span className="w-5 text-center text-xs font-bold text-stone-900 tabular-nums">{childrenCount}</span>
+                        <button
+                          type="button"
+                          aria-label="Increase children"
+                          onClick={handleChildrenIncrement}
+                          className="w-6 h-6 rounded-md bg-stone-50 border border-stone-200 hover:bg-stone-100 flex items-center justify-center text-stone-700 transition-colors cursor-pointer"
+                        >
+                          <Plus className="w-3 h-3" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                )}
               </div>
 
             </div>

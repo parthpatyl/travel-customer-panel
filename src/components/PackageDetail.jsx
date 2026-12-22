@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { formatINR, formatUSD, resolvePackagePrices, formatDurationDisplay } from '../utils/currency'
+import { formatCurrency, formatDurationDisplay } from '../utils/currency'
 import { API_URL, getImgUrl, DEFAULT_HERO_IMAGE } from '../utils/image'
 import OptimizedImage from './OptimizedImage'
 import {
@@ -59,7 +59,9 @@ export default function PackageDetail({ pkg, onBook, settings = {}, onBack }) {
   const [countryCode, setCountryCode] = useState('+91')
   const [phone, setPhone] = useState('')
   const [travelDate, setTravelDate] = useState(pkg?.departureDate || '')
-  const [guestCount, setGuestCount] = useState(2)
+  const [adults, setAdults] = useState(2)
+  const [children, setChildren] = useState(0)
+  const guestCount = adults + children
   const [selectedDeparture, setSelectedDeparture] = useState(null)
   const [notes, setNotes] = useState('')
   const [formErrors, setFormErrors] = useState({})
@@ -70,7 +72,8 @@ export default function PackageDetail({ pkg, onBook, settings = {}, onBack }) {
   const agencyEmail = settings.agencyEmail || 'contact@kraftyourtrip.com'
   const agencyAddress = (settings.agencyAddress && !settings.agencyAddress.includes('Sandstone')) ? settings.agencyAddress : 'Mumbai, Maharashtra, India'
   const formattedDuration = formatDurationDisplay(pkg?.duration, pkg?.itinerary, pkg?.days, pkg?.nights)
-  const { inrPrice: resolvedInrPrice, usdPrice: resolvedUsdPrice } = resolvePackagePrices(pkg, settings)
+  const pkgCurrency = (pkg?.currency || 'INR').toUpperCase()
+  const unitPrice = Number(pkg?.price ?? pkg?.basePrice ?? 0)
 
   const totalSlots = pkg?.slots?.total ?? pkg?.slotsTotal ?? 20
   const bookedSlots = pkg?.slots?.booked ?? pkg?.slotsBooked ?? 0
@@ -118,9 +121,10 @@ export default function PackageDetail({ pkg, onBook, settings = {}, onBack }) {
   // Handle Share Trip
   const handleShare = async () => {
     const canonicalUrl = typeof window !== 'undefined' ? `${window.location.origin}/package/${pkg.id}` : window.location.href
-    const cleanPrice = (pkg.price != null && pkg.price !== '')
-      ? `₹${Number(pkg.price).toLocaleString('en-IN')}`
-      : (pkg.basePrice ? `₹${Number(pkg.basePrice).toLocaleString('en-IN')}` : '')
+    const rawSharePrice = (pkg.price != null && pkg.price !== '') ? pkg.price : pkg.basePrice
+    const cleanPrice = (rawSharePrice != null && rawSharePrice !== '')
+      ? formatCurrency(rawSharePrice, pkgCurrency)
+      : ''
 
     const detailsLine = [
       pkg.name,
@@ -204,6 +208,8 @@ export default function PackageDetail({ pkg, onBook, settings = {}, onBack }) {
       startDate: travelDate,
       endDate: computedEndDate || travelDate,
       guests: guestCount,
+      adults,
+      children,
       estimatedAmount: calculatedAmount,
       notes: notes.trim()
     }
@@ -774,9 +780,8 @@ export default function PackageDetail({ pkg, onBook, settings = {}, onBack }) {
                   <div className="flex items-baseline justify-between gap-1 mt-1.5">
                     <div>
                       <div className="flex items-baseline gap-1.5">
-                        <span className="font-display text-3xl text-stone-900 tabular-nums">{formatINR(resolvedInrPrice)}</span>
-                        <span className="text-xs text-stone-400 font-medium">INR</span>
-                        {resolvedUsdPrice != null && <span className="text-sm text-stone-400 font-medium ml-1">{formatUSD(resolvedUsdPrice)}</span>}
+                        <span className="font-display text-3xl text-stone-900 tabular-nums">{formatCurrency(unitPrice, pkgCurrency)}</span>
+                        <span className="text-xs text-stone-400 font-medium">{pkgCurrency}</span>
                       </div>
                       <span className="text-[11px] font-bold text-red-600 tracking-wider uppercase block mt-0.5">T&C apply</span>
                     </div>
@@ -811,22 +816,19 @@ export default function PackageDetail({ pkg, onBook, settings = {}, onBack }) {
                   <div className="flex justify-between text-sm">
                     <span className="text-stone-500">Subtotal</span>
                     <span className="text-stone-700 font-medium tabular-nums">
-                      {formatINR(resolvedInrPrice)}
-                      {resolvedUsdPrice != null && <span className="ml-1.5 text-xs text-stone-400">{formatUSD(resolvedUsdPrice)}</span>}
+                      {formatCurrency(unitPrice, pkgCurrency)}
                     </span>
                   </div>
                   <div className="flex justify-between text-xs">
                     <span className="text-stone-500">GST @ {pkg.taxRate}%</span>
                     <span className="text-stone-700 font-medium tabular-nums">
-                      {formatINR(pkg.price * pkg.taxRate / 100)}
-                      {pkg.usdPrice != null && <span className="ml-1.5 text-[10px] text-stone-400">{formatUSD(pkg.usdPrice * pkg.taxRate / 100)}</span>}
+                      {formatCurrency(unitPrice * pkg.taxRate / 100, pkgCurrency)}
                     </span>
                   </div>
                   <div className="flex justify-between text-sm font-semibold pt-1.5 border-t border-dashed border-stone-200">
                     <span className="text-stone-800">Total (per person)</span>
                     <span className="text-amber-700 tabular-nums">
-                      {formatINR(pkg.price * (1 + pkg.taxRate / 100))}
-                      {pkg.usdPrice != null && <span className="ml-1.5 text-xs text-stone-500">{formatUSD(pkg.usdPrice * (1 + pkg.taxRate / 100))}</span>}
+                      {formatCurrency(unitPrice * (1 + pkg.taxRate / 100), pkgCurrency)}
                     </span>
                   </div>
                 </div>
@@ -1025,7 +1027,7 @@ export default function PackageDetail({ pkg, onBook, settings = {}, onBack }) {
                   </div>
 
                   {/* Travel Date & Guests */}
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-3">
                     <div>
                       <label htmlFor="package-detail-travel-date" className="block text-[10px] font-bold text-stone-600 uppercase tracking-wider mb-1">
                         Travel Date *
@@ -1048,27 +1050,59 @@ export default function PackageDetail({ pkg, onBook, settings = {}, onBack }) {
                       {formErrors.travelDate && <p className="text-[10px] text-rose-600 mt-0.5">{formErrors.travelDate}</p>}
                     </div>
                     <div>
-                      <label className="block text-[10px] font-bold text-stone-600 uppercase tracking-wider mb-1">
-                        Guests
-                      </label>
-                      <div className="flex items-center border border-stone-200 rounded-xl bg-stone-50 overflow-hidden">
-                        <button
-                          type="button"
-                          onClick={() => setGuestCount(Math.max(1, guestCount - 1))}
-                          className="w-8 py-2 text-stone-600 hover:bg-stone-200 text-xs font-bold cursor-pointer"
-                        >
-                          -
-                        </button>
-                        <span className="flex-1 text-center text-xs font-bold text-stone-900">
+                      <div className="flex items-center justify-between mb-1">
+                        <label className="block text-[10px] font-bold text-stone-600 uppercase tracking-wider">
+                          Travellers
+                        </label>
+                        <span className="text-[10px] font-semibold text-stone-500">
                           {guestCount} {guestCount === 1 ? 'Guest' : 'Guests'}
                         </span>
-                        <button
-                          type="button"
-                          onClick={() => setGuestCount(Math.min(20, guestCount + 1))}
-                          className="w-8 py-2 text-stone-600 hover:bg-stone-200 text-xs font-bold cursor-pointer"
-                        >
-                          +
-                        </button>
+                      </div>
+                      <div className="grid grid-cols-2 gap-2">
+                        <div className="flex items-center justify-between border border-stone-200 rounded-xl bg-stone-50 overflow-hidden px-2 py-1">
+                          <span className="text-[11px] font-semibold text-stone-600">Adults</span>
+                          <div className="flex items-center">
+                            <button
+                              type="button"
+                              aria-label="Decrease adults"
+                              onClick={() => setAdults(Math.max(1, adults - 1))}
+                              className="w-6 h-6 text-stone-600 hover:bg-stone-200 rounded-md text-xs font-bold cursor-pointer"
+                            >
+                              -
+                            </button>
+                            <span className="w-5 text-center text-xs font-bold text-stone-900 tabular-nums">{adults}</span>
+                            <button
+                              type="button"
+                              aria-label="Increase adults"
+                              onClick={() => setAdults(Math.min(20 - children, adults + 1))}
+                              className="w-6 h-6 text-stone-600 hover:bg-stone-200 rounded-md text-xs font-bold cursor-pointer"
+                            >
+                              +
+                            </button>
+                          </div>
+                        </div>
+                        <div className="flex items-center justify-between border border-stone-200 rounded-xl bg-stone-50 overflow-hidden px-2 py-1">
+                          <span className="text-[11px] font-semibold text-stone-600">Children</span>
+                          <div className="flex items-center">
+                            <button
+                              type="button"
+                              aria-label="Decrease children"
+                              onClick={() => setChildren(Math.max(0, children - 1))}
+                              className="w-6 h-6 text-stone-600 hover:bg-stone-200 rounded-md text-xs font-bold cursor-pointer"
+                            >
+                              -
+                            </button>
+                            <span className="w-5 text-center text-xs font-bold text-stone-900 tabular-nums">{children}</span>
+                            <button
+                              type="button"
+                              aria-label="Increase children"
+                              onClick={() => setChildren(Math.min(20 - adults, children + 1))}
+                              className="w-6 h-6 text-stone-600 hover:bg-stone-200 rounded-md text-xs font-bold cursor-pointer"
+                            >
+                              +
+                            </button>
+                          </div>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -1092,7 +1126,7 @@ export default function PackageDetail({ pkg, onBook, settings = {}, onBack }) {
                     <div className="p-3 bg-amber-50/70 border border-amber-200/60 rounded-xl flex items-center justify-between text-xs">
                       <span className="text-stone-600 font-medium">Estimated Total ({guestCount} {guestCount === 1 ? 'guest' : 'guests'}):</span>
                       <span className="font-display font-bold text-amber-900 text-sm">
-                        {formatINR((pkg.price + (selectedDeparture?.priceModifier || 0)) * guestCount * (1 + (pkg.taxRate || 0) / 100))}
+                        {formatCurrency((unitPrice + (selectedDeparture?.priceModifier || 0)) * guestCount * (1 + (pkg.taxRate || 0) / 100), pkgCurrency)}
                       </span>
                     </div>
                   )}
@@ -1231,9 +1265,10 @@ export default function PackageDetail({ pkg, onBook, settings = {}, onBack }) {
       {/* Share Modal for Desktop Fallback */}
       {isShareModalOpen && (() => {
         const canonicalUrl = typeof window !== 'undefined' ? `${window.location.origin}/package/${pkg.id}` : window.location.href
-        const cleanPrice = (pkg.price != null && pkg.price !== '')
-          ? `₹${Number(pkg.price).toLocaleString('en-IN')}`
-          : (pkg.basePrice ? `₹${Number(pkg.basePrice).toLocaleString('en-IN')}` : '')
+        const rawSharePrice = (pkg.price != null && pkg.price !== '') ? pkg.price : pkg.basePrice
+        const cleanPrice = (rawSharePrice != null && rawSharePrice !== '')
+          ? formatCurrency(rawSharePrice, pkgCurrency)
+          : ''
         const detailsLine = [
           pkg.name,
           pkg.duration,

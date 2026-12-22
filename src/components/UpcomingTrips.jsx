@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { CalendarDays, MapPin, Users, ArrowRight, Calendar, X, Download } from 'lucide-react'
-import { formatINR } from '../utils/currency'
+import { formatCurrency } from '../utils/currency'
 import { SmartMarkdown } from '../utils/markdownUtils'
 import { DEFAULT_FALLBACK_IMAGE } from '../utils/image'
 import OptimizedImage from './OptimizedImage'
@@ -121,6 +121,7 @@ export default function UpcomingTrips({ onBook, onViewPackage }) {
         duration: dep.packageDuration || '',
         region: dep.packageRegion || '',
         price: dep.packageBasePrice || 0,
+        currency: dep.packageCurrency || 'INR',
         departureId: dep.id,
         departureDate: dep.departureDate ? dep.departureDate.split('T')[0] : '',
         returnDate: dep.returnDate ? dep.returnDate.split('T')[0] : '',
@@ -230,6 +231,7 @@ export default function UpcomingTrips({ onBook, onViewPackage }) {
             const basePriceNum = Number(dep.packageBasePrice || dep.price || depPkg?.price || depPkg?.basePrice || 0)
             const modifierNum = Number(dep.priceModifier || 0)
             const totalPrice = basePriceNum + modifierNum
+            const depCurrency = dep.packageCurrency || depPkg?.currency || 'INR'
 
             return (
               <article
@@ -329,11 +331,11 @@ export default function UpcomingTrips({ onBook, onViewPackage }) {
                           Total Tour Price
                         </span>
                         <span className="text-lg font-bold text-stone-900 tabular-nums">
-                          {totalPrice > 0 ? formatINR(totalPrice) : 'On Request'}
+                          {totalPrice > 0 ? formatCurrency(totalPrice, depCurrency) : 'On Request'}
                         </span>
                         {modifierNum !== 0 && (
                           <span className={`block text-[10px] font-semibold ${modifierNum > 0 ? 'text-amber-700' : 'text-emerald-600'}`}>
-                            {modifierNum > 0 ? '+' : ''}{formatINR(modifierNum)} modifier
+                            {modifierNum > 0 ? '+' : ''}{formatCurrency(modifierNum, depCurrency)} modifier
                           </span>
                         )}
                       </div>
@@ -432,7 +434,7 @@ export default function UpcomingTrips({ onBook, onViewPackage }) {
                     )}
                     {selectedDepartureItinerary.dep.packageBasePrice && (
                       <span className="font-semibold text-white shrink-0">
-                        • {formatINR(selectedDepartureItinerary.dep.packageBasePrice + selectedDepartureItinerary.dep.priceModifier)} / person
+                        • {formatCurrency(selectedDepartureItinerary.dep.packageBasePrice + (selectedDepartureItinerary.dep.priceModifier || 0), selectedDepartureItinerary.dep.packageCurrency || selectedDepartureItinerary.pkg?.currency || 'INR')} / person
                       </span>
                     )}
                   </div>
@@ -503,6 +505,7 @@ export default function UpcomingTrips({ onBook, onViewPackage }) {
                       destination: dep.destination || selectedDepartureItinerary.pkg?.destination || 'Tour',
                       duration: dep.packageDuration || selectedDepartureItinerary.pkg?.duration || `${selectedDepartureItinerary.itinerary?.length || 1} Days`,
                       price: (dep.packageBasePrice || selectedDepartureItinerary.pkg?.price || 0) + (dep.priceModifier || 0),
+                      currency: dep.packageCurrency || selectedDepartureItinerary.pkg?.currency || 'INR',
                       itinerary: selectedDepartureItinerary.itinerary || [],
                       heroImage: dep.packageCardImage || selectedDepartureItinerary.pkg?.heroImage,
                       cardImage: dep.packageCardImage || selectedDepartureItinerary.pkg?.cardImage,
