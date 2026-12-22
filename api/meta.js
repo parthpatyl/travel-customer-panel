@@ -1,5 +1,6 @@
 const API_URL = process.env.VITE_API_URL || process.env.API_URL || ''
 const SITE_URL = 'https://www.kraftyourtrip.com'
+const SAFE_PACKAGE_ID_RE = /^[A-Za-z0-9_-]{1,80}$/
 
 function resolveImageUrl(img) {
   if (!img) return `${SITE_URL}/logo.webp`
@@ -33,9 +34,10 @@ function formatMetaPrice(price, currency = 'INR') {
 }
 
 export default async function handler(req, res) {
-  const { id } = req.query || {}
+  const rawId = req.query?.id
+  const id = typeof rawId === 'string' ? rawId.trim() : ''
 
-  if (!id) {
+  if (!id || !SAFE_PACKAGE_ID_RE.test(id)) {
     return res.redirect(302, SITE_URL)
   }
 
@@ -86,7 +88,7 @@ export default async function handler(req, res) {
   <meta http-equiv="refresh" content="0;url=${escapeHtml(pkgUrl)}" />
 </head>
 <body>
-  <script>window.location.replace(${JSON.stringify(pkgUrl)})</script>
+  <script>window.location.replace(${JSON.stringify(pkgUrl).replace(/</g, '\\u003c')})</script>
   <p>Redirecting to <a href="${escapeHtml(pkgUrl)}">${escapeHtml(pkgTitle)}</a>...</p>
 </body>
 </html>`

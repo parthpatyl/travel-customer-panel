@@ -73,8 +73,8 @@ export default function FeaturedPackages({ packages = [], onViewPackage, setting
   const defaultOffers = [
     {
       id: 'default-1',
-      title: 'Craft Your Bespoke Journey',
-      subtitle: 'Tell us your dream destinations and let our expert planners design a tailor-made luxury itinerary just for you.',
+      title: 'Plan a Custom Trip',
+      subtitle: 'Share your destination, dates, and group size to receive a custom itinerary and quote.',
       imageUrl: '',
       buttonText: 'Request Custom Quote',
       targetPage: 'booking'

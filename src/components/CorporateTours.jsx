@@ -123,12 +123,12 @@ export default function CorporateTours({ onNavigate }) {
               Corporate & MICE Travel
             </div>
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight mb-4">
-              Elevate Your
+              Plan Your
               <span className="text-amber-400"> Corporate Events</span>
             </h1>
             <p className="text-lg sm:text-xl text-gray-300 mb-6 leading-relaxed">
-              From board retreats to large-scale conferences — we design end-to-end corporate travel
-              experiences that inspire teams and impress stakeholders.
+              Board retreats, team offsites, and international conferences managed end to end,
+              including flights, room blocks, and airport transfers.
             </p>
             <div className="flex flex-wrap gap-4">
               <a
@@ -524,8 +524,7 @@ export default function CorporateTours({ onNavigate }) {
             End-to-End MICE Management
           </h2>
           <p className="text-slate-600 text-lg leading-relaxed mb-8">
-            From venue selection and room blocks to airport transfers, team-building activities, and gala dinners —
-            our dedicated MICE desk handles every detail so you can focus on your agenda.
+            Our MICE desk handles venue sourcing, room blocks, airport transfers, team sessions, and gala dinners so your team can focus on its agenda.
           </p>
           <div className="grid sm:grid-cols-3 gap-6 text-left">
             {[

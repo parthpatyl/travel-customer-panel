@@ -43,7 +43,7 @@ export default function HeroSection({ onExplore, onBook, heroSettings }) {
 
   const titleMain = heroSettings?.titleMain ?? 'Kraft your perfect'
   const titleItalic = heroSettings?.titleItalic ?? 'journey.'
-  const description = heroSettings?.description ?? "Handcrafted travel to the world's most extraordinary places \nfrom ancient temples in Kyoto to overwater villas in the Maldives. Your escape, designed end-to-end."
+  const description = heroSettings?.description ?? "Custom holidays across Europe, Asia, and Africa.\nPlanned end-to-end from flights and transfers to private local guides."
   const btnPrimaryText = heroSettings?.btnPrimaryText || 'Explore Packages'
   const btnSecondaryText = heroSettings?.btnSecondaryText || 'Plan a Custom Trip'
 

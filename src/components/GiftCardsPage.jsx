@@ -33,7 +33,7 @@ export default function GiftCardsPage({ onNavigate }) {
             Kraft Travel <span className="italic font-serif text-amber-700">Gift Cards</span>
           </h1>
           <p className="text-base sm:text-lg text-stone-600 leading-relaxed font-light">
-            Give the gift of wanderlust and unforgettable luxury journeys. Our signature travel vouchers will be launching soon with exclusive bonus credits and bespoke trip customization.
+            Send a travel voucher redeemable toward any custom or group itinerary. Gift cards will launch soon with $100 bonus credits and custom trip planning.
           </p>
         </div>
 
@@ -73,7 +73,7 @@ export default function GiftCardsPage({ onNavigate }) {
         <div className="max-w-md mx-auto bg-white p-6 rounded-2xl border border-stone-200 shadow-sm space-y-4">
           <div className="text-left space-y-1">
             <h4 className="text-sm font-bold text-stone-900">Be first in line for early access</h4>
-            <p className="text-xs text-stone-500">Subscribe to receive launch notification & a $100 early-bird bonus voucher credit.</p>
+            <p className="text-xs text-stone-500">Enter your email to get notified at launch and receive a $100 early-bird voucher credit.</p>
           </div>
 
           {submitted ? (

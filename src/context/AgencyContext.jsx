@@ -19,7 +19,7 @@ const DEFAULT_AGENCY_SETTINGS = {
   }
 }
 
-const AgencyContext = createContext({
+export const AgencyContext = createContext({
   settings: DEFAULT_AGENCY_SETTINGS,
   loading: false,
   refreshSettings: () => {}

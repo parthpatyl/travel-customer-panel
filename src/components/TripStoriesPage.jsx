@@ -123,7 +123,7 @@ export default function TripStoriesPage({ testimonials = [], packages = [], onSt
           </h1>
 
           <p className="text-stone-300 max-w-2xl mx-auto text-base sm:text-lg font-light leading-relaxed">
-            Real experiences, authentic reviews, and stunning photography captured by our travelers, tour leaders, and local guides across the globe.
+            Trip reports, reviews, and photos shared by travelers, tour leaders, and local guides.
           </p>
 
           <div className="pt-2">

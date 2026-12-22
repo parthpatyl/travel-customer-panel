@@ -59,6 +59,20 @@ function escapeHtml(str) {
     .replace(/>/g, '&gt;')
 }
 
+export const SAFE_PACKAGE_ID_RE = /^[A-Za-z0-9_-]{1,80}$/
+
+export function resolveSafePackageTargetDir(packagesRoot, pkgId) {
+  if (!pkgId || typeof pkgId !== 'string' || !SAFE_PACKAGE_ID_RE.test(pkgId)) {
+    return null
+  }
+  const resolvedRoot = path.resolve(packagesRoot)
+  const targetDir = path.resolve(resolvedRoot, pkgId)
+  if (!targetDir.startsWith(resolvedRoot + path.sep)) {
+    return null
+  }
+  return targetDir
+}
+
 async function generate() {
   if (!fs.existsSync(indexHtmlPath)) {
     console.error('[pre-render] Error: dist/index.html not found. Run vite build first!')
@@ -68,10 +82,15 @@ async function generate() {
   const baseHtml = fs.readFileSync(indexHtmlPath, 'utf8')
   const packages = await fetchPackages()
 
+  const packagesRoot = path.resolve(distDir, 'package')
   let generatedCount = 0
 
   for (const pkg of packages) {
-    if (!pkg.id) continue
+    const targetDir = resolveSafePackageTargetDir(packagesRoot, pkg.id)
+    if (!targetDir) {
+      console.warn(`[pre-render] Skipping unsafe or invalid package id: ${String(pkg.id)}`)
+      continue
+    }
 
     const pkgTitle = `${pkg.name} | ${pkg.duration || ''} - Kraft Your Trip`
     const rawPrice = pkg.price != null ? pkg.price : pkg.basePrice
@@ -133,15 +152,18 @@ async function generate() {
     html = html.replace('</head>', `${twitterTags}\n</head>`)
 
     // Write to dist/package/${pkg.id}/index.html
-    const targetDir = path.resolve(distDir, 'package', pkg.id)
+    // Write to dist/package/${pkg.id}/index.html
     fs.mkdirSync(targetDir, { recursive: true })
     fs.writeFileSync(path.resolve(targetDir, 'index.html'), html, 'utf8')
 
     // Also write lowercase variant if different
-    if (pkg.id.toLowerCase() !== pkg.id) {
-      const lowerTargetDir = path.resolve(distDir, 'package', pkg.id.toLowerCase())
-      fs.mkdirSync(lowerTargetDir, { recursive: true })
-      fs.writeFileSync(path.resolve(lowerTargetDir, 'index.html'), html, 'utf8')
+    const lowerId = pkg.id.toLowerCase()
+    if (lowerId !== pkg.id) {
+      const lowerTargetDir = resolveSafePackageTargetDir(packagesRoot, lowerId)
+      if (lowerTargetDir) {
+        fs.mkdirSync(lowerTargetDir, { recursive: true })
+        fs.writeFileSync(path.resolve(lowerTargetDir, 'index.html'), html, 'utf8')
+      }
     }
 
     generatedCount++
@@ -150,7 +172,9 @@ async function generate() {
   console.log(`[pre-render] Successfully generated ${generatedCount} static package pages with Open Graph tags!`)
 }
 
-generate().catch(err => {
-  console.error('[pre-render] Fatal error generating static pages:', err)
-  process.exit(1)
-})
+if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(__filename)) {
+  generate().catch(err => {
+    console.error('[pre-render] Fatal error generating static pages:', err)
+    process.exit(1)
+  })
+}

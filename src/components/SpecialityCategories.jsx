@@ -53,7 +53,7 @@ const DEFAULT_CATEGORIES = [
   {
     id: 'cruises',
     name: 'Cruises',
-    subtitle: 'Sail the seas in private luxury',
+    subtitle: 'Ocean and river voyages',
     keyword: 'Cruise',
     imageUrl: '',
     accentColor: 'text-amber-400 group-hover:text-amber-300',
@@ -62,7 +62,7 @@ const DEFAULT_CATEGORIES = [
   {
     id: 'photography',
     name: 'Photography',
-    subtitle: 'Capture cinematic landscapes',
+    subtitle: 'Guided photo expeditions',
     keyword: 'Photography',
     imageUrl: '',
     accentColor: 'text-amber-400 group-hover:text-amber-300',

@@ -20,38 +20,38 @@ export default function AboutPage() {
   const about = settings.aboutSection || {}
   const banner = about.banner || {
     badge: 'Our Story',
-    title: 'Curating bespoke travel',
-    description: `Every journey with ${agencyName} is designed as an original work—combining private access, vetted local guides, and seamless concierge support.`,
+    title: 'Custom travel planning',
+    description: `Every trip with ${agencyName} is planned from scratch with private access, vetted local guides, and 24-hour concierge support.`,
     bgImage: ''
   }
 
   const philosophy = about.philosophy || {
     badge: 'Our Philosophy',
-    heading: 'Bespoke travel, curated down to the finest detail.',
-    p1: "Real travel luxury lies in peace of mind, deep local connection, and frictionless logistics from doorstep to destination.",
-    p2: "Whether it is exploring Kyoto's historic shrines in traditional dress, trekking the alpine trails facing the Matterhorn, or floating in a private overwater bungalow in the Maldives, our specialists spend months designing, testing, and perfecting each detail to guarantee a perfect trip.",
+    heading: 'Custom trips planned down to the last detail.',
+    p1: 'Good travel comes down to reliable logistics from airport pickup to departure and local access at each stop.',
+    p2: "Whether it is visiting Kyoto's historic shrines, hiking alpine trails below the Matterhorn, or staying in an overwater villa in the Maldives, our specialists plan, vet, and test every route before you travel.",
     image: ''
   }
 
   const valuesData = about.values || [
     {
       title: 'Bespoke Curation',
-      desc: 'No two journeys are the same. Our luxury travel designers create custom-tailored itineraries to meet your exact desires.',
+      desc: 'Each itinerary is built around your dates, pace, and hotels rather than a fixed template.',
       icon: 'Sparkles'
     },
     {
       title: 'Expert Local Guides',
-      desc: 'Gain exclusive access and deep cultural connection through our network of elite professional guides and historians.',
+      desc: 'Work with vetted local guides and historians who arrange private entry and regional context.',
       icon: 'Compass'
     },
     {
-      title: 'Seamless Coordination',
-      desc: 'From VIP fast-track airport customs to private jet and helicopter charters, we coordinate every detail flawlessly.',
+      title: 'Direct Coordination',
+      desc: 'Our team books fast-track airport customs, private jets, helicopter charters, and ground transfers directly.',
       icon: 'Sliders'
     },
     {
       title: '24/7 Concierge Support',
-      desc: 'Travel with absolute confidence. Our operations team and local field agents are on call around the clock to support you.',
+      desc: 'Our operations desk and local field agents stay on call 24 hours a day throughout your trip.',
       icon: 'PhoneCall'
     }
   ]
@@ -83,10 +83,10 @@ export default function AboutPage() {
             {banner.badge || 'Our Story'}
           </span>
           <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl text-white leading-[1.05] tracking-[-0.02em]">
-            {banner.title || 'Curating bespoke travel'}
+            {banner.title || 'Custom travel planning'}
           </h1>
           <p className="text-sm sm:text-base text-white/85 max-w-2xl mx-auto leading-relaxed mt-5 font-light whitespace-pre-line">
-            {banner.description || `Founded on the belief that travel should be art, ${agencyName} transforms ordinary vacations into masterfully tailored luxury itineraries.`}
+            {banner.description || `${agencyName} plans custom international and domestic holidays with vetted hotels, private guides, and dedicated operations support.`}
           </p>
         </div>
       </div>
@@ -99,7 +99,7 @@ export default function AboutPage() {
               {philosophy.badge || 'Our Philosophy'}
             </span>
             <h2 className="font-display text-3xl sm:text-4xl text-stone-900 tracking-[-0.02em] leading-[1.1]">
-              {philosophy.heading || 'Bespoke travel, curated down to the finest detail.'}
+              {philosophy.heading || 'Custom trips planned down to the last detail.'}
             </h2>
             {philosophy.p1 && (
               <p className="text-sm sm:text-base text-stone-600 leading-relaxed font-light whitespace-pre-line">
@@ -135,7 +135,7 @@ export default function AboutPage() {
               The KRAFT Standard
             </span>
             <h3 className="font-display text-3xl sm:text-4xl text-stone-900 tracking-tight">
-              Why discerning travellers choose us
+              How we run every trip
             </h3>
           </div>
 
@@ -163,9 +163,9 @@ export default function AboutPage() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-10 sm:gap-12 max-w-5xl mx-auto">
           {[
-            { count: '500+', label: 'Tailored Journeys', desc: 'Curating bespoke travel itineraries since 2018.' },
-            { count: '98%', label: 'Guest Satisfaction', desc: 'Based on feedback surveys from returned travellers.' },
-            { count: '50+', label: 'Global Destinations', desc: 'Partnering with premium accommodations across continents.' }
+            { count: '500+', label: 'Tailored Journeys', desc: 'Custom itineraries planned since 2018.' },
+            { count: '98%', label: 'Guest Satisfaction', desc: 'Based on surveys from returned travellers.' },
+            { count: '50+', label: 'Global Destinations', desc: 'Vetted hotels and local operators across five continents.' }
           ].map((stat, i) => (
             <div key={i} className="text-center space-y-2 animate-fade-in-up" style={{ animationDelay: `${i * 100}ms` }}>
               <span className="font-display text-5xl sm:text-6xl text-amber-700 block tracking-tight">
