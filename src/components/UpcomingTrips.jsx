@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { CalendarDays, MapPin, Users, ArrowRight, Calendar, X, Download } from 'lucide-react'
-import { formatCurrency } from '../utils/currency'
+import { formatCurrency, formatEquivalentPricesText } from '../utils/currency'
+import { useAgencySettings } from '../context/AgencyContext'
 import { SmartMarkdown } from '../utils/markdownUtils'
 import { DEFAULT_FALLBACK_IMAGE } from '../utils/image'
 import OptimizedImage from './OptimizedImage'
@@ -28,6 +29,7 @@ function getStatusColor(status) {
 }
 
 export default function UpcomingTrips({ onBook, onViewPackage }) {
+  const { settings } = useAgencySettings()
   const [departures, setDepartures] = useState([])
   const [packages, setPackages] = useState([])
   const [loading, setLoading] = useState(true)
@@ -333,6 +335,12 @@ export default function UpcomingTrips({ onBook, onViewPackage }) {
                         <span className="text-lg font-bold text-stone-900 tabular-nums">
                           {totalPrice > 0 ? formatCurrency(totalPrice, depCurrency) : 'On Request'}
                         </span>
+                        {totalPrice > 0 && (() => {
+                          const eqText = formatEquivalentPricesText(totalPrice, depCurrency, settings)
+                          return eqText ? (
+                            <span className="block text-[11px] font-medium text-stone-500 tabular-nums mt-0.5">{eqText}</span>
+                          ) : null
+                        })()}
                         {modifierNum !== 0 && (
                           <span className={`block text-[10px] font-semibold ${modifierNum > 0 ? 'text-amber-700' : 'text-emerald-600'}`}>
                             {modifierNum > 0 ? '+' : ''}{formatCurrency(modifierNum, depCurrency)} modifier

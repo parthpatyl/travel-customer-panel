@@ -4,6 +4,22 @@ const CURRENCY_LOCALES = {
   EUR: 'en-IE',
 };
 
+export const DEFAULT_INR_TO_USD_RATE = 83.5;
+export const DEFAULT_EUR_TO_INR_RATE = 92;
+const SUPPORTED_CURRENCIES = ['INR', 'USD', 'EUR'];
+
+/**
+ * Resolves valid agency FX multipliers, falling back to defaults if missing or non-positive.
+ */
+function resolveFxRates(settings = {}) {
+  const rawUsd = Number(settings?.inrToUsdRate);
+  const rawEur = Number(settings?.eurToInrRate);
+  return {
+    inrToUsdRate: Number.isFinite(rawUsd) && rawUsd > 0 ? rawUsd : DEFAULT_INR_TO_USD_RATE,
+    eurToInrRate: Number.isFinite(rawEur) && rawEur > 0 ? rawEur : DEFAULT_EUR_TO_INR_RATE,
+  };
+}
+
 /**
  * Returns the currency symbol for a given ISO currency code.
  *
@@ -88,6 +104,46 @@ export function resolvePackagePrices(pkg, settings = {}) {
     inrPrice: raw,
     usdPrice: pkg?.usdPrice ?? (inrToUsdRate > 0 ? round2(raw / inrToUsdRate) : null),
   };
+}
+
+/**
+ * Converts an amount from its native currency into the other two supported currencies
+ * (INR, USD, EUR), rounded to whole numbers using agency FX rates.
+ */
+export function getEquivalentPrices(amount, nativeCurrency = 'INR', settings = {}) {
+  const num = Number(amount);
+  if (!Number.isFinite(num) || num <= 0) return [];
+
+  const upper = String(nativeCurrency || 'INR').trim().toUpperCase();
+  const native = SUPPORTED_CURRENCIES.includes(upper) ? upper : 'INR';
+  const { inrToUsdRate, eurToInrRate } = resolveFxRates(settings);
+
+  let amountInInr = num;
+  if (native === 'USD') amountInInr = num * inrToUsdRate;
+  else if (native === 'EUR') amountInInr = num * eurToInrRate;
+
+  return SUPPORTED_CURRENCIES
+    .filter((code) => code !== native)
+    .map((code) => {
+      let converted = amountInInr;
+      if (code === 'USD') converted = amountInInr / inrToUsdRate;
+      else if (code === 'EUR') converted = amountInInr / eurToInrRate;
+      const rounded = Math.round(converted);
+      return {
+        currency: code,
+        amount: rounded,
+        formatted: formatCurrency(rounded, code),
+      };
+    });
+}
+
+/**
+ * Formats inline secondary currency equivalents (e.g. "≈ ₹1,32,765 · €1,443").
+ */
+export function formatEquivalentPricesText(amount, nativeCurrency = 'INR', settings = {}) {
+  const items = getEquivalentPrices(amount, nativeCurrency, settings);
+  if (items.length === 0) return '';
+  return `≈ ${items.map((item) => item.formatted).join(' · ')}`;
 }
 
 /**

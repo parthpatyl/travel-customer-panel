@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { ArrowRight, Sparkles, Search } from 'lucide-react'
-import { formatCurrency } from '../utils/currency'
+import { formatCurrency, formatEquivalentPricesText } from '../utils/currency'
+import { useAgencySettings } from '../context/AgencyContext'
 import { API_URL } from '../utils/image'
 import OptimizedImage from './OptimizedImage'
 import Markdown from 'react-markdown'
@@ -19,6 +20,7 @@ const MarkdownInline = ({ children, className }) => (
 const REGIONS = ['All', 'Europe', 'Asia', 'North America', 'Africa']
 
 export default function LuxuryExperiences({ onViewPackage, onBook }) {
+  const { settings } = useAgencySettings()
   const [packages, setPackages] = useState([])
   const [loading, setLoading] = useState(true)
   const [region, setRegion] = useState('All')
@@ -160,6 +162,12 @@ export default function LuxuryExperiences({ onViewPackage, onBook }) {
                     <div>
                       <span className="text-xs text-stone-400 font-semibold uppercase tracking-wider block">From</span>
                       <span className="text-lg font-semibold text-stone-900 tabular-nums">{formatCurrency(pkg.price ?? pkg.basePrice, pkg.currency)}</span>
+                      {!pkg.isBespoke && (() => {
+                        const eqText = formatEquivalentPricesText(pkg.price ?? pkg.basePrice, pkg.currency, settings)
+                        return eqText ? (
+                          <span className="block text-[11px] font-medium text-stone-500 tabular-nums mt-1">{eqText}</span>
+                        ) : null
+                      })()}
                     </div>
                     <span className="text-stone-700 group-hover:text-amber-700 text-xs font-semibold transition-colors flex items-center gap-1.5">
                       Explore

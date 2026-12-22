@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react'
-import { formatCurrency, resolvePackagePrices } from '../utils/currency'
+import { formatCurrency, resolvePackagePrices, formatEquivalentPricesText } from '../utils/currency'
 import { useAgencySettings } from '../context/AgencyContext'
 import OptimizedImage from './OptimizedImage'
 import {
@@ -661,6 +661,12 @@ export default function DestinationsPage({ packages = [], onViewPackage, initial
                         <span className="text-lg sm:text-xl font-extrabold text-stone-900 tabular-nums leading-none">
                           {pkg.isBespoke ? 'Custom Quote' : formatCurrency(pkg.price ?? pkg.basePrice, pkg.currency)}
                         </span>
+                        {!pkg.isBespoke && (() => {
+                          const eqText = formatEquivalentPricesText(pkg.price ?? pkg.basePrice, pkg.currency, settings)
+                          return eqText ? (
+                            <span className="block text-[11px] font-medium text-stone-500 tabular-nums mt-1">{eqText}</span>
+                          ) : null
+                        })()}
                       </div>
                       <span className="text-stone-800 group-hover:text-amber-700 text-xs font-bold transition-colors flex items-center gap-1.5 pb-0.5">
                         Explore

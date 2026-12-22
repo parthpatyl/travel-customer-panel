@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
-import { formatCurrency } from '../utils/currency'
+import { formatCurrency, formatEquivalentPricesText } from '../utils/currency'
+import { useAgencySettings } from '../context/AgencyContext'
 import OptimizedImage from './OptimizedImage'
 import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react'
 import Markdown from 'react-markdown'
@@ -17,6 +18,8 @@ const MarkdownInline = ({ children, className }) => (
 
 
 export default function FeaturedPackages({ packages = [], onViewPackage, settings = {}, onNavigate }) {
+  const { settings: contextSettings } = useAgencySettings()
+  const effectiveSettings = { ...contextSettings, ...settings }
   // Show 2 full rows (8 packages) on featured homepage grid
   const featured = packages.slice(0, 8)
   const offers = settings.specialOffers || []
@@ -294,6 +297,12 @@ export default function FeaturedPackages({ packages = [], onViewPackage, setting
                     <div>
                       <span className="text-[10px] font-bold text-stone-400 uppercase tracking-widest block mb-0.5">FROM</span>
                       <span className="text-xl font-extrabold text-stone-900 tabular-nums leading-none">{formatCurrency(pkg.price ?? pkg.basePrice, pkg.currency)}</span>
+                      {!pkg.isBespoke && (() => {
+                        const eqText = formatEquivalentPricesText(pkg.price ?? pkg.basePrice, pkg.currency, effectiveSettings)
+                        return eqText ? (
+                          <span className="block text-[11px] font-medium text-stone-500 tabular-nums mt-1">{eqText}</span>
+                        ) : null
+                      })()}
                     </div>
                     <span className="text-stone-800 group-hover:text-amber-700 text-xs font-bold transition-colors flex items-center gap-1.5 pb-0.5">
                       Explore
