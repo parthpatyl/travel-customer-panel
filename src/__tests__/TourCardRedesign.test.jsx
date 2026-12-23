@@ -1,0 +1,131 @@
+import { render, screen, fireEvent } from '@testing-library/react'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import FeaturedPackages from '../components/FeaturedPackages'
+import UpcomingTrips from '../components/UpcomingTrips'
+
+describe('Luxury Travel Card Redesign (Card 1 & Card 2)', () => {
+  beforeEach(() => {
+    vi.stubGlobal('scrollTo', vi.fn())
+  })
+
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  it('Card 1 (FeaturedPackages) keeps image clean without badges and displays eyebrow, title, description, price, equivalents, and Explore link', () => {
+    const pkg = {
+      id: 'masai-mara-2027',
+      name: 'Splendid Masai Mara Group Departure 2027',
+      region: 'KENYA',
+      duration: '8 DAYS / 7 NIGHTS',
+      description: 'Witness the Great Migration across the golden savanna.',
+      price: 1590,
+      currency: 'USD',
+      ctaBadge: 'Guaranteed Departure',
+      slots: { total: 15, booked: 13 },
+      cardImage: '/mara.jpg',
+    }
+
+    render(
+      <FeaturedPackages
+        packages={[pkg]}
+        onViewPackage={vi.fn()}
+        settings={{ inrToUsdRate: 83.5, eurToInrRate: 92 }}
+      />
+    )
+
+    expect(screen.getByText(/KENYA · 8 DAYS \/ 7 NIGHTS/i)).toBeInTheDocument()
+    expect(screen.getByText('Splendid Masai Mara Group Departure 2027')).toBeInTheDocument()
+    expect(screen.getByText(/Witness the Great Migration/i)).toBeInTheDocument()
+    expect(screen.getByText('$1,590')).toBeInTheDocument()
+    expect(screen.getByText(/≈ ₹1,32,765 · €1,443/)).toBeInTheDocument()
+    expect(screen.getByText('Explore')).toBeInTheDocument()
+
+    // Photo remains clean: no overlay badge or low-slot chip inside the card
+    expect(screen.queryByText('Guaranteed Departure')).not.toBeInTheDocument()
+    expect(screen.queryByText(/Only 2 left/i)).not.toBeInTheDocument()
+  })
+
+  it('Card 2 (UpcomingTrips) renders clean overlays, vertical highlights with expandable toggle, scarcity bar, and actions', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockImplementation((url) => {
+      if (url.includes('/api/group-departures')) {
+        return Promise.resolve({
+          ok: true,
+          json: () => Promise.resolve([
+            {
+              id: 'dep-mara-2027',
+              packageId: 'pkg-mara',
+              packageName: 'Splendid Masai Mara Group Departure 2027',
+              packageRegion: 'Kenya',
+              packageDuration: '8 Days / 7 Nights',
+              packageBasePrice: 1590,
+              packageCurrency: 'USD',
+              priceModifier: 0,
+              departureDate: '2027-06-19T00:00:00Z',
+              returnDate: '2027-06-26T00:00:00Z',
+              slots: { total: 15, booked: 11 },
+              status: 'scheduled',
+              highlights: [
+                'Kilimanjaro views & elephant herds',
+                'Full-day Masai Mara bush safari',
+                'Great Rift Valley hippo boat ride',
+                'Lake Nakuru flamingo sanctuary',
+                'Private sundowner in the bush',
+              ],
+              itinerary: [
+                { day: 1, title: 'Arrive Nairobi', desc: 'VIP airport meet and greet' },
+              ],
+            },
+          ]),
+        })
+      }
+      if (url.includes('/api/packages')) {
+        return Promise.resolve({
+          ok: true,
+          json: () => Promise.resolve([
+            {
+              id: 'pkg-mara',
+              name: 'Splendid Masai Mara Group Departure 2027',
+              region: 'Kenya',
+              duration: '8 Days / 7 Nights',
+              price: 1590,
+              currency: 'USD',
+            },
+          ]),
+        })
+      }
+      return Promise.resolve({ ok: true, json: () => Promise.resolve([]) })
+    }))
+
+    render(<UpcomingTrips onBook={vi.fn()} />)
+
+    expect(await screen.findByText('Splendid Masai Mara Group Departure 2027')).toBeInTheDocument()
+
+    // Strictly 2 image overlays: Guaranteed Departure pill & date range pill
+    expect(screen.getByText('Guaranteed Departure')).toBeInTheDocument()
+    expect(screen.getByText(/Jun 19, 2027 – Jun 26, 2027/)).toBeInTheDocument()
+    expect(screen.queryByText(/Days Itinerary/i)).not.toBeInTheDocument()
+
+    // Metadata & first 3 highlights shown
+    expect(screen.getByText('Kenya')).toBeInTheDocument()
+    expect(screen.getByText('8 Days / 7 Nights')).toBeInTheDocument()
+    expect(screen.getByText('Kilimanjaro views & elephant herds')).toBeInTheDocument()
+    expect(screen.getByText('Full-day Masai Mara bush safari')).toBeInTheDocument()
+    expect(screen.getByText('Great Rift Valley hippo boat ride')).toBeInTheDocument()
+    expect(screen.queryByText('Lake Nakuru flamingo sanctuary')).not.toBeInTheDocument()
+
+    // Expand remaining highlights inline
+    const moreBtn = screen.getByRole('button', { name: /\+2 more highlights/i })
+    fireEvent.click(moreBtn)
+    expect(screen.getByText('Lake Nakuru flamingo sanctuary')).toBeInTheDocument()
+    expect(screen.getByText('Private sundowner in the bush')).toBeInTheDocument()
+
+    // Footer pricing, scarcity progressbar, and action buttons
+    expect(screen.getByText('TOTAL PRICE')).toBeInTheDocument()
+    expect(screen.getByText('$1,590')).toBeInTheDocument()
+    expect(screen.getByText(/4 of 15 spots left/i)).toBeInTheDocument()
+    expect(screen.getByRole('progressbar', { name: /4 of 15 spots left/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'View Itinerary' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Join Departure/i })).toBeInTheDocument()
+  })
+})

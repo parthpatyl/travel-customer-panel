@@ -236,15 +236,18 @@ export default function FeaturedPackages({ packages = [], onViewPackage, setting
         {/* Cards Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
           {featured.map((pkg, index) => {
-            const spotsLeft = (pkg.slots?.total ?? pkg.slotsTotal ?? 20) - (pkg.slots?.booked ?? pkg.slotsBooked ?? 0)
+            const rawPrice = pkg.price ?? pkg.basePrice
+            const eqText = !pkg.isBespoke
+              ? formatEquivalentPricesText(rawPrice, pkg.currency, effectiveSettings)
+              : ''
             return (
               <article
                 key={pkg.id}
                 onClick={() => onViewPackage(pkg)}
-                className="animate-fade-in-up group bg-white border border-stone-200/80 rounded-2xl overflow-hidden hover:shadow-xl hover:shadow-stone-900/[0.06] hover:-translate-y-1 transition-all duration-500 cursor-pointer flex flex-col h-full"
+                className="animate-fade-in-up group bg-white border border-[#EAEAE6] rounded-2xl overflow-hidden shadow-[0_1px_2px_rgba(12,10,9,0.03)] hover:shadow-[0_14px_34px_-12px_rgba(12,10,9,0.12)] hover:-translate-y-1 transition-all duration-300 cursor-pointer flex flex-col h-full"
                 style={{ animationDelay: `${index * 80 + 200}ms` }}
               >
-                {/* Image */}
+                {/* Clean 4:3 Image — no overlays */}
                 <div className="relative aspect-[4/3] w-full overflow-hidden shrink-0 bg-stone-100">
                   <OptimizedImage
                     src={pkg.cardImage}
@@ -253,60 +256,43 @@ export default function FeaturedPackages({ packages = [], onViewPackage, setting
                     sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-stone-950/30 via-transparent to-transparent" />
-
-                  {/* Absolute Badge Overlay */}
-                  {pkg.ctaBadge && (
-                    <span className="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-stone-900/85 text-white text-xs font-semibold uppercase tracking-wider backdrop-blur-sm">
-                      {pkg.ctaBadge}
-                    </span>
-                  )}
-                  {spotsLeft <= 3 && (
-                    <span className="absolute top-3 right-3 px-2.5 py-0.5 rounded-full bg-rose-600 text-white text-xs font-bold uppercase tracking-wider">
-                      Only {spotsLeft} left
-                    </span>
-                  )}
                 </div>
 
                 {/* Card Body */}
                 <div className="p-5 flex flex-col flex-grow">
                   <div>
-                    {/* Editorial Eyebrow */}
-                    <div className="text-[11px] font-bold tracking-[0.16em] text-amber-700 uppercase mb-1.5">
-                      {pkg.region} · {pkg.duration}
+                    {/* Uppercase Muted Slate Blue Eyebrow */}
+                    <div className="text-[11px] font-semibold tracking-[0.14em] text-[#4A6B82] uppercase mb-2">
+                      {pkg.region}{pkg.duration ? ` · ${pkg.duration}` : ''}
                     </div>
 
-                    <h3 className="text-lg font-bold text-stone-900 group-hover:text-amber-700 transition-colors leading-snug mb-2 font-display tracking-tight">
+                    <h3 className="font-display text-[19px] font-semibold text-stone-900 group-hover:text-[#1a70c3] transition-colors leading-[1.22] tracking-tight line-clamp-2 mb-2">
                       {pkg.name}
                     </h3>
 
-                    <MarkdownInline className="text-[13px] text-stone-500 font-normal leading-relaxed line-clamp-2 mb-3.5">
+                    <MarkdownInline className="text-[13px] text-stone-500 font-normal leading-relaxed line-clamp-2 mb-4">
                       {(pkg.description || '').split('\n')[0]}
                     </MarkdownInline>
-
-                    {pkg.bestMonth && (
-                      <div className="flex items-center gap-1.5 text-xs text-emerald-700 font-medium mb-1">
-                        <span>Best season:</span>
-                        <span className="font-semibold">{pkg.bestMonth}</span>
-                      </div>
-                    )}
                   </div>
 
-                  {/* Price & CTA Footer */}
-                  <div className="flex items-end justify-between pt-3.5 mt-auto border-t border-stone-100">
-                    <div>
-                      <span className="text-[10px] font-bold text-stone-400 uppercase tracking-widest block mb-0.5">FROM</span>
-                      <span className="text-xl font-extrabold text-stone-900 tabular-nums leading-none">{formatCurrency(pkg.price ?? pkg.basePrice, pkg.currency)}</span>
-                      {!pkg.isBespoke && (() => {
-                        const eqText = formatEquivalentPricesText(pkg.price ?? pkg.basePrice, pkg.currency, effectiveSettings)
-                        return eqText ? (
-                          <span className="block text-[11px] font-medium text-stone-500 tabular-nums mt-1">{eqText}</span>
-                        ) : null
-                      })()}
+                  {/* Price & Explore Footer */}
+                  <div className="flex items-end justify-between gap-3 pt-3.5 mt-auto border-t border-[#EAEAE6]">
+                    <div className="min-w-0">
+                      <span className="text-[10px] font-semibold text-stone-400 uppercase tracking-[0.14em] block mb-1">
+                        FROM
+                      </span>
+                      <span className="text-[20px] font-bold text-stone-900 tabular-nums leading-none tracking-tight block">
+                        {pkg.isBespoke ? 'Custom Quote' : formatCurrency(rawPrice, pkg.currency)}
+                      </span>
+                      {eqText && (
+                        <span className="block text-[11px] font-normal text-stone-500 tabular-nums mt-1.5 whitespace-nowrap truncate">
+                          {eqText}
+                        </span>
+                      )}
                     </div>
-                    <span className="text-stone-800 group-hover:text-amber-700 text-xs font-bold transition-colors flex items-center gap-1.5 pb-0.5">
+                    <span className="text-stone-900 group-hover:text-[#1a70c3] text-xs font-semibold transition-colors inline-flex items-center gap-1 pb-0.5 shrink-0 whitespace-nowrap">
                       Explore
-                      <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform duration-300" />
+                      <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform duration-300" strokeWidth={1.5} />
                     </span>
                   </div>
                 </div>

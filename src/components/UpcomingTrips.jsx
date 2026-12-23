@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { createPortal } from 'react-dom'
-import { CalendarDays, MapPin, Users, ArrowRight, Calendar, X, Download } from 'lucide-react'
+import { CalendarDays, MapPin, Users, ArrowRight, Calendar, Clock, Check, X, Download } from 'lucide-react'
 import { formatCurrency, formatEquivalentPricesText } from '../utils/currency'
 import { useAgencySettings } from '../context/AgencyContext'
 import { SmartMarkdown } from '../utils/markdownUtils'
@@ -18,16 +18,6 @@ function formatDate(dateStr) {
   return d.toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
 }
 
-function getStatusColor(status) {
-  switch (status) {
-    case 'scheduled': return 'bg-emerald-100 text-emerald-700 border-emerald-200'
-    case 'confirmed': return 'bg-sky-100 text-sky-700 border-sky-200'
-    case 'departed': return 'bg-stone-100 text-stone-500 border-stone-200'
-    case 'cancelled': return 'bg-rose-100 text-rose-700 border-rose-200'
-    default: return 'bg-stone-100 text-stone-500 border-stone-200'
-  }
-}
-
 export default function UpcomingTrips({ onBook, onViewPackage }) {
   const { settings } = useAgencySettings()
   const [departures, setDepartures] = useState([])
@@ -38,6 +28,7 @@ export default function UpcomingTrips({ onBook, onViewPackage }) {
   const [leadGateDeparturePkg, setLeadGateDeparturePkg] = useState(null)
   const [brochureDeparturePkg, setBrochureDeparturePkg] = useState(null)
   const [toast, setToast] = useState(null)
+  const [expandedHighlights, setExpandedHighlights] = useState({})
 
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -234,15 +225,30 @@ export default function UpcomingTrips({ onBook, onViewPackage }) {
             const modifierNum = Number(dep.priceModifier || 0)
             const totalPrice = basePriceNum + modifierNum
             const depCurrency = dep.packageCurrency || depPkg?.currency || 'INR'
+            const eqText = totalPrice > 0 ? formatEquivalentPricesText(totalPrice, depCurrency, settings) : ''
+            const regionLabel = dep.packageRegion || depPkg?.region
+            const durationLabel = dep.packageDuration || depPkg?.duration
+            const pillBadgeText = dep.ctaBadge || (
+              dep.status === 'cancelled'
+                ? 'Cancelled'
+                : dep.status === 'departed'
+                  ? 'Departed'
+                  : 'Guaranteed Departure'
+            )
+            const isHighlightsExpanded = Boolean(expandedHighlights[dep.id])
+            const visibleHighlights = isHighlightsExpanded ? highlights : highlights.slice(0, 3)
+            const scarcityPercent = depTotal > 0
+              ? Math.min(100, Math.max(0, ((depTotal - spotsLeft) / depTotal) * 100))
+              : 100
 
             return (
               <article
                 key={dep.id}
-                className="animate-fade-in-up group bg-white border border-stone-200/90 rounded-2xl overflow-hidden hover:shadow-xl hover:shadow-stone-900/[0.06] hover:border-amber-400/50 hover:-translate-y-1 transition-all duration-300 flex flex-col h-full"
+                className="animate-fade-in-up group bg-white border border-[#EAEAE6] rounded-2xl overflow-hidden shadow-[0_1px_2px_rgba(12,10,9,0.03)] hover:shadow-[0_16px_38px_-14px_rgba(12,10,9,0.14)] hover:-translate-y-1 transition-all duration-300 flex flex-col h-full"
                 style={{ animationDelay: `${i * 60}ms` }}
               >
-                {/* 1. Card Top Image with Badges */}
-                <div className="relative aspect-[16/10] w-full overflow-hidden bg-stone-900 shrink-0">
+                {/* 1. Card Top 4:3 Image — strictly 2 clean overlays */}
+                <div className="relative aspect-[4/3] w-full overflow-hidden bg-stone-900 shrink-0">
                   {(dep.packageCardImage || dep.cardImage || depPkg?.cardImage) && (
                     <OptimizedImage
                       src={dep.packageCardImage || dep.cardImage || depPkg?.cardImage}
@@ -250,123 +256,144 @@ export default function UpcomingTrips({ onBook, onViewPackage }) {
                       alt={packageTitle}
                       width={640}
                       sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                     />
                   )}
-                  <div className="absolute inset-0 bg-gradient-to-t from-stone-950/70 via-stone-950/20 to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-stone-950/65 via-stone-950/15 to-transparent" />
 
-                  {/* Top Overlay Badges */}
-                  <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
-                    <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider backdrop-blur-md shadow-xs ${getStatusColor(dep.status)}`}>
-                      {dep.status}
+                  {/* Overlay 1 (Top-left): Frosted-glass pill badge */}
+                  <div className="absolute top-3 left-3">
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/90 backdrop-blur-md text-stone-900 text-[11px] font-medium border border-white/60 shadow-xs">
+                      <span
+                        className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                          dep.status === 'cancelled'
+                            ? 'bg-rose-500'
+                            : dep.status === 'departed'
+                              ? 'bg-stone-400'
+                              : 'bg-emerald-500'
+                        }`}
+                      />
+                      <span>{pillBadgeText}</span>
                     </span>
-                    {dep.ctaBadge && (
-                      <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-stone-900/90 backdrop-blur-md text-amber-300 shadow-xs border border-white/10">
-                        {dep.ctaBadge}
-                      </span>
-                    )}
                   </div>
 
-                  {/* Bottom of Image: Date Range Banner */}
-                  <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between text-white text-xs">
-                    <div className="flex items-center gap-1.5 bg-stone-900/80 backdrop-blur-md px-2.5 py-1 rounded-lg border border-white/10 font-medium text-[11px]">
-                      <CalendarDays className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                      <span>
-                        {formatDate(dep.departureDate)}
-                        {dep.returnDate && ` — ${formatDate(dep.returnDate)}`}
-                      </span>
-                    </div>
-                    {activeItinerary.length > 0 && (
-                      <span className="bg-amber-600/90 backdrop-blur-md text-white text-[11px] font-bold px-2 py-0.5 rounded-md shadow-xs">
-                        📅 {activeItinerary.length} Days Itinerary
-                      </span>
-                    )}
+                  {/* Overlay 2 (Bottom-left): Dark translucent date pill */}
+                  <div className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 bg-stone-950/75 backdrop-blur-md text-white px-3 py-1 rounded-full border border-white/15 text-[11px] font-medium">
+                    <Calendar className="w-3.5 h-3.5 text-stone-200 shrink-0" strokeWidth={1.5} />
+                    <span>
+                      {formatDate(dep.departureDate)}
+                      {dep.returnDate && ` – ${formatDate(dep.returnDate)}`}
+                    </span>
                   </div>
                 </div>
 
                 {/* 2. Card Content Body */}
-                <div className="p-5 flex flex-col flex-1">
-                  {/* Region & Duration */}
-                  <div className="flex items-center gap-3 text-xs text-stone-500 font-medium mb-1.5">
-                    {(dep.packageRegion || depPkg?.region) && (
-                      <span className="flex items-center gap-1">
-                        <MapPin className="w-3.5 h-3.5 text-stone-400" />
-                        {dep.packageRegion || depPkg?.region}
-                      </span>
-                    )}
-                    {(dep.packageDuration || depPkg?.duration) && (
-                      <span>⏱️ {dep.packageDuration || depPkg?.duration}</span>
-                    )}
-                  </div>
-
-                  {/* Package Title */}
-                  <h3 className="font-display text-lg font-bold text-stone-900 group-hover:text-amber-700 transition-colors leading-snug line-clamp-2">
-                    {packageTitle}
-                  </h3>
-                  {departureBatchTitle && (
-                    <p className="text-xs text-stone-500 font-medium mt-1 line-clamp-1">
-                      {departureBatchTitle}
-                    </p>
-                  )}
-
-                  {/* Highlights Tags */}
-                  {highlights && highlights.length > 0 && (
-                    <div className="flex flex-wrap items-center gap-1.5 my-3.5">
-                      {highlights.slice(0, 3).map((h, idx) => (
-                        <span key={idx} className="text-[11px] bg-stone-100 text-stone-700 px-2 py-0.5 rounded-md font-medium border border-stone-200/60">
-                          {h}
+                <div className="p-5 sm:p-6 flex flex-col flex-1">
+                  {/* Region & Duration Metadata */}
+                  {(regionLabel || durationLabel) && (
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-stone-500 font-medium mb-2">
+                      {regionLabel && (
+                        <span className="inline-flex items-center gap-1">
+                          <MapPin className="w-3.5 h-3.5 text-stone-400 shrink-0" strokeWidth={1.5} />
+                          <span>{regionLabel}</span>
                         </span>
-                      ))}
-                      {highlights.length > 3 && (
-                        <span className="text-[10px] text-stone-400 font-medium">
-                          +{highlights.length - 3} more
+                      )}
+                      {regionLabel && durationLabel && (
+                        <span className="text-stone-300" aria-hidden="true">·</span>
+                      )}
+                      {durationLabel && (
+                        <span className="inline-flex items-center gap-1">
+                          <Clock className="w-3.5 h-3.5 text-stone-400 shrink-0" strokeWidth={1.5} />
+                          <span>{durationLabel}</span>
                         </span>
                       )}
                     </div>
                   )}
 
-                  {/* 3. Card Bottom: Price, Spots & Actions */}
-                  <div className="mt-auto pt-4 border-t border-stone-100">
-                    <div className="flex items-center justify-between mb-3.5">
-                      <div>
-                        <span className="block text-[10px] font-semibold uppercase tracking-wider text-stone-400">
-                          Total Tour Price
+                  {/* Editorial Serif Title */}
+                  <h3 className="font-display text-[19px] font-semibold text-stone-900 group-hover:text-[#1a70c3] transition-colors leading-[1.22] tracking-tight line-clamp-2">
+                    {packageTitle}
+                  </h3>
+                  {departureBatchTitle && (
+                    <p className="text-xs text-stone-500 font-normal mt-1 line-clamp-1">
+                      {departureBatchTitle}
+                    </p>
+                  )}
+
+                  {/* Compact Vertical Highlights List */}
+                  {highlights && highlights.length > 0 && (
+                    <div className="my-4 space-y-1.5">
+                      <ul className="space-y-1.5">
+                        {visibleHighlights.map((h, idx) => (
+                          <li key={idx} className="flex items-start gap-2 text-[13px] text-stone-600 leading-snug">
+                            <Check className="w-3.5 h-3.5 text-stone-500 shrink-0 mt-0.5" strokeWidth={1.5} />
+                            <span>{h}</span>
+                          </li>
+                        ))}
+                      </ul>
+                      {highlights.length > 3 && (
+                        <button
+                          type="button"
+                          onClick={() => setExpandedHighlights(prev => ({ ...prev, [dep.id]: !prev[dep.id] }))}
+                          className="pl-5.5 text-[11px] font-medium text-stone-500 hover:text-stone-900 underline underline-offset-2 decoration-stone-300 transition-colors cursor-pointer"
+                        >
+                          {isHighlightsExpanded ? 'Show fewer highlights' : `+${highlights.length - 3} more highlights`}
+                        </button>
+                      )}
+                    </div>
+                  )}
+
+                  {/* 3. Availability, Pricing & Actions Footer */}
+                  <div className="mt-auto pt-4 border-t border-[#EAEAE6]">
+                    <div className="flex items-end justify-between gap-4 mb-4">
+                      <div className="min-w-0">
+                        <span className="block text-[10px] font-semibold uppercase tracking-[0.14em] text-stone-400 mb-1">
+                          TOTAL PRICE
                         </span>
-                        <span className="text-lg font-bold text-stone-900 tabular-nums">
+                        <span className="block text-[20px] font-bold text-stone-900 tabular-nums leading-none tracking-tight">
                           {totalPrice > 0 ? formatCurrency(totalPrice, depCurrency) : 'On Request'}
                         </span>
-                        {totalPrice > 0 && (() => {
-                          const eqText = formatEquivalentPricesText(totalPrice, depCurrency, settings)
-                          return eqText ? (
-                            <span className="block text-[11px] font-medium text-stone-500 tabular-nums mt-0.5">{eqText}</span>
-                          ) : null
-                        })()}
+                        {eqText && (
+                          <span className="block text-[11px] font-normal text-stone-500 tabular-nums mt-1.5 whitespace-nowrap truncate">
+                            {eqText}
+                          </span>
+                        )}
                         {modifierNum !== 0 && (
-                          <span className={`block text-[10px] font-semibold ${modifierNum > 0 ? 'text-amber-700' : 'text-emerald-600'}`}>
+                          <span className={`block text-[10px] font-medium mt-1 ${modifierNum > 0 ? 'text-amber-700' : 'text-emerald-600'}`}>
                             {modifierNum > 0 ? '+' : ''}{formatCurrency(modifierNum, depCurrency)} modifier
                           </span>
                         )}
                       </div>
 
-                      <div className="text-right">
-                        <span className="block text-[11px] font-medium text-stone-500">
-                          {isFull ? (
-                            <span className="text-rose-600 font-bold">Sold Out</span>
-                          ) : (
-                            <span><strong className="text-stone-900">{spotsLeft} / {depTotal} spots</strong></span>
-                          )}
-                        </span>
-                        {isAlmostFull && !isFull && (
-                          <span className="inline-block mt-0.5 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-rose-100 text-rose-700 border border-rose-200">
-                            Almost full!
+                      <div className="text-right shrink-0 min-w-[116px]">
+                        {isFull ? (
+                          <span className="block text-xs font-semibold text-rose-600">Sold Out</span>
+                        ) : (
+                          <span className={`block text-xs tabular-nums ${isAlmostFull ? 'font-semibold text-amber-700' : 'font-medium text-stone-600'}`}>
+                            {spotsLeft} of {depTotal} spots left
                           </span>
                         )}
+                        <div
+                          className="mt-1.5 h-1.5 w-full rounded-full bg-stone-100 overflow-hidden"
+                          role="progressbar"
+                          aria-valuemin={0}
+                          aria-valuemax={depTotal}
+                          aria-valuenow={spotsLeft}
+                          aria-label={isFull ? 'Sold out' : `${spotsLeft} of ${depTotal} spots left`}
+                        >
+                          <div
+                            className={`h-full rounded-full transition-all duration-500 ${
+                              isFull ? 'bg-rose-500' : isAlmostFull ? 'bg-amber-600' : 'bg-stone-800'
+                            }`}
+                            style={{ width: `${scarcityPercent}%` }}
+                          />
+                        </div>
                       </div>
                     </div>
 
-                    {/* Actions: Itinerary Modal & Book Button */}
-                    <div className="grid grid-cols-2 gap-2">
-                      {activeItinerary.length > 0 ? (
+                    {/* Side-by-side Action Buttons */}
+                    <div className="grid grid-cols-2 gap-2.5">
+                      {activeItinerary.length > 0 && (
                         <button
                           type="button"
                           onClick={() => {
@@ -382,26 +409,23 @@ export default function UpcomingTrips({ onBook, onViewPackage }) {
                               setSelectedDepartureItinerary({ dep, itinerary: activeItinerary, pkg: depPkg })
                             }
                           }}
-                          className="w-full py-2 px-3 rounded-xl text-xs font-semibold border border-stone-200 hover:border-amber-400 text-stone-700 hover:text-amber-800 bg-white hover:bg-stone-50 transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-2xs"
+                          className="w-full py-2.5 px-3 rounded-xl text-xs font-semibold border border-[#EAEAE6] hover:border-stone-400 text-stone-700 hover:text-stone-900 bg-white hover:bg-stone-50 transition-all cursor-pointer flex items-center justify-center gap-1.5"
                         >
-                          <Calendar className="w-3.5 h-3.5 text-amber-600" />
-                          Itinerary
+                          View Itinerary
                         </button>
-                      ) : (
-                        <div />
                       )}
                       <button
                         type="button"
                         onClick={() => handleBookDeparture(dep)}
                         disabled={isFull}
-                        className={`w-full py-2 px-3 rounded-xl text-xs font-semibold transition-all flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer ${
+                        className={`w-full py-2.5 px-3 rounded-xl text-xs font-semibold transition-all flex items-center justify-center gap-1.5 ${
                           isFull
-                            ? 'bg-stone-100 text-stone-400 cursor-not-allowed border border-stone-200'
-                            : 'bg-stone-900 hover:bg-amber-600 text-white active:scale-98'
+                            ? 'bg-stone-100 text-stone-400 cursor-not-allowed border border-[#EAEAE6]'
+                            : 'bg-stone-900 hover:bg-stone-800 text-white cursor-pointer active:scale-98'
                         } ${activeItinerary.length === 0 ? 'col-span-2' : ''}`}
                       >
-                        {isFull ? 'Sold Out' : 'Join Departure'}
-                        {!isFull && <ArrowRight className="w-3.5 h-3.5" />}
+                        <span>{isFull ? 'Sold Out' : 'Join Departure'}</span>
+                        {!isFull && <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />}
                       </button>
                     </div>
                   </div>

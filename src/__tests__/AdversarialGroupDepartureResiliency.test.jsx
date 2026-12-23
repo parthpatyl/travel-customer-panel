@@ -84,7 +84,7 @@ describe('Adversarial Group Departure & Resiliency Stress Tests', () => {
         render(<UpcomingTrips onBook={vi.fn()} />);
       });
 
-      expect(await screen.findByText(/20 \/ 20 spots/i)).toBeInTheDocument();
+      expect(await screen.findByText(/20 of 20 spots left/i)).toBeInTheDocument();
       const bookBtn = screen.getByRole('button', { name: /^(Book|Join Departure)$/i });
       expect(bookBtn).not.toBeDisabled();
     });
@@ -154,7 +154,7 @@ describe('Adversarial Group Departure & Resiliency Stress Tests', () => {
       expect(bookBtn).toBeDisabled();
     });
 
-    it('triggers "Almost full!" badge when spots left is <= 5 and > 0', async () => {
+    it('shows amber scarcity progressbar and remaining spots when spots left is <= 5 and > 0', async () => {
       vi.stubGlobal('fetch', vi.fn().mockImplementation((url) => {
         if (url.includes('/api/group-departures')) {
           return Promise.resolve({
@@ -182,8 +182,10 @@ describe('Adversarial Group Departure & Resiliency Stress Tests', () => {
         render(<UpcomingTrips onBook={vi.fn()} />);
       });
 
-      expect(await screen.findByText(/Almost full!/i)).toBeInTheDocument();
-      expect(screen.getByText(/2 \/ 10 spots/i)).toBeInTheDocument();
+      expect(await screen.findByText(/2 of 10 spots left/i)).toBeInTheDocument();
+      const bar = screen.getByRole('progressbar', { name: /2 of 10 spots left/i });
+      expect(bar).toHaveAttribute('aria-valuenow', '2');
+      expect(bar.firstChild.className).toContain('bg-amber-600');
     });
   });
 

@@ -74,11 +74,11 @@ describe('Customer Site Components Resiliency', () => {
     // Verify departure item rendered
     expect(await screen.findByText(/Golden Triangle Heritage Tour/i)).toBeInTheDocument();
 
-    // Verify slots left correctly calculated via fallback (15 - 5 = 10 spots)
-    expect(screen.getByText(/10 \/ 15 spots/i)).toBeInTheDocument();
+    // Verify slots left correctly calculated via fallback (15 - 5 = 10 spots left)
+    expect(screen.getByText(/10 of 15 spots left/i)).toBeInTheDocument();
 
-    // Click Itinerary button to open modal
-    const itineraryBtn = screen.getByRole('button', { name: /Itinerary/i });
+    // Click View Itinerary button to open modal
+    const itineraryBtn = screen.getByRole('button', { name: /View Itinerary/i });
     fireEvent.click(itineraryBtn);
 
     // Verify modal header renders without "Invalid Date"

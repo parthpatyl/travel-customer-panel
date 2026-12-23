@@ -92,11 +92,14 @@ describe('Empirical Challenger 2 - Milestone 2 In-Depth Verification', () => {
         render(<UpcomingTrips onBook={vi.fn()} />);
       });
 
-      // Departure has 3-day custom itinerary
-      expect(await screen.findByText(/3 Days Itinerary/i)).toBeInTheDocument();
+      // Card image omits redundant "3 Days Itinerary" overlay badge
+      expect(await screen.findByText(/Swiss Alps Expedition/i)).toBeInTheDocument();
+      expect(screen.queryByText(/3 Days Itinerary/i)).not.toBeInTheDocument();
 
-      const itineraryBtn = screen.getByRole('button', { name: /Itinerary/i });
+      const itineraryBtn = screen.getByRole('button', { name: /View Itinerary/i });
       fireEvent.click(itineraryBtn);
+
+      expect(screen.getByText(/3 Days Plan/i)).toBeInTheDocument();
 
       // Verify custom departure itinerary items rendered in modal
       expect(screen.getByText(/Geneva Ski Arrival/i)).toBeInTheDocument();
@@ -135,11 +138,14 @@ describe('Empirical Challenger 2 - Milestone 2 In-Depth Verification', () => {
         render(<UpcomingTrips onBook={vi.fn()} />);
       });
 
-      // Package has 2-day itinerary
-      expect(await screen.findByText(/2 Days Itinerary/i)).toBeInTheDocument();
+      // Card image omits redundant "2 Days Itinerary" overlay badge
+      expect(await screen.findByText(/Swiss Alps Expedition/i)).toBeInTheDocument();
+      expect(screen.queryByText(/2 Days Itinerary/i)).not.toBeInTheDocument();
 
-      const itineraryBtn = screen.getByRole('button', { name: /Itinerary/i });
+      const itineraryBtn = screen.getByRole('button', { name: /View Itinerary/i });
       fireEvent.click(itineraryBtn);
+
+      expect(screen.getByText(/2 Days Plan/i)).toBeInTheDocument();
 
       // Verify package-level itinerary items rendered in modal
       expect(screen.getByText(/Zurich Arrival/i)).toBeInTheDocument();
