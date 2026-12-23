@@ -39,12 +39,14 @@ describe('Luxury Travel Card Redesign (Card 1 & Card 2)', () => {
     expect(screen.getByText(/Witness the Great Migration/i)).toBeInTheDocument()
     const primaryPrice = screen.getByText('$1,590')
     expect(primaryPrice).toBeInTheDocument()
-    expect(primaryPrice.parentElement).toHaveClass('flex', 'flex-row', 'items-baseline', 'gap-2', 'whitespace-nowrap')
-    const inrChunk = screen.getByText('≈ ₹1,32,765')
+    expect(primaryPrice.parentElement).toHaveClass('flex', 'flex-row', 'items-baseline', 'whitespace-nowrap')
+    expect(primaryPrice.parentElement).not.toHaveClass('overflow-x-auto')
+    const inrChunk = screen.getByText('₹1,32,765')
     const eurChunk = screen.getByText('€1,443')
     expect(inrChunk).toHaveClass('whitespace-nowrap')
     expect(eurChunk).toHaveClass('whitespace-nowrap')
-    expect(inrChunk.parentElement.parentElement).toHaveClass('text-xs', 'font-medium', 'text-neutral-500')
+    expect(inrChunk.parentElement.parentElement).toHaveClass('font-medium', 'text-neutral-500')
+    expect(screen.queryByText(/≈/)).not.toBeInTheDocument()
     expect(screen.getByText('Explore')).toBeInTheDocument()
 
     // Photo remains clean: no overlay badge or low-slot chip inside the card

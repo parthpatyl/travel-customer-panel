@@ -10,6 +10,7 @@ export default function InlineCurrencyPrice({
   settings = {},
   isBespoke = false,
   fallbackText = 'On Request',
+  compact = false,
 }) {
   const num = Number(amount)
   const hasPrice = !isBespoke && Number.isFinite(num) && num > 0
@@ -21,18 +22,16 @@ export default function InlineCurrencyPrice({
   const eqItems = hasPrice ? getEquivalentPrices(num, currency, settings) : []
 
   return (
-    <div className="flex flex-row items-baseline gap-2 whitespace-nowrap tabular-nums overflow-x-auto no-scrollbar">
-      <span className="text-2xl font-bold tracking-tight text-stone-900 leading-none whitespace-nowrap shrink-0">
+    <div className={`flex flex-row items-baseline whitespace-nowrap tabular-nums ${compact ? 'gap-1.5' : 'gap-2'}`}>
+      <span className={`${compact ? 'text-xl xl:text-[22px]' : 'text-2xl'} font-bold tracking-tight text-stone-900 leading-tight whitespace-nowrap shrink-0`}>
         {primaryText}
       </span>
       {eqItems.length > 0 && (
-        <span className="inline-flex flex-row items-baseline gap-1.5 text-xs font-medium text-neutral-500 leading-none whitespace-nowrap shrink-0">
-          {eqItems.map((item, idx) => (
-            <span key={item.currency} className="inline-flex items-baseline gap-1.5 whitespace-nowrap">
-              {idx > 0 && <span aria-hidden="true">·</span>}
-              <span className="whitespace-nowrap">
-                {idx === 0 ? `≈ ${item.formatted}` : item.formatted}
-              </span>
+        <span className={`inline-flex flex-row items-baseline ${compact ? 'gap-1 text-[11px]' : 'gap-1.5 text-xs'} font-medium text-neutral-500 leading-normal whitespace-nowrap shrink-0`}>
+          {eqItems.map((item) => (
+            <span key={item.currency} className={`inline-flex items-baseline ${compact ? 'gap-1' : 'gap-1.5'} whitespace-nowrap`}>
+              <span aria-hidden="true">·</span>
+              <span className="whitespace-nowrap">{item.formatted}</span>
             </span>
           ))}
         </span>

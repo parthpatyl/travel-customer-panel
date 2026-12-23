@@ -284,6 +284,7 @@ export default function FeaturedPackages({ packages = [], onViewPackage, setting
                         settings={effectiveSettings}
                         isBespoke={Boolean(pkg.isBespoke)}
                         fallbackText={pkg.isBespoke ? 'Custom Quote' : 'On Request'}
+                        compact
                       />
                     </div>
                     <span className="ml-auto text-stone-900 group-hover:text-[#1a70c3] text-xs font-semibold transition-colors inline-flex items-center gap-1 pb-0.5 shrink-0 whitespace-nowrap">

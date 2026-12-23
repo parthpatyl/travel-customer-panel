@@ -138,12 +138,12 @@ export function getEquivalentPrices(amount, nativeCurrency = 'INR', settings = {
 }
 
 /**
- * Formats inline secondary currency equivalents (e.g. "≈ ₹1,32,765 · €1,443").
+ * Formats inline secondary currency equivalents (e.g. "₹1,32,765 · €1,443").
  */
 export function formatEquivalentPricesText(amount, nativeCurrency = 'INR', settings = {}) {
   const items = getEquivalentPrices(amount, nativeCurrency, settings);
   if (items.length === 0) return '';
-  return `≈ ${items.map((item) => item.formatted).join(' · ')}`;
+  return items.map((item) => item.formatted).join(' · ');
 }
 
 /**
