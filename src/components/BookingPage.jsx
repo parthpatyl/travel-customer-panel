@@ -1213,52 +1213,52 @@ ${formData.notes || 'No special requests specified.'}
                 </div>
 
                 {inquiryType !== 'corporate' && (
-                  <div className="grid grid-cols-2 gap-2 pt-2 border-t border-stone-200/70">
-                    <div className="flex items-center justify-between bg-white border border-stone-200/80 rounded-xl px-2.5 py-1.5">
-                      <span className="text-[11px] font-semibold text-stone-600">Adults</span>
-                      <div className="flex items-center gap-1">
+                  <div className="space-y-2 pt-2 border-t border-stone-200/70" data-testid="travellers-stacked-rows">
+                    <div className="flex items-center justify-between bg-white border border-stone-200/80 rounded-xl px-3 py-2">
+                      <span className="text-xs font-semibold text-stone-700">Adults</span>
+                      <div className="flex items-center gap-1.5">
                         <button
                           type="button"
                           aria-label="Decrease adults"
                           onClick={handleGuestDecrement}
-                          className="w-6 h-6 rounded-md bg-stone-50 border border-stone-200 hover:bg-stone-100 flex items-center justify-center text-stone-700 transition-colors cursor-pointer"
+                          className="w-7 h-7 rounded-lg bg-stone-50 border border-stone-200 hover:bg-stone-100 flex items-center justify-center text-stone-700 transition-colors cursor-pointer"
                         >
-                          <Minus className="w-3 h-3" />
+                          <Minus className="w-3.5 h-3.5" />
                         </button>
-                        <span className="w-5 text-center text-xs font-bold text-stone-900 tabular-nums">{adultsCount}</span>
+                        <span className="w-6 text-center text-xs font-bold text-stone-900 tabular-nums">{adultsCount}</span>
                         <button
                           type="button"
                           aria-label="Increase adults"
                           onClick={handleGuestIncrement}
-                          className="w-6 h-6 rounded-md bg-stone-50 border border-stone-200 hover:bg-stone-100 flex items-center justify-center text-stone-700 transition-colors cursor-pointer"
+                          className="w-7 h-7 rounded-lg bg-stone-50 border border-stone-200 hover:bg-stone-100 flex items-center justify-center text-stone-700 transition-colors cursor-pointer"
                         >
-                          <Plus className="w-3 h-3" />
+                          <Plus className="w-3.5 h-3.5" />
                         </button>
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between bg-white border border-stone-200/80 rounded-xl px-2.5 py-1.5">
+                    <div className="flex items-center justify-between bg-white border border-stone-200/80 rounded-xl px-3 py-2">
                       <div className="flex flex-col leading-tight">
-                        <span className="text-[11px] font-semibold text-stone-600">Children</span>
-                        <span className="text-[10px] text-stone-400 font-normal">0-17 years old</span>
+                        <span className="text-xs font-semibold text-stone-700">Children</span>
+                        <span className="text-[11px] text-stone-400 font-normal">0-17 years old</span>
                       </div>
-                      <div className="flex items-center gap-1">
+                      <div className="flex items-center gap-1.5">
                         <button
                           type="button"
                           aria-label="Decrease children"
                           onClick={handleChildrenDecrement}
-                          className="w-6 h-6 rounded-md bg-stone-50 border border-stone-200 hover:bg-stone-100 flex items-center justify-center text-stone-700 transition-colors cursor-pointer"
+                          className="w-7 h-7 rounded-lg bg-stone-50 border border-stone-200 hover:bg-stone-100 flex items-center justify-center text-stone-700 transition-colors cursor-pointer"
                         >
-                          <Minus className="w-3 h-3" />
+                          <Minus className="w-3.5 h-3.5" />
                         </button>
-                        <span className="w-5 text-center text-xs font-bold text-stone-900 tabular-nums">{childrenCount}</span>
+                        <span className="w-6 text-center text-xs font-bold text-stone-900 tabular-nums">{childrenCount}</span>
                         <button
                           type="button"
                           aria-label="Increase children"
                           onClick={handleChildrenIncrement}
-                          className="w-6 h-6 rounded-md bg-stone-50 border border-stone-200 hover:bg-stone-100 flex items-center justify-center text-stone-700 transition-colors cursor-pointer"
+                          className="w-7 h-7 rounded-lg bg-stone-50 border border-stone-200 hover:bg-stone-100 flex items-center justify-center text-stone-700 transition-colors cursor-pointer"
                         >
-                          <Plus className="w-3 h-3" />
+                          <Plus className="w-3.5 h-3.5" />
                         </button>
                       </div>
                     </div>

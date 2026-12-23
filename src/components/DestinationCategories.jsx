@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useMemo } from 'react'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 import OptimizedImage from './OptimizedImage'
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000'
@@ -77,6 +78,10 @@ export default function DestinationCategories({ onExplore, packages = [] }) {
     setCanScrollRight(el.scrollLeft < el.scrollWidth - el.clientWidth - 4)
   }
 
+  const scrollStrip = (dir) => {
+    scrollRef.current?.scrollBy?.({ left: dir * 360, behavior: 'smooth' })
+  }
+
   useEffect(() => {
     checkScroll()
     window.addEventListener('resize', checkScroll)
@@ -96,6 +101,30 @@ export default function DestinationCategories({ onExplore, packages = [] }) {
           <div
             className={`pointer-events-none absolute inset-y-0 right-0 w-10 sm:w-14 z-10 bg-gradient-to-l from-[#FDFCF7] to-transparent transition-opacity duration-300 ${canScrollRight ? 'opacity-100' : 'opacity-0'}`}
           />
+
+          {/* Floating circular scroll controls (desktop) */}
+          <button
+            type="button"
+            onClick={() => scrollStrip(-1)}
+            aria-label="Scroll destinations left"
+            tabIndex={canScrollLeft ? 0 : -1}
+            className={`hidden md:flex absolute top-1/2 -translate-y-1/2 left-2 z-20 w-9 h-9 rounded-full bg-white/90 hover:bg-white text-stone-900 shadow-md border border-stone-200/80 backdrop-blur-md items-center justify-center transition-all duration-300 cursor-pointer hover:scale-105 active:scale-95 ${
+              canScrollLeft ? 'opacity-100 scale-100 pointer-events-auto' : 'opacity-0 scale-90 pointer-events-none'
+            }`}
+          >
+            <ChevronLeft className="w-4 h-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => scrollStrip(1)}
+            aria-label="Scroll destinations right"
+            tabIndex={canScrollRight ? 0 : -1}
+            className={`hidden md:flex absolute top-1/2 -translate-y-1/2 right-2 z-20 w-9 h-9 rounded-full bg-white/90 hover:bg-white text-stone-900 shadow-md border border-stone-200/80 backdrop-blur-md items-center justify-center transition-all duration-300 cursor-pointer hover:scale-105 active:scale-95 ${
+              canScrollRight ? 'opacity-100 scale-100 pointer-events-auto' : 'opacity-0 scale-90 pointer-events-none'
+            }`}
+          >
+            <ChevronRight className="w-4 h-4" />
+          </button>
 
           <div
             ref={scrollRef}

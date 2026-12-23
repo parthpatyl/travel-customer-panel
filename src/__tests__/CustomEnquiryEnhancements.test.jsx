@@ -41,6 +41,12 @@ describe('Custom Enquiry Enhancements (Child Ages & Notifications)', () => {
     })
 
     expect(screen.getByText('0-17 years old')).toBeInTheDocument()
+    const stackedRows = screen.getByTestId('travellers-stacked-rows')
+    expect(stackedRows.className).toContain('space-y-2')
+    expect(stackedRows.className).not.toContain('grid-cols-2')
+    expect(screen.getByRole('button', { name: 'Decrease adults' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Increase adults' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Decrease children' })).toBeInTheDocument()
     expect(screen.queryByLabelText('Child 1 age')).not.toBeInTheDocument()
 
     // Increment to 1 child -> defaults to 1 (1 yr)

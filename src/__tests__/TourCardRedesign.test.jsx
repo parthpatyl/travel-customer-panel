@@ -191,4 +191,54 @@ describe('Luxury Travel Card Redesign (Card 1 & Card 2)', () => {
     expect(screen.getByText('2 tours')).toBeInTheDocument()
     expect(screen.getByText('Coming soon')).toBeInTheDocument()
   })
+
+  it('DestinationCategories floating scroll buttons call scrollBy smoothly and toggle visibility classes on scroll', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve([
+        { id: 'd1', name: 'Switzerland', region: 'Europe', image: '/1.jpg', isActive: true },
+        { id: 'd2', name: 'Bali', region: 'Asia', image: '/2.jpg', isActive: true },
+        { id: 'd3', name: 'Kenya', region: 'Africa', image: '/3.jpg', isActive: true },
+        { id: 'd4', name: 'Japan', region: 'Asia', image: '/4.jpg', isActive: true },
+      ]),
+    }))
+
+    render(<DestinationCategories onExplore={vi.fn()} />)
+    await screen.findByRole('button', { name: /Explore Switzerland destinations/i })
+
+    const leftBtn = screen.getByRole('button', { name: 'Scroll destinations left' })
+    const rightBtn = screen.getByRole('button', { name: 'Scroll destinations right' })
+
+    // Initially at scrollLeft = 0 and jsdom clientWidth = 0 -> both hidden
+    expect(leftBtn).toHaveClass('opacity-0', 'scale-90', 'pointer-events-none')
+    expect(rightBtn).toHaveClass('opacity-0', 'scale-90', 'pointer-events-none')
+
+    // Simulate horizontal overflow and scroll event
+    const scrollContainer = leftBtn.parentElement.querySelector('.overflow-x-auto')
+    const scrollByMock = vi.fn()
+    scrollContainer.scrollBy = scrollByMock
+    Object.defineProperty(scrollContainer, 'clientWidth', { configurable: true, value: 600 })
+    Object.defineProperty(scrollContainer, 'scrollWidth', { configurable: true, value: 1200 })
+    Object.defineProperty(scrollContainer, 'scrollLeft', { configurable: true, writable: true, value: 0 })
+
+    fireEvent.scroll(scrollContainer)
+    expect(leftBtn).toHaveClass('opacity-0', 'scale-90', 'pointer-events-none')
+    expect(rightBtn).toHaveClass('opacity-100', 'scale-100', 'pointer-events-auto')
+
+    fireEvent.click(rightBtn)
+    expect(scrollByMock).toHaveBeenCalledWith({ left: 360, behavior: 'smooth' })
+
+    scrollContainer.scrollLeft = 200
+    fireEvent.scroll(scrollContainer)
+    expect(leftBtn).toHaveClass('opacity-100', 'scale-100', 'pointer-events-auto')
+    expect(rightBtn).toHaveClass('opacity-100', 'scale-100', 'pointer-events-auto')
+
+    fireEvent.click(leftBtn)
+    expect(scrollByMock).toHaveBeenCalledWith({ left: -360, behavior: 'smooth' })
+
+    scrollContainer.scrollLeft = 600
+    fireEvent.scroll(scrollContainer)
+    expect(leftBtn).toHaveClass('opacity-100', 'scale-100', 'pointer-events-auto')
+    expect(rightBtn).toHaveClass('opacity-0', 'scale-90', 'pointer-events-none')
+  })
 })
