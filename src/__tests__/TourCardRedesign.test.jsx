@@ -170,4 +170,25 @@ describe('Luxury Travel Card Redesign (Card 1 & Card 2)', () => {
     fireEvent.click(swissBtn)
     expect(onExplore).toHaveBeenCalledWith('Europe', 'Switzerland')
   })
+
+  it('DestinationCategories displays top-left tour count badge when tours exist and Coming soon when 0', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve([
+        { id: 'dest-vn', name: 'Vietnam', region: 'Asia', search: 'Vietnam', image: '/vn.jpg', isActive: true },
+        { id: 'dest-is', name: 'Iceland', region: 'Europe', search: 'Iceland', image: '/is.jpg', isActive: true },
+      ]),
+    }))
+
+    const packages = [
+      { id: 'pkg-1', name: 'Vietnam Grand Heritage', region: 'Asia', description: 'Explore Vietnam' },
+      { id: 'pkg-2', name: 'Hanoi & Halong Bay', region: 'Asia', description: 'Northern Vietnam cruise' },
+    ]
+
+    render(<DestinationCategories onExplore={vi.fn()} packages={packages} />)
+
+    await screen.findByRole('button', { name: /Explore Vietnam destinations/i })
+    expect(screen.getByText('2 tours')).toBeInTheDocument()
+    expect(screen.getByText('Coming soon')).toBeInTheDocument()
+  })
 })

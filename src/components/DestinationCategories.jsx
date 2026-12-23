@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useMemo } from 'react'
 import OptimizedImage from './OptimizedImage'
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000'
@@ -13,7 +13,35 @@ const REGION_FALLBACKS = {
   australia: 'https://images.unsplash.com/photo-1523482580672-f109ba8cb9be?auto=format&fit=crop&w=400&q=80'
 }
 
-export default function DestinationCategories({ onExplore }) {
+function countPackagesForDestination(packages, dest) {
+  if (!Array.isArray(packages) || packages.length === 0) return 0
+  const searchTerm = (dest.search || dest.name || '').toLowerCase().trim()
+  const regionTerm = (dest.region || '').toLowerCase().trim()
+  const tokens = searchTerm
+    ? searchTerm.split(/\s*(?:&|\band\b|\/|,)\s*/).map(t => t.trim()).filter(t => t.length > 1)
+    : []
+
+  return packages.filter(pkg => {
+    const haystack = [
+      pkg.name,
+      pkg.description,
+      pkg.region,
+      pkg.category,
+      ...(pkg.highlights || []),
+      ...(pkg.inclusions || [])
+    ].filter(Boolean).join(' ').toLowerCase()
+
+    if (tokens.length > 0) {
+      return tokens.some(t => haystack.includes(t))
+    }
+    if (searchTerm) {
+      return haystack.includes(searchTerm)
+    }
+    return regionTerm ? (pkg.region || '').toLowerCase() === regionTerm || haystack.includes(regionTerm) : false
+  }).length
+}
+
+export default function DestinationCategories({ onExplore, packages = [] }) {
   const [destinations, setDestinations] = useState([])
   const [canScrollLeft, setCanScrollLeft] = useState(false)
   const [canScrollRight, setCanScrollRight] = useState(false)
@@ -32,6 +60,15 @@ export default function DestinationCategories({ onExplore }) {
         // Keep current state on network failure
       })
   }, [])
+
+  const liveCounts = useMemo(() => {
+    const map = {}
+    destinations.forEach(dest => {
+      const key = dest.id || dest.name
+      map[key] = countPackagesForDestination(packages, dest)
+    })
+    return map
+  }, [destinations, packages])
 
   const checkScroll = () => {
     const el = scrollRef.current
@@ -68,6 +105,8 @@ export default function DestinationCategories({ onExplore }) {
           >
             <div className="flex w-fit min-w-full justify-center gap-3 sm:gap-3.5">
               {destinations.map((dest, index) => {
+                const key = dest.id || dest.name
+                const dynamicCount = liveCounts[key] ?? 0
                 const fallback = dest.fallback || REGION_FALLBACKS[dest.region?.toLowerCase()] || REGION_FALLBACKS.europe
                 const img = dest.image || fallback
 
@@ -88,6 +127,17 @@ export default function DestinationCategories({ onExplore }) {
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent pointer-events-none" />
+                    <div className="absolute top-2.5 left-2.5 pointer-events-none">
+                      {dynamicCount > 0 ? (
+                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-stone-950/75 backdrop-blur-md text-white text-[11px] font-medium border border-white/15 shadow-xs tabular-nums">
+                          {dynamicCount} {dynamicCount === 1 ? 'tour' : 'tours'}
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-stone-900/55 backdrop-blur-md text-stone-200 text-[11px] font-medium border border-white/10">
+                          Coming soon
+                        </span>
+                      )}
+                    </div>
                     <div className="absolute inset-x-0 bottom-0 px-3 pb-2.5 pointer-events-none">
                       <span className="block text-xs sm:text-sm font-medium text-white leading-snug">
                         {dest.name}
