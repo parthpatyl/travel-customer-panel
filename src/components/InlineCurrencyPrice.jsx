@@ -21,14 +21,14 @@ export default function InlineCurrencyPrice({
   const eqItems = hasPrice ? getEquivalentPrices(num, currency, settings) : []
 
   return (
-    <div className="flex items-baseline flex-wrap gap-x-2 gap-y-0.5 tabular-nums">
-      <span className="text-2xl font-bold tracking-tight text-stone-900 leading-none whitespace-nowrap">
+    <div className="flex flex-row items-baseline gap-2 whitespace-nowrap tabular-nums overflow-x-auto no-scrollbar">
+      <span className="text-2xl font-bold tracking-tight text-stone-900 leading-none whitespace-nowrap shrink-0">
         {primaryText}
       </span>
       {eqItems.length > 0 && (
-        <span className="inline-flex items-baseline flex-wrap gap-x-1.5 text-xs font-medium text-neutral-500 leading-snug">
+        <span className="inline-flex flex-row items-baseline gap-1.5 text-xs font-medium text-neutral-500 leading-none whitespace-nowrap shrink-0">
           {eqItems.map((item, idx) => (
-            <span key={item.currency} className="inline-flex items-baseline gap-x-1.5">
+            <span key={item.currency} className="inline-flex items-baseline gap-1.5 whitespace-nowrap">
               {idx > 0 && <span aria-hidden="true">·</span>}
               <span className="whitespace-nowrap">
                 {idx === 0 ? `≈ ${item.formatted}` : item.formatted}

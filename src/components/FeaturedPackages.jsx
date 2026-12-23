@@ -273,8 +273,8 @@ export default function FeaturedPackages({ packages = [], onViewPackage, setting
                   </div>
 
                   {/* Price & Explore Footer */}
-                  <div className="flex items-end justify-between gap-3 pt-3.5 mt-auto border-t border-[#EAEAE6]">
-                    <div className="min-w-0">
+                  <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-2 pt-3.5 mt-auto border-t border-[#EAEAE6]">
+                    <div className="shrink-0 max-w-full">
                       <span className="text-[10px] font-semibold text-stone-400 uppercase tracking-[0.14em] block mb-1">
                         FROM
                       </span>
@@ -286,7 +286,7 @@ export default function FeaturedPackages({ packages = [], onViewPackage, setting
                         fallbackText={pkg.isBespoke ? 'Custom Quote' : 'On Request'}
                       />
                     </div>
-                    <span className="text-stone-900 group-hover:text-[#1a70c3] text-xs font-semibold transition-colors inline-flex items-center gap-1 pb-0.5 shrink-0 whitespace-nowrap">
+                    <span className="ml-auto text-stone-900 group-hover:text-[#1a70c3] text-xs font-semibold transition-colors inline-flex items-center gap-1 pb-0.5 shrink-0 whitespace-nowrap">
                       Explore
                       <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform duration-300" strokeWidth={1.5} />
                     </span>

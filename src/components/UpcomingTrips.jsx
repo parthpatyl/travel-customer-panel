@@ -345,25 +345,27 @@ export default function UpcomingTrips({ onBook, onViewPackage }) {
 
                   {/* 3. Availability, Pricing & Actions Footer */}
                   <div className="mt-auto pt-4 border-t border-[#EAEAE6]">
-                    <div className="flex items-end justify-between gap-4 mb-4">
-                      <div className="min-w-0">
-                        <span className="block text-[10px] font-semibold uppercase tracking-[0.14em] text-stone-400 mb-1">
-                          TOTAL PRICE
+                    {/* Full-width TOTAL PRICE row */}
+                    <div className="w-full mb-3.5">
+                      <span className="block text-[10px] font-semibold uppercase tracking-[0.14em] text-stone-400 mb-1">
+                        TOTAL PRICE
+                      </span>
+                      <InlineCurrencyPrice
+                        amount={totalPrice}
+                        currency={depCurrency}
+                        settings={settings}
+                        fallbackText="On Request"
+                      />
+                      {modifierNum !== 0 && (
+                        <span className={`block text-[10px] font-medium mt-1 ${modifierNum > 0 ? 'text-amber-700' : 'text-emerald-600'}`}>
+                          {modifierNum > 0 ? '+' : ''}{formatCurrency(modifierNum, depCurrency)} modifier
                         </span>
-                        <InlineCurrencyPrice
-                          amount={totalPrice}
-                          currency={depCurrency}
-                          settings={settings}
-                          fallbackText="On Request"
-                        />
-                        {modifierNum !== 0 && (
-                          <span className={`block text-[10px] font-medium mt-1 ${modifierNum > 0 ? 'text-amber-700' : 'text-emerald-600'}`}>
-                            {modifierNum > 0 ? '+' : ''}{formatCurrency(modifierNum, depCurrency)} modifier
-                          </span>
-                        )}
-                      </div>
+                      )}
+                    </div>
 
-                      <div className="text-right shrink-0 min-w-[116px]">
+                    {/* Full-width Scarcity & Progress Bar row above actions */}
+                    <div className="w-full mb-4">
+                      <div className="mb-1.5">
                         {isFull ? (
                           <span className="block text-xs font-semibold text-rose-600">Sold Out</span>
                         ) : (
@@ -371,21 +373,21 @@ export default function UpcomingTrips({ onBook, onViewPackage }) {
                             {spotsLeft} of {depTotal} spots left
                           </span>
                         )}
+                      </div>
+                      <div
+                        className="h-1.5 w-full rounded-full bg-stone-100 overflow-hidden"
+                        role="progressbar"
+                        aria-valuemin={0}
+                        aria-valuemax={depTotal}
+                        aria-valuenow={spotsLeft}
+                        aria-label={isFull ? 'Sold out' : `${spotsLeft} of ${depTotal} spots left`}
+                      >
                         <div
-                          className="mt-1.5 h-1.5 w-full rounded-full bg-stone-100 overflow-hidden"
-                          role="progressbar"
-                          aria-valuemin={0}
-                          aria-valuemax={depTotal}
-                          aria-valuenow={spotsLeft}
-                          aria-label={isFull ? 'Sold out' : `${spotsLeft} of ${depTotal} spots left`}
-                        >
-                          <div
-                            className={`h-full rounded-full transition-all duration-500 ${
-                              isFull ? 'bg-rose-500' : isAlmostFull ? 'bg-amber-600' : 'bg-stone-800'
-                            }`}
-                            style={{ width: `${scarcityPercent}%` }}
-                          />
-                        </div>
+                          className={`h-full rounded-full transition-all duration-500 ${
+                            isFull ? 'bg-rose-500' : isAlmostFull ? 'bg-amber-600' : 'bg-stone-800'
+                          }`}
+                          style={{ width: `${scarcityPercent}%` }}
+                        />
                       </div>
                     </div>
 
