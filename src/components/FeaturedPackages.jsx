@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
-import { formatCurrency, formatEquivalentPricesText } from '../utils/currency'
 import { useAgencySettings } from '../context/AgencyContext'
 import OptimizedImage from './OptimizedImage'
+import InlineCurrencyPrice from './InlineCurrencyPrice'
 import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react'
 import Markdown from 'react-markdown'
 
@@ -237,9 +237,6 @@ export default function FeaturedPackages({ packages = [], onViewPackage, setting
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
           {featured.map((pkg, index) => {
             const rawPrice = pkg.price ?? pkg.basePrice
-            const eqText = !pkg.isBespoke
-              ? formatEquivalentPricesText(rawPrice, pkg.currency, effectiveSettings)
-              : ''
             return (
               <article
                 key={pkg.id}
@@ -281,14 +278,13 @@ export default function FeaturedPackages({ packages = [], onViewPackage, setting
                       <span className="text-[10px] font-semibold text-stone-400 uppercase tracking-[0.14em] block mb-1">
                         FROM
                       </span>
-                      <span className="text-[20px] font-bold text-stone-900 tabular-nums leading-none tracking-tight block">
-                        {pkg.isBespoke ? 'Custom Quote' : formatCurrency(rawPrice, pkg.currency)}
-                      </span>
-                      {eqText && (
-                        <span className="block text-[11px] font-normal text-stone-500 tabular-nums mt-1.5 whitespace-nowrap truncate">
-                          {eqText}
-                        </span>
-                      )}
+                      <InlineCurrencyPrice
+                        amount={rawPrice}
+                        currency={pkg.currency}
+                        settings={effectiveSettings}
+                        isBespoke={Boolean(pkg.isBespoke)}
+                        fallbackText={pkg.isBespoke ? 'Custom Quote' : 'On Request'}
+                      />
                     </div>
                     <span className="text-stone-900 group-hover:text-[#1a70c3] text-xs font-semibold transition-colors inline-flex items-center gap-1 pb-0.5 shrink-0 whitespace-nowrap">
                       Explore

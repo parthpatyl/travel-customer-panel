@@ -101,11 +101,14 @@ describe('Native Multi-Currency & Adults/Children Support', () => {
     it('renders native currency and inline INR/USD/EUR equivalents on FeaturedPackages', () => {
       render(<FeaturedPackages packages={multiCurrencyPackages} onViewPackage={vi.fn()} />)
       expect(screen.getByText('₹45,000')).toBeInTheDocument()
-      expect(screen.getByText('≈ $539 · €489')).toBeInTheDocument()
+      expect(screen.getByText('≈ $539')).toBeInTheDocument()
+      expect(screen.getByText('€489')).toBeInTheDocument()
       expect(screen.getByText('$2,400')).toBeInTheDocument()
-      expect(screen.getByText('≈ ₹2,00,400 · €2,178')).toBeInTheDocument()
+      expect(screen.getByText('≈ ₹2,00,400')).toBeInTheDocument()
+      expect(screen.getByText('€2,178')).toBeInTheDocument()
       expect(screen.getByText('€1,800')).toBeInTheDocument()
-      expect(screen.getByText('≈ ₹1,65,600 · $1,983')).toBeInTheDocument()
+      expect(screen.getByText('≈ ₹1,65,600')).toBeInTheDocument()
+      expect(screen.getByText('$1,983')).toBeInTheDocument()
     })
 
     it('renders native currency and inline equivalents on LuxuryExperiences', async () => {
@@ -244,7 +247,8 @@ describe('Native Multi-Currency & Adults/Children Support', () => {
 
       render(<UpcomingTrips onBook={vi.fn()} />)
       expect(await screen.findByText('€1,700')).toBeInTheDocument()
-      expect(screen.getByText('≈ ₹1,56,400 · $1,873')).toBeInTheDocument()
+      expect(screen.getByText('≈ ₹1,56,400')).toBeInTheDocument()
+      expect(screen.getByText('$1,873')).toBeInTheDocument()
       expect(screen.getByText('+€200 modifier')).toBeInTheDocument()
     })
 

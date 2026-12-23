@@ -1,11 +1,12 @@
 import { useState, useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { CalendarDays, MapPin, Users, ArrowRight, Calendar, Clock, Check, X, Download } from 'lucide-react'
-import { formatCurrency, formatEquivalentPricesText } from '../utils/currency'
+import { formatCurrency } from '../utils/currency'
 import { useAgencySettings } from '../context/AgencyContext'
 import { SmartMarkdown } from '../utils/markdownUtils'
 import { DEFAULT_FALLBACK_IMAGE } from '../utils/image'
 import OptimizedImage from './OptimizedImage'
+import InlineCurrencyPrice from './InlineCurrencyPrice'
 import PackageBrochureModal from './PackageBrochureModal'
 import ItineraryDownloadLeadModal from './ItineraryDownloadLeadModal'
 
@@ -225,7 +226,6 @@ export default function UpcomingTrips({ onBook, onViewPackage }) {
             const modifierNum = Number(dep.priceModifier || 0)
             const totalPrice = basePriceNum + modifierNum
             const depCurrency = dep.packageCurrency || depPkg?.currency || 'INR'
-            const eqText = totalPrice > 0 ? formatEquivalentPricesText(totalPrice, depCurrency, settings) : ''
             const regionLabel = dep.packageRegion || depPkg?.region
             const durationLabel = dep.packageDuration || depPkg?.duration
             const pillBadgeText = dep.ctaBadge || (
@@ -350,14 +350,12 @@ export default function UpcomingTrips({ onBook, onViewPackage }) {
                         <span className="block text-[10px] font-semibold uppercase tracking-[0.14em] text-stone-400 mb-1">
                           TOTAL PRICE
                         </span>
-                        <span className="block text-[20px] font-bold text-stone-900 tabular-nums leading-none tracking-tight">
-                          {totalPrice > 0 ? formatCurrency(totalPrice, depCurrency) : 'On Request'}
-                        </span>
-                        {eqText && (
-                          <span className="block text-[11px] font-normal text-stone-500 tabular-nums mt-1.5 whitespace-nowrap truncate">
-                            {eqText}
-                          </span>
-                        )}
+                        <InlineCurrencyPrice
+                          amount={totalPrice}
+                          currency={depCurrency}
+                          settings={settings}
+                          fallbackText="On Request"
+                        />
                         {modifierNum !== 0 && (
                           <span className={`block text-[10px] font-medium mt-1 ${modifierNum > 0 ? 'text-amber-700' : 'text-emerald-600'}`}>
                             {modifierNum > 0 ? '+' : ''}{formatCurrency(modifierNum, depCurrency)} modifier

@@ -38,7 +38,11 @@ describe('Luxury Travel Card Redesign (Card 1 & Card 2)', () => {
     expect(screen.getByText('Splendid Masai Mara Group Departure 2027')).toBeInTheDocument()
     expect(screen.getByText(/Witness the Great Migration/i)).toBeInTheDocument()
     expect(screen.getByText('$1,590')).toBeInTheDocument()
-    expect(screen.getByText(/≈ ₹1,32,765 · €1,443/)).toBeInTheDocument()
+    const inrChunk = screen.getByText('≈ ₹1,32,765')
+    const eurChunk = screen.getByText('€1,443')
+    expect(inrChunk).toHaveClass('whitespace-nowrap')
+    expect(eurChunk).toHaveClass('whitespace-nowrap')
+    expect(inrChunk.parentElement.parentElement).toHaveClass('text-xs', 'font-medium', 'text-neutral-500')
     expect(screen.getByText('Explore')).toBeInTheDocument()
 
     // Photo remains clean: no overlay badge or low-slot chip inside the card
