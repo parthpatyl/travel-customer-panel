@@ -2,6 +2,7 @@ import { render, screen, fireEvent } from '@testing-library/react'
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import FeaturedPackages from '../components/FeaturedPackages'
 import UpcomingTrips from '../components/UpcomingTrips'
+import DestinationCategories from '../components/DestinationCategories'
 
 describe('Luxury Travel Card Redesign (Card 1 & Card 2)', () => {
   beforeEach(() => {
@@ -12,7 +13,7 @@ describe('Luxury Travel Card Redesign (Card 1 & Card 2)', () => {
     vi.restoreAllMocks()
   })
 
-  it('Card 1 (FeaturedPackages) keeps image clean without badges and displays eyebrow, title, description, price, equivalents, and Explore link', () => {
+  it('Card 1 (FeaturedPackages) keeps image clean without badges and displays eyebrow, title, description, single native price, and Explore link', () => {
     const pkg = {
       id: 'masai-mara-2027',
       name: 'Splendid Masai Mara Group Departure 2027',
@@ -52,11 +53,8 @@ describe('Luxury Travel Card Redesign (Card 1 & Card 2)', () => {
     expect(primaryPrice).toHaveClass('text-2xl')
     expect(primaryPrice.parentElement).toHaveClass('flex', 'flex-row', 'items-baseline', 'whitespace-nowrap')
     expect(primaryPrice.parentElement).not.toHaveClass('overflow-x-auto')
-    const inrChunk = screen.getByText('₹1,32,765')
-    const eurChunk = screen.getByText('€1,443')
-    expect(inrChunk).toHaveClass('whitespace-nowrap')
-    expect(eurChunk).toHaveClass('whitespace-nowrap')
-    expect(inrChunk.parentElement.parentElement).toHaveClass('font-medium', 'text-neutral-500')
+    expect(screen.queryByText('₹1,32,765')).not.toBeInTheDocument()
+    expect(screen.queryByText('€1,443')).not.toBeInTheDocument()
     expect(screen.queryByText(/≈/)).not.toBeInTheDocument()
     expect(screen.getByText('Explore')).toBeInTheDocument()
 
@@ -146,5 +144,30 @@ describe('Luxury Travel Card Redesign (Card 1 & Card 2)', () => {
     expect(screen.getByRole('progressbar', { name: /4 of 15 spots left/i })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'View Itinerary' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Join Departure/i })).toBeInTheDocument()
+  })
+
+  it('DestinationCategories renders full-bleed portrait cards with bottom-left white name and no heading or bottom link', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve([
+        { id: 'dest-eu', name: 'Switzerland', region: 'Europe', search: 'Switzerland', image: '/swiss.jpg', isActive: true },
+        { id: 'dest-as', name: 'Bali', region: 'Asia', image: '/bali.jpg', isActive: true },
+      ]),
+    }))
+
+    const onExplore = vi.fn()
+    render(<DestinationCategories onExplore={onExplore} />)
+
+    const swissBtn = await screen.findByRole('button', { name: /Explore Switzerland destinations/i })
+    expect(swissBtn).toHaveClass('rounded-2xl', 'overflow-hidden', 'aspect-[3/4]')
+    expect(screen.queryByText(/Browse by Region/i)).not.toBeInTheDocument()
+    expect(screen.queryByText(/Explore destinations/i)).not.toBeInTheDocument()
+    expect(screen.queryByText(/View all destinations/i)).not.toBeInTheDocument()
+
+    const swissLabel = screen.getByText('Switzerland')
+    expect(swissLabel).toHaveClass('text-white')
+
+    fireEvent.click(swissBtn)
+    expect(onExplore).toHaveBeenCalledWith('Europe', 'Switzerland')
   })
 })

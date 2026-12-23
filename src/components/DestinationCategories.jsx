@@ -1,5 +1,4 @@
-import { useState, useEffect, useRef, useMemo } from 'react'
-import { ArrowRight } from 'lucide-react'
+import { useState, useEffect, useRef } from 'react'
 import OptimizedImage from './OptimizedImage'
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000'
@@ -14,40 +13,10 @@ const REGION_FALLBACKS = {
   australia: 'https://images.unsplash.com/photo-1523482580672-f109ba8cb9be?auto=format&fit=crop&w=400&q=80'
 }
 
-export const DEFAULT_DESTINATION_CATEGORIES = []
-
-function countPackagesForDestination(packages, dest) {
-  if (!Array.isArray(packages) || packages.length === 0) return 0
-  const searchTerm = (dest.search || dest.name || '').toLowerCase().trim()
-  const regionTerm = (dest.region || '').toLowerCase().trim()
-  const tokens = searchTerm
-    ? searchTerm.split(/\s*(?:&|\band\b|\/|,)\s*/).map(t => t.trim()).filter(t => t.length > 1)
-    : []
-
-  return packages.filter(pkg => {
-    const haystack = [
-      pkg.name,
-      pkg.description,
-      pkg.region,
-      pkg.category,
-      ...(pkg.highlights || []),
-      ...(pkg.inclusions || [])
-    ].filter(Boolean).join(' ').toLowerCase()
-
-    if (tokens.length > 0) {
-      return tokens.some(t => haystack.includes(t))
-    }
-    if (searchTerm) {
-      return haystack.includes(searchTerm)
-    }
-    return regionTerm ? (pkg.region || '').toLowerCase() === regionTerm || haystack.includes(regionTerm) : false
-  }).length
-}
-
-export default function DestinationCategories({ onExplore, packages = [] }) {
-  const [destinations, setDestinations] = useState(DEFAULT_DESTINATION_CATEGORIES)
+export default function DestinationCategories({ onExplore }) {
+  const [destinations, setDestinations] = useState([])
   const [canScrollLeft, setCanScrollLeft] = useState(false)
-  const [canScrollRight, setCanScrollRight] = useState(true)
+  const [canScrollRight, setCanScrollRight] = useState(false)
   const scrollRef = useRef(null)
 
   // Fetch dynamic carousel items from API
@@ -64,15 +33,6 @@ export default function DestinationCategories({ onExplore, packages = [] }) {
       })
   }, [])
 
-  const liveCounts = useMemo(() => {
-    const map = {}
-    destinations.forEach(dest => {
-      const key = dest.id || dest.name
-      map[key] = countPackagesForDestination(packages, dest)
-    })
-    return map
-  }, [destinations, packages])
-
   const checkScroll = () => {
     const el = scrollRef.current
     if (!el) return
@@ -80,106 +40,62 @@ export default function DestinationCategories({ onExplore, packages = [] }) {
     setCanScrollRight(el.scrollLeft < el.scrollWidth - el.clientWidth - 4)
   }
 
+  useEffect(() => {
+    checkScroll()
+    window.addEventListener('resize', checkScroll)
+    return () => window.removeEventListener('resize', checkScroll)
+  }, [destinations])
+
   if (destinations.length === 0) return null
 
   return (
-    <section className="relative z-10 py-12 sm:py-16 bg-[#FDFCF7] overflow-hidden">
-      <div className="max-w-7xl mx-auto px-6 sm:px-10 lg:px-14">
-        {/* ── Section Header (Centered) ── */}
-        <div className="text-center flex flex-col items-center max-w-2xl mx-auto mb-8 sm:mb-10 animate-fade-in-up">
-          <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-amber-700 mb-1.5 block">
-            Browse by Region
-          </span>
-          <h2 className="font-display text-2xl sm:text-3xl text-stone-900 tracking-tight leading-tight">
-            Explore destinations
-          </h2>
-        </div>
+    <section className="relative z-10 py-4 sm:py-5 bg-[#FDFCF7] overflow-hidden" aria-label="Explore destinations">
+      <div className="relative">
+        {/* Fade masks */}
+        <div
+          className={`pointer-events-none absolute inset-y-0 left-0 w-10 sm:w-14 z-10 bg-gradient-to-r from-[#FDFCF7] to-transparent transition-opacity duration-300 ${canScrollLeft ? 'opacity-100' : 'opacity-0'}`}
+        />
+        <div
+          className={`pointer-events-none absolute inset-y-0 right-0 w-10 sm:w-14 z-10 bg-gradient-to-l from-[#FDFCF7] to-transparent transition-opacity duration-300 ${canScrollRight ? 'opacity-100' : 'opacity-0'}`}
+        />
 
-        {/* ── Scrollable Strip (Centered) ── */}
-        <div className="relative">
-          {/* Fade masks */}
-          <div
-            className={`pointer-events-none absolute inset-y-0 left-0 w-12 z-10 bg-gradient-to-r from-[#FDFCF7] to-transparent transition-opacity duration-300 ${canScrollLeft ? 'opacity-100' : 'opacity-0'}`}
-          />
-          <div
-            className={`pointer-events-none absolute inset-y-0 right-0 w-12 z-10 bg-gradient-to-l from-[#FDFCF7] to-transparent transition-opacity duration-300 ${canScrollRight ? 'opacity-100' : 'opacity-0'}`}
-          />
-
-          <div
-            ref={scrollRef}
-            onScroll={checkScroll}
-            className="overflow-x-auto snap-x snap-mandatory scroll-smooth pb-3 -mb-3 pt-1"
-            style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
-          >
-            <div className="flex w-fit min-w-full justify-center gap-5 sm:gap-7 px-4 sm:px-6">
+        <div
+          ref={scrollRef}
+          onScroll={checkScroll}
+          className="overflow-x-auto snap-x snap-mandatory scroll-smooth"
+          style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+        >
+          <div className="flex w-fit min-w-full justify-center gap-3.5 sm:gap-4 px-4 sm:px-6 lg:px-8">
             {destinations.map((dest, index) => {
-              const key = dest.id || dest.name
-              const dynamicCount = liveCounts[key] ?? 0
-              const countBadge = dynamicCount === 0
-                ? 'Coming soon'
-                : `${dynamicCount} ${dynamicCount === 1 ? 'tour' : 'tours'}`
               const fallback = dest.fallback || REGION_FALLBACKS[dest.region?.toLowerCase()] || REGION_FALLBACKS.europe
               const img = dest.image || fallback
 
               return (
                 <button
                   key={dest.id || dest.name + index}
+                  type="button"
                   onClick={() => onExplore(dest.region, dest.search || dest.name || '')}
                   aria-label={`Explore ${dest.name} destinations`}
-                  className="group flex flex-col items-center gap-2.5 snap-start shrink-0 focus:outline-none animate-fade-in-up min-w-[90px] sm:min-w-[106px] cursor-pointer"
-                  style={{ animationDelay: `${index * 60}ms` }}
+                  className="w-[168px] sm:w-[205px] md:w-[225px] aspect-[3/4] shrink-0 snap-start relative rounded-2xl overflow-hidden bg-stone-200 group cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 text-left shadow-sm"
                 >
-                  {/* ── Circular image wrapper (prevents ring clipping / crescents) ── */}
-                  <div className="p-[3px] rounded-full border-2 border-transparent group-hover:border-[#1A1A2E] transition-all duration-300">
-                    <div className="relative w-[80px] h-[80px] sm:w-[96px] sm:h-[96px] rounded-full overflow-hidden bg-stone-100 shadow-md shadow-stone-200/60 ring-1 ring-stone-200/80 transition-all duration-400">
-                      <OptimizedImage
-                        src={img}
-                        fallback={fallback}
-                        alt={`${dest.name} travel destinations`}
-                        width={320}
-                        sizes="96px"
-                        className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
-                      />
-                      <div className="absolute inset-0 bg-stone-900/0 group-hover:bg-stone-900/10 transition-colors duration-400 rounded-full" />
-
-                      {/* Tour count badge — revealed on hover */}
-                      <div className="absolute bottom-0 left-0 right-0 pt-5 pb-1 bg-gradient-to-t from-[#1A1A2E]/70 via-[#1A1A2E]/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-400 flex items-end justify-center">
-                        <span className="text-xs font-mono font-semibold text-white tabular-nums tracking-wider px-1 text-center">
-                          {countBadge}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* ── Label ── */}
-                  <div className="text-center">
-                    <p className="text-sm sm:text-base font-semibold text-stone-800 group-hover:text-[#1A1A2E] transition-colors duration-300 leading-snug">
+                  <OptimizedImage
+                    src={img}
+                    fallback={fallback}
+                    alt={`${dest.name} travel destinations`}
+                    width={450}
+                    sizes="(min-width: 768px) 225px, (min-width: 640px) 205px, 168px"
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent pointer-events-none" />
+                  <div className="absolute inset-x-0 bottom-0 px-4 pb-3.5 pointer-events-none">
+                    <span className="block text-sm sm:text-base font-medium text-white leading-snug">
                       {dest.name}
-                    </p>
-                    {dynamicCount === 0 ? (
-                      <span className="text-xs text-stone-400 italic">Coming soon</span>
-                    ) : (
-                      <span className="text-xs text-stone-500 font-mono tracking-wider">
-                        {dynamicCount} {dynamicCount === 1 ? 'tour' : 'tours'}
-                      </span>
-                    )}
+                    </span>
                   </div>
                 </button>
               )
             })}
-            </div>
           </div>
-        </div>
-
-        {/* ── Bottom Link ── */}
-        <div className="text-center mt-8">
-          <button
-            onClick={() => onExplore('All', '')}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-stone-600 hover:text-stone-900 transition-colors duration-300 group cursor-pointer"
-          >
-            <span>View all destinations</span>
-            <ArrowRight className="w-3.5 h-3.5 text-amber-600 group-hover:translate-x-1 transition-transform duration-300" />
-          </button>
         </div>
       </div>
     </section>

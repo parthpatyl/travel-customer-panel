@@ -69,7 +69,7 @@ export default function TestimonialsSection({ testimonials = [], onNavigate }) {
 
   if (activeReviews.length === 0) {
     return (
-      <section className="py-14 sm:py-20 bg-[#FAF9F5] border-y border-stone-200/70" aria-label="Guest Experiences">
+      <section className="py-4 sm:py-5 bg-[#FAF9F5] border-y border-stone-200/70" aria-label="Guest Experiences">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <span className="editorial-mark text-xs font-semibold uppercase tracking-[0.2em] text-amber-700 mb-3 block">
             Guest Experiences
@@ -87,12 +87,12 @@ export default function TestimonialsSection({ testimonials = [], onNavigate }) {
 
   return (
     <section
-      className="py-14 sm:py-20 bg-[#FAF9F5] border-y border-stone-200/70 select-none overflow-hidden"
+      className="py-4 sm:py-5 bg-[#FAF9F5] border-y border-stone-200/70 select-none overflow-hidden"
       aria-label="Guest Experiences"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header & Controls */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 sm:mb-10 gap-4 animate-fade-in-up">
+        <div className="flex flex-col md:flex-row md:items-end justify-between mb-4 sm:mb-5 gap-4 animate-fade-in-up">
           <div>
             <span className="editorial-mark text-xs font-semibold uppercase tracking-[0.2em] text-amber-700 mb-2 block">
               Guest Experiences
@@ -224,7 +224,7 @@ export default function TestimonialsSection({ testimonials = [], onNavigate }) {
 
         {/* View More / Show Less Toggle Button */}
         {activeReviews.length > INITIAL_COUNT && (
-          <div className="text-center mt-10">
+          <div className="text-center mt-5 sm:mt-6">
             <button
               type="button"
               onClick={() => setShowAllReviews(prev => !prev)}

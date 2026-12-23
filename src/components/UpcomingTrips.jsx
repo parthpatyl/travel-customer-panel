@@ -2,7 +2,6 @@ import { useState, useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { CalendarDays, MapPin, Users, ArrowRight, Calendar, Clock, Check, X, Download } from 'lucide-react'
 import { formatCurrency } from '../utils/currency'
-import { useAgencySettings } from '../context/AgencyContext'
 import { SmartMarkdown } from '../utils/markdownUtils'
 import { DEFAULT_FALLBACK_IMAGE } from '../utils/image'
 import OptimizedImage from './OptimizedImage'
@@ -20,7 +19,6 @@ function formatDate(dateStr) {
 }
 
 export default function UpcomingTrips({ onBook, onViewPackage }) {
-  const { settings } = useAgencySettings()
   const [departures, setDepartures] = useState([])
   const [packages, setPackages] = useState([])
   const [loading, setLoading] = useState(true)
@@ -125,10 +123,10 @@ export default function UpcomingTrips({ onBook, onViewPackage }) {
   }
 
   return (
-    <section className="py-10 sm:py-14 bg-[#FDFCF7]">
+    <section className="py-4 sm:py-5 bg-[#FDFCF7]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header & Stats Bar */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8 pb-6 border-b border-stone-200">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-4 sm:mb-5 pb-4 border-b border-stone-200">
           <div>
             <span className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-700 mb-2 block">
               Upcoming Trips
@@ -158,7 +156,7 @@ export default function UpcomingTrips({ onBook, onViewPackage }) {
         </div>
 
         {/* Filter Tabs Bar */}
-        <div className="flex items-center justify-between gap-4 mb-8">
+        <div className="flex items-center justify-between gap-4 mb-4 sm:mb-5">
           <div className="flex flex-wrap gap-2">
             {[
               { key: 'all', label: 'All Trips' },
@@ -353,7 +351,6 @@ export default function UpcomingTrips({ onBook, onViewPackage }) {
                       <InlineCurrencyPrice
                         amount={totalPrice}
                         currency={depCurrency}
-                        settings={settings}
                         fallbackText="On Request"
                       />
                       {modifierNum !== 0 && (

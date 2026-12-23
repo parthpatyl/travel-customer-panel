@@ -1,5 +1,4 @@
 import { useState, useEffect } from 'react'
-import { useAgencySettings } from '../context/AgencyContext'
 import OptimizedImage from './OptimizedImage'
 import InlineCurrencyPrice from './InlineCurrencyPrice'
 import { ArrowRight, ChevronLeft, ChevronRight, Check, Calendar } from 'lucide-react'
@@ -18,8 +17,6 @@ const MarkdownInline = ({ children, className }) => (
 
 
 export default function FeaturedPackages({ packages = [], onViewPackage, settings = {}, onNavigate }) {
-  const { settings: contextSettings } = useAgencySettings()
-  const effectiveSettings = { ...contextSettings, ...settings }
   // Show 2 balanced rows (6 packages) on the 3-column featured grid
   const featured = packages.slice(0, 6)
   const offers = settings.specialOffers || []
@@ -111,10 +108,10 @@ export default function FeaturedPackages({ packages = [], onViewPackage, setting
   }
 
   return (
-    <section className="py-14 sm:py-20 bg-[#FDFCF7]">
+    <section className="py-4 sm:py-5 bg-[#FDFCF7]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between gap-3 mb-7">
+        <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between gap-3 mb-4 sm:mb-5">
           <div>
             <span className="editorial-mark-start text-xs font-semibold uppercase tracking-[0.2em] text-amber-700 mb-2">
               Featured Journeys
@@ -134,7 +131,7 @@ export default function FeaturedPackages({ packages = [], onViewPackage, setting
 
         {/* Slideshow Banner */}
         <div
-          className="max-w-[1400px] h-[220px] sm:h-[300px] lg:h-[340px] mx-auto rounded-2xl sm:rounded-3xl overflow-hidden shadow-xl shadow-stone-900/5 mb-12 relative group bg-stone-900 animate-fade-in border border-stone-200/60"
+          className="max-w-[1400px] h-[220px] sm:h-[300px] lg:h-[340px] mx-auto rounded-2xl sm:rounded-3xl overflow-hidden shadow-xl shadow-stone-900/5 mb-5 sm:mb-6 relative group bg-stone-900 animate-fade-in border border-stone-200/60"
           onMouseEnter={() => setIsPaused(true)}
           onMouseLeave={() => setIsPaused(false)}
         >
@@ -302,7 +299,6 @@ export default function FeaturedPackages({ packages = [], onViewPackage, setting
                       <InlineCurrencyPrice
                         amount={rawPrice}
                         currency={pkg.currency}
-                        settings={effectiveSettings}
                         isBespoke={Boolean(pkg.isBespoke)}
                         fallbackText={pkg.isBespoke ? 'Custom Quote' : 'On Request'}
                       />

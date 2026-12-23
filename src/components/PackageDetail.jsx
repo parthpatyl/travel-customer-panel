@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react'
-import { formatCurrency, formatDurationDisplay, formatEquivalentPricesText } from '../utils/currency'
-import { useAgencySettings } from '../context/AgencyContext'
+import { formatCurrency, formatDurationDisplay } from '../utils/currency'
 import { API_URL, getImgUrl, DEFAULT_HERO_IMAGE } from '../utils/image'
 import OptimizedImage from './OptimizedImage'
 import {
@@ -41,8 +40,6 @@ function calculateEndDate(startDate, durationDays) {
 }
 
 export default function PackageDetail({ pkg, onBook, settings = {}, onBack }) {
-  const { settings: contextSettings } = useAgencySettings()
-  const effectiveSettings = { ...contextSettings, ...settings }
   const [activeTab, setActiveTab] = useState('itinerary') // tabs: itinerary, inclusions
   const [weather, setWeather] = useState(null)
   const [groupDepartures, setGroupDepartures] = useState([])
@@ -786,12 +783,6 @@ export default function PackageDetail({ pkg, onBook, settings = {}, onBack }) {
                         <span className="font-display text-3xl text-stone-900 tabular-nums">{formatCurrency(unitPrice, pkgCurrency)}</span>
                         <span className="text-xs text-stone-400 font-medium">{pkgCurrency}</span>
                       </div>
-                      {(() => {
-                        const eqText = formatEquivalentPricesText(unitPrice, pkgCurrency, effectiveSettings)
-                        return eqText ? (
-                          <span className="block text-xs font-medium text-stone-500 tabular-nums mt-1">{eqText}</span>
-                        ) : null
-                      })()}
                       <span className="text-[11px] font-bold text-red-600 tracking-wider uppercase block mt-0.5">T&C apply</span>
                     </div>
                     {/* Icons next to the price */}

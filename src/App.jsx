@@ -480,7 +480,7 @@ function App() {
 
             {/* Final home CTA section */}
             {isSectionVisible('cta') && (
-              <section className="py-20 sm:py-24 text-center relative overflow-hidden bg-stone-900 text-white">
+              <section className="py-6 sm:py-8 text-center relative overflow-hidden bg-stone-900 text-white">
                 <div className="absolute inset-0">
                   {settings.ctaSection?.bgImage && (
                     <OptimizedImage
@@ -496,7 +496,7 @@ function App() {
                   <div className="absolute inset-0 bg-gradient-to-r from-stone-950/50 via-transparent to-stone-950/50" />
                 </div>
 
-                <div className="relative z-10 max-w-4xl mx-auto px-4 space-y-5">
+                <div className="relative z-10 max-w-4xl mx-auto px-4 space-y-3.5">
                   <span className="inline-block text-xs font-semibold uppercase tracking-[0.2em] text-amber-300">
                     {settings.ctaSection?.badgeText || 'Your Next Chapter'}
                   </span>

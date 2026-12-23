@@ -125,11 +125,11 @@ describe('Trip Enquiry Frontend Date Calculation & Logic', () => {
     fireEvent.change(phoneInput, { target: { value: '9876543210' } })
 
     const dateInput = screen.getByLabelText(/travel date \*/i)
-    fireEvent.change(dateInput, { target: { value: '2026-12-01' } })
+    fireEvent.change(dateInput, { target: { value: '2027-12-01' } })
 
     // Verify Return Date hint is displayed
     await waitFor(() => {
-      expect(screen.getByText(/Returns:\s*Dec 7, 2026/i)).toBeDefined()
+      expect(screen.getByText(/Returns:\s*Dec 7, 2027/i)).toBeDefined()
     })
 
     // Submit inquiry
@@ -141,7 +141,7 @@ describe('Trip Enquiry Frontend Date Calculation & Logic', () => {
         expect.stringContaining('/api/bookings/inquiry'),
         expect.objectContaining({
           method: 'POST',
-          body: expect.stringContaining('"endDate":"2026-12-07"')
+          body: expect.stringContaining('"endDate":"2027-12-07"')
         })
       )
     })

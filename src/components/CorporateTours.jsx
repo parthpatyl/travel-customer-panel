@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { Building2, ArrowRight, CheckCircle2, Quote, ChevronLeft, ChevronRight, Star, Calendar, FileText, X } from 'lucide-react'
-import { formatINR } from '../utils/currency'
+import { formatCurrency } from '../utils/currency'
 import { SmartMarkdown } from '../utils/markdownUtils'
 import PackageBrochureModal from './PackageBrochureModal'
 import ItineraryDownloadLeadModal from './ItineraryDownloadLeadModal'
@@ -90,13 +90,15 @@ export default function CorporateTours({ onNavigate }) {
   }
 
   const openBrochure = (pkg) => {
+    const startingPrice = pkg.startingPrice ?? pkg.starting_price
     const formatted = {
       id: pkg.id,
       name: pkg.destination,
       duration: pkg.nights,
       region: pkg.category === 'india' ? 'India' : 'International',
-      basePrice: pkg.starting_price,
-      price: pkg.starting_price,
+      basePrice: startingPrice,
+      price: startingPrice,
+      currency: pkg.currency || 'INR',
       description: pkg.description,
       itinerary: pkg.itinerary || [],
       highlights: pkg.highlights || [],
@@ -209,9 +211,9 @@ export default function CorporateTours({ onNavigate }) {
                       </span>
                       <h3 className="text-lg font-bold text-slate-900 mb-1">{pkg.destination}</h3>
                       <p className="text-sm text-slate-500 mb-1">{pkg.nights}</p>
-                      {pkg.starting_price && (
+                      {(pkg.startingPrice ?? pkg.starting_price) && (
                         <p className="text-amber-600 font-semibold mb-3">
-                          From {formatINR(pkg.starting_price)} / person
+                          From {formatCurrency(pkg.startingPrice ?? pkg.starting_price, pkg.currency || 'INR')} / person
                         </p>
                       )}
                       {pkg.description && (
@@ -272,8 +274,8 @@ export default function CorporateTours({ onNavigate }) {
                   </h2>
                   <p className="text-xs sm:text-sm text-stone-300 mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 font-light">
                     <span className="font-medium text-amber-300">{selectedItineraryPkg.nights}</span>
-                    {selectedItineraryPkg.starting_price && (
-                      <span className="shrink-0">• Starting from {formatINR(selectedItineraryPkg.starting_price)} / person</span>
+                    {(selectedItineraryPkg.startingPrice ?? selectedItineraryPkg.starting_price) && (
+                      <span className="shrink-0">• Starting from {formatCurrency(selectedItineraryPkg.startingPrice ?? selectedItineraryPkg.starting_price, selectedItineraryPkg.currency || 'INR')} / person</span>
                     )}
                   </p>
                 </div>

@@ -7,6 +7,7 @@ import DestinationsPage from '../components/DestinationsPage'
 import PackageDetail from '../components/PackageDetail'
 import PackageBrochureModal from '../components/PackageBrochureModal'
 import UpcomingTrips from '../components/UpcomingTrips'
+import CorporateTours from '../components/CorporateTours'
 import BookingPage from '../components/BookingPage'
 import Navbar from '../components/Navbar'
 import metaHandler from '../../api/meta'
@@ -98,20 +99,20 @@ describe('Native Multi-Currency & Adults/Children Support', () => {
       }
     ]
 
-    it('renders native currency and inline INR/USD/EUR equivalents on FeaturedPackages', () => {
+    it('renders ONLY native currency without converted equivalents on FeaturedPackages', () => {
       render(<FeaturedPackages packages={multiCurrencyPackages} onViewPackage={vi.fn()} />)
       expect(screen.getByText('₹45,000')).toBeInTheDocument()
-      expect(screen.getByText('$539')).toBeInTheDocument()
-      expect(screen.getByText('€489')).toBeInTheDocument()
+      expect(screen.queryByText('$539')).not.toBeInTheDocument()
+      expect(screen.queryByText('€489')).not.toBeInTheDocument()
       expect(screen.getByText('$2,400')).toBeInTheDocument()
-      expect(screen.getByText('₹2,00,400')).toBeInTheDocument()
-      expect(screen.getByText('€2,178')).toBeInTheDocument()
+      expect(screen.queryByText('₹2,00,400')).not.toBeInTheDocument()
+      expect(screen.queryByText('€2,178')).not.toBeInTheDocument()
       expect(screen.getByText('€1,800')).toBeInTheDocument()
-      expect(screen.getByText('₹1,65,600')).toBeInTheDocument()
-      expect(screen.getByText('$1,983')).toBeInTheDocument()
+      expect(screen.queryByText('₹1,65,600')).not.toBeInTheDocument()
+      expect(screen.queryByText('$1,983')).not.toBeInTheDocument()
     })
 
-    it('renders native currency and inline equivalents on LuxuryExperiences', async () => {
+    it('renders ONLY native currency without converted equivalents on LuxuryExperiences', async () => {
       vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
         ok: true,
         json: async () => [multiCurrencyPackages[1], multiCurrencyPackages[2]]
@@ -119,9 +120,11 @@ describe('Native Multi-Currency & Adults/Children Support', () => {
 
       render(<LuxuryExperiences onViewPackage={vi.fn()} onBook={vi.fn()} />)
       expect(await screen.findByText('$2,400')).toBeInTheDocument()
-      expect(screen.getByText('₹2,00,400 · €2,178')).toBeInTheDocument()
+      expect(screen.queryByText(/₹2,00,400/)).not.toBeInTheDocument()
+      expect(screen.queryByText(/€2,178/)).not.toBeInTheDocument()
       expect(screen.getByText('€1,800')).toBeInTheDocument()
-      expect(screen.getByText('₹1,65,600 · $1,983')).toBeInTheDocument()
+      expect(screen.queryByText(/₹1,65,600/)).not.toBeInTheDocument()
+      expect(screen.queryByText(/\$1,983/)).not.toBeInTheDocument()
     })
 
     it('renders native currency and sorts/filters currency-aware on DestinationsPage', async () => {
@@ -180,7 +183,8 @@ describe('Native Multi-Currency & Adults/Children Support', () => {
 
       expect(screen.getAllByText('€2,000').length).toBeGreaterThanOrEqual(2)
       expect(screen.getByText('EUR')).toBeInTheDocument()
-      expect(screen.getByText('₹1,84,000 · $2,204')).toBeInTheDocument()
+      expect(screen.queryByText(/₹1,84,000/)).not.toBeInTheDocument()
+      expect(screen.queryByText(/\$2,204/)).not.toBeInTheDocument()
       expect(screen.queryByText('INR')).not.toBeInTheDocument()
       expect(screen.getByText('€200')).toBeInTheDocument()
       expect(screen.getByText('€2,200')).toBeInTheDocument()
@@ -247,9 +251,41 @@ describe('Native Multi-Currency & Adults/Children Support', () => {
 
       render(<UpcomingTrips onBook={vi.fn()} />)
       expect(await screen.findByText('€1,700')).toBeInTheDocument()
-      expect(screen.getByText('₹1,56,400')).toBeInTheDocument()
-      expect(screen.getByText('$1,873')).toBeInTheDocument()
+      expect(screen.queryByText('₹1,56,400')).not.toBeInTheDocument()
+      expect(screen.queryByText('$1,873')).not.toBeInTheDocument()
       expect(screen.getByText('+€200 modifier')).toBeInTheDocument()
+    })
+
+    it('formats CorporateTours startingPrice using pkg.currency (INR / USD / EUR)', async () => {
+      vi.stubGlobal('fetch', vi.fn((url) => {
+        if (String(url).includes('/api/corporate-packages')) {
+          return Promise.resolve({
+            ok: true,
+            json: async () => ([
+              {
+                id: 'corp-usd',
+                destination: 'Singapore Summit',
+                nights: '3 Nights / 4 Days',
+                category: 'international',
+                startingPrice: 2500,
+                currency: 'USD',
+              },
+              {
+                id: 'corp-inr',
+                destination: 'Goa Leadership Offsite',
+                nights: '2 Nights / 3 Days',
+                category: 'india',
+                startingPrice: 45000,
+              }
+            ])
+          })
+        }
+        return Promise.resolve({ ok: true, json: async () => [] })
+      }))
+
+      render(<CorporateTours onNavigate={vi.fn()} />)
+      expect(await screen.findByText(/From \$2,500 \/ person/i)).toBeInTheDocument()
+      expect(screen.getByText(/From ₹45,000 \/ person/i)).toBeInTheDocument()
     })
 
     it('uses selectedPkg.currency and sends adults/children breakdown on BookingPage', async () => {

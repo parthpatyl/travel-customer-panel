@@ -3,7 +3,6 @@ import { formatCurrency } from '../utils/currency'
 import { API_URL, getImgUrl } from '../utils/image'
 import OptimizedImage from './OptimizedImage'
 import { BadgeCheck, Calendar, Users, Compass, MessageSquare, Sparkles, ChevronDown, ChevronUp, AlertTriangle, AlertCircle, CheckCircle2, Search, Plus, Minus, ArrowRight, X } from 'lucide-react'
-import { parsePhoneNumber } from 'libphonenumber-js'
 import PhoneInput from './PhoneInput'
 import CalendarPopup from './CalendarPopup'
 import { getDefaultDialCode } from '../utils/dialCodes'
@@ -20,6 +19,17 @@ const BESPOKE_DESTINATIONS_DEFAULTS = [
 const DIETARY_OPTIONS = ['None', 'Vegetarian', 'Vegan', 'Gluten-Free', 'Halal', 'Kosher', 'No Preference']
 const SEAT_OPTIONS = ['Window', 'Aisle', 'Middle']
 const NAME_REGEX = /^[a-zA-Z\s]+$/
+const CHILD_AGE_OPTIONS = Array.from({ length: 18 }, (_, age) => ({
+  value: age,
+  label: age === 0 ? 'Under 1 yr' : age === 1 ? '1 yr' : `${age} yrs`
+}))
+
+function formatChildAge(age) {
+  const num = Number(age)
+  if (num === 0) return 'Under 1 yr'
+  if (num === 1) return '1 yr'
+  return `${num} yrs`
+}
 
 function formatDateDisplay(dateStr) {
   if (!dateStr) return ''
@@ -121,9 +131,47 @@ function GuestPreferenceCard({ index, data, onChange, errors }) {
   )
 }
 
+function ToastBanner({ toast, onDismiss }) {
+  if (!toast) return null
+  const isError = toast.type === 'error'
+  return (
+    <div
+      role={isError ? 'alert' : 'status'}
+      aria-live={isError ? 'assertive' : 'polite'}
+      className="fixed top-16 lg:top-28 right-4 z-50 max-w-sm animate-fade-in"
+    >
+      <div
+        className={`px-4 py-3 rounded-xl shadow-xl flex items-center gap-2.5 text-white ${
+          isError ? 'bg-rose-600' : 'bg-emerald-600'
+        }`}
+      >
+        {isError ? (
+          <AlertTriangle className="w-4 h-4 shrink-0" />
+        ) : (
+          <CheckCircle2 className="w-4 h-4 shrink-0" />
+        )}
+        <span className="text-sm font-medium">{toast.message}</span>
+        {onDismiss && (
+          <button
+            type="button"
+            onClick={onDismiss}
+            aria-label="Dismiss notification"
+            className="ml-1 p-0.5 rounded-md hover:bg-white/20 transition-colors cursor-pointer shrink-0"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        )}
+      </div>
+    </div>
+  )
+}
+
 export default function BookingPage({ packages, selectedPackage }) {
   const defaultCode = getDefaultDialCode()
   const dropdownRef = useRef(null)
+  const formRef = useRef(null)
+  const submitErrorRef = useRef(null)
+  const pendingErrorScrollRef = useRef(false)
 
   const [inquiryType, setInquiryType] = useState(() => {
     if (selectedPackage && (selectedPackage.isCorporate || selectedPackage.id === 'corporate')) {
@@ -198,6 +246,7 @@ export default function BookingPage({ packages, selectedPackage }) {
       name: '', email: '', dietary: 'None', seat: 'Window'
     }))
   )
+  const [childAges, setChildAges] = useState([])
 
   const [searchQuery, setSearchQuery] = useState('')
   const [dropdownOpen, setDropdownOpen] = useState(false)
@@ -216,6 +265,15 @@ export default function BookingPage({ packages, selectedPackage }) {
     const timer = setTimeout(() => setToast(null), 3500)
     return () => clearTimeout(timer)
   }, [toast])
+
+  useEffect(() => {
+    if (!pendingErrorScrollRef.current) return
+    pendingErrorScrollRef.current = false
+    const firstErrorEl =
+      formRef.current?.querySelector('[data-booking-error="true"]') ||
+      submitErrorRef.current
+    firstErrorEl?.scrollIntoView?.({ behavior: 'smooth', block: 'center' })
+  }, [errors, memberErrors, submitError])
 
   // Close auto-complete dropdown when clicking outside
   useEffect(() => {
@@ -293,6 +351,13 @@ export default function BookingPage({ packages, selectedPackage }) {
     const newChildren = Math.min(25 - adultsCount, childrenCount + 1)
     const newTotal = adultsCount + newChildren
     setFormData(prev => ({ ...prev, children: newChildren, guests: String(newTotal) }))
+    setChildAges((prev) => {
+      const next = [...prev]
+      while (next.length < newChildren) {
+        next.push(1)
+      }
+      return next.slice(0, newChildren)
+    })
     syncGroupMembers(newTotal)
   }
 
@@ -300,7 +365,19 @@ export default function BookingPage({ packages, selectedPackage }) {
     const newChildren = Math.max(0, childrenCount - 1)
     const newTotal = adultsCount + newChildren
     setFormData(prev => ({ ...prev, children: newChildren, guests: String(newTotal) }))
+    setChildAges((prev) => prev.slice(0, newChildren))
     syncGroupMembers(newTotal)
+  }
+
+  const handleChildAgeChange = (index, age) => {
+    setChildAges((prev) => {
+      const next = [...prev]
+      while (next.length <= index) {
+        next.push(1)
+      }
+      next[index] = Number.isFinite(age) ? age : 1
+      return next
+    })
   }
 
   const handleGroupMemberChange = (index, field, value) => {
@@ -480,7 +557,9 @@ export default function BookingPage({ packages, selectedPackage }) {
     e.preventDefault()
     setSubmissionAttempted(true)
     if (!validate()) {
-      setSubmitError('Please fill in the required fields marked above.')
+      pendingErrorScrollRef.current = true
+      setSubmitError('Please complete the highlighted fields above and try again.')
+      setToast({ message: 'Please review the highlighted fields before sending.', type: 'error' })
       return
     }
 
@@ -517,11 +596,12 @@ ${formData.notes || 'No special requests specified.'}
 
         const data = await response.json()
         if (!response.ok) {
-          throw new Error(data.error || 'Unable to send your inquiry. Check your details or contact us directly on WhatsApp.')
+          throw new Error(data.error || 'Unable to send your inquiry right now. Check your details or contact us on WhatsApp.')
         }
 
         setSubmitted(true)
-        setToast({ message: 'Inquiry sent. Our concierge will review your trip within 24 hours.', type: 'success' })
+        setToast({ message: 'Inquiry sent! Our travel concierge will reply within 24 hours.', type: 'success' })
+        window.scrollTo?.({ top: 0, behavior: 'smooth' })
       } catch (err) {
         setSubmitError(err.message)
         setToast({ message: err.message, type: 'error' })
@@ -550,7 +630,15 @@ ${formData.notes || 'No special requests specified.'}
             startDate: formData.startDate,
             endDate: effectiveEndDate,
             guests: String(guestCount),
-            ...(inquiryType !== 'corporate' ? { adults: adultsCount, children: childrenCount } : {}),
+            ...(inquiryType !== 'corporate'
+              ? {
+                  adults: adultsCount,
+                  children: childrenCount,
+                  ...(childrenCount > 0
+                    ? { childAges: Array.from({ length: childrenCount }, (_, i) => childAges[i] ?? 1) }
+                    : {})
+                }
+              : {}),
             notes: formData.notes,
             groupMembers: members,
             departureId: formData.departureId || null
@@ -559,11 +647,12 @@ ${formData.notes || 'No special requests specified.'}
 
         const data = await response.json()
         if (!response.ok) {
-          throw new Error(data.error || 'Unable to send your inquiry. Check your details or contact us directly on WhatsApp.')
+          throw new Error(data.error || 'Unable to send your inquiry right now. Check your details or contact us on WhatsApp.')
         }
 
         setSubmitted(true)
-        setToast({ message: 'Inquiry sent. Our concierge will review your trip within 24 hours.', type: 'success' })
+        setToast({ message: 'Inquiry sent! Our travel concierge will reply within 24 hours.', type: 'success' })
+        window.scrollTo?.({ top: 0, behavior: 'smooth' })
       } catch (err) {
         setSubmitError(err.message)
         setToast({ message: err.message, type: 'error' })
@@ -655,14 +744,7 @@ ${formData.notes || 'No special requests specified.'}
   if (submitted) {
     return (
       <>
-        {toast && (
-          <div className="fixed top-4 right-4 z-50 animate-fade-in">
-            <div className={`px-5 py-3 rounded-xl shadow-lg flex items-center gap-2 ${toast.type === 'error' ? 'bg-rose-600' : 'bg-emerald-600'} text-white`}>
-              <CheckCircle2 className="w-4 h-4 shrink-0" />
-              <span className="text-sm font-medium">{toast.message}</span>
-            </div>
-          </div>
-        )}
+        <ToastBanner toast={toast} onDismiss={() => setToast(null)} />
         <section className="py-20 sm:py-28 bg-[#FDFCF7] min-h-screen flex items-center justify-center">
           <div className="max-w-md w-full mx-auto px-4 text-center animate-fade-in-up">
             <div className="w-16 h-16 bg-emerald-50 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-6 border border-emerald-200 shadow-sm">
@@ -725,6 +807,14 @@ ${formData.notes || 'No special requests specified.'}
                   )}
                 </span>
               </div>
+              {inquiryType !== 'corporate' && childrenCount > 0 && (
+                <div className="flex justify-between gap-4">
+                  <span className="text-stone-500">Child Ages</span>
+                  <span className="font-semibold text-stone-900 text-right">
+                    {Array.from({ length: childrenCount }, (_, i) => `Child ${i + 1}: ${formatChildAge(childAges[i] ?? 1)}`).join(', ')}
+                  </span>
+                </div>
+              )}
               <div className="flex justify-between gap-4">
                 <span className="text-stone-500">Travel Dates</span>
                 <span className="font-semibold text-stone-900">{formatDateDisplay(formData.startDate)} → {formatDateDisplay(effectiveEndDate || formData.endDate)}</span>
@@ -732,7 +822,7 @@ ${formData.notes || 'No special requests specified.'}
             </div>
 
             <p className="text-xs text-stone-500 leading-relaxed italic mb-7 font-light">
-              We will review your trip details and email you at <span className="font-semibold text-stone-800 not-italic">{formData.email}</span> shortly.
+              Our travel concierge will review your preferences and email <span className="font-semibold text-stone-800 not-italic">{formData.email}</span> within 24 hours.
             </p>
 
             <button
@@ -755,27 +845,20 @@ ${formData.notes || 'No special requests specified.'}
   return (
     <div className="min-h-screen bg-[#FDFCF7] py-10 sm:py-16 px-4">
       {/* Toast Alert */}
-      {toast && (
-        <div className="fixed top-4 right-4 z-50 animate-fade-in">
-          <div className={`px-5 py-3 rounded-xl shadow-lg flex items-center gap-2 ${toast.type === 'error' ? 'bg-rose-600' : 'bg-emerald-600'} text-white`}>
-            <AlertTriangle className="w-4 h-4 shrink-0" />
-            <span className="text-sm font-medium">{toast.message}</span>
-          </div>
-        </div>
-      )}
+      <ToastBanner toast={toast} onDismiss={() => setToast(null)} />
 
       <div className="max-w-2xl mx-auto space-y-8">
 
         {/* Header */}
         <div className="text-center space-y-3">
           <span className="inline-block text-[11px] font-bold uppercase tracking-[0.2em] text-amber-700">
-            PLAN YOUR TRIP
+            CUSTOM TRIP ENQUIRY
           </span>
           <h1 className="font-display text-3xl sm:text-5xl text-stone-900 tracking-[-0.02em] leading-tight">
             Plan Your Trip
           </h1>
           <p className="text-xs sm:text-sm text-stone-500 font-light max-w-md mx-auto leading-relaxed">
-            Fill out a few simple details below and we will help plan your trip.
+            Share a few details below and our travel specialists will craft a tailored itinerary within 24 hours.
           </p>
 
           {/* Segmented Pill Switcher in Normal English */}
@@ -786,6 +869,7 @@ ${formData.notes || 'No special requests specified.'}
                 onClick={() => {
                   setInquiryType('leisure')
                   setFormData(prev => ({ ...prev, adults: 2, children: 0, guests: '2' }))
+                  setChildAges([])
                   syncGroupMembers(2)
                 }}
                 className={`px-5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
@@ -801,6 +885,7 @@ ${formData.notes || 'No special requests specified.'}
                 onClick={() => {
                   setInquiryType('corporate')
                   setFormData(prev => ({ ...prev, adults: 10, children: 0, guests: '10' }))
+                  setChildAges([])
                   syncGroupMembers(10)
                 }}
                 className={`px-5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
@@ -816,10 +901,10 @@ ${formData.notes || 'No special requests specified.'}
         </div>
 
         {/* Main Form Card */}
-        <form onSubmit={handleSubmit} className="bg-white border border-stone-200/80 rounded-3xl p-6 sm:p-8 shadow-xl shadow-stone-900/5 space-y-6">
+        <form ref={formRef} onSubmit={handleSubmit} className="bg-white border border-stone-200/80 rounded-3xl p-6 sm:p-8 shadow-xl shadow-stone-900/5 space-y-6">
 
           {/* SECTION 1: Package / Destination Selection */}
-          <div className="space-y-2">
+          <div className="space-y-2" data-booking-error={errors.packageId || errors.customDestination ? 'true' : undefined}>
             <label className="block text-xs font-bold text-stone-700 uppercase tracking-wider">
               1. Select Destination or Package <span className="text-rose-500">*</span>
             </label>
@@ -985,7 +1070,7 @@ ${formData.notes || 'No special requests specified.'}
           </div>
 
           {/* SECTION 2: Dates & Guests Bar */}
-          <div className="space-y-2">
+          <div className="space-y-2" data-booking-error={errors.startDate || errors.endDate ? 'true' : undefined}>
             <label className="block text-xs font-bold text-stone-700 uppercase tracking-wider">
               2. Travel Dates & Number of Guests
             </label>
@@ -1153,7 +1238,10 @@ ${formData.notes || 'No special requests specified.'}
                     </div>
 
                     <div className="flex items-center justify-between bg-white border border-stone-200/80 rounded-xl px-2.5 py-1.5">
-                      <span className="text-[11px] font-semibold text-stone-600">Children</span>
+                      <div className="flex flex-col leading-tight">
+                        <span className="text-[11px] font-semibold text-stone-600">Children</span>
+                        <span className="text-[10px] text-stone-400 font-normal">0-17 years old</span>
+                      </div>
                       <div className="flex items-center gap-1">
                         <button
                           type="button"
@@ -1176,6 +1264,37 @@ ${formData.notes || 'No special requests specified.'}
                     </div>
                   </div>
                 )}
+
+                {inquiryType !== 'corporate' && childrenCount > 0 && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 border-t border-stone-200/70">
+                    {Array.from({ length: childrenCount }).map((_, idx) => (
+                      <div
+                        key={idx}
+                        className="flex items-center justify-between gap-2 bg-white border border-stone-200/80 rounded-xl px-2.5 py-1.5 min-w-0"
+                      >
+                        <label
+                          htmlFor={`child-age-${idx}`}
+                          className="text-[11px] font-semibold text-stone-600 shrink-0"
+                        >
+                          Child {idx + 1}
+                        </label>
+                        <select
+                          id={`child-age-${idx}`}
+                          aria-label={`Child ${idx + 1} age`}
+                          value={childAges[idx] ?? 1}
+                          onChange={(e) => handleChildAgeChange(idx, Number(e.target.value))}
+                          className="bg-stone-50 border border-stone-200 focus:border-amber-500 rounded-lg py-1 px-2 text-xs font-medium text-stone-900 outline-none cursor-pointer min-w-0"
+                        >
+                          {CHILD_AGE_OPTIONS.map((opt) => (
+                            <option key={opt.value} value={opt.value}>
+                              {opt.label}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
 
             </div>
@@ -1195,7 +1314,7 @@ ${formData.notes || 'No special requests specified.'}
             </label>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
+              <div data-booking-error={errors.name ? 'true' : undefined}>
                 <label className="block text-[10px] font-bold text-stone-500 uppercase tracking-wider mb-1">
                   Full Name <span className="text-rose-500">*</span>
                 </label>
@@ -1217,7 +1336,7 @@ ${formData.notes || 'No special requests specified.'}
                 )}
               </div>
 
-              <div>
+              <div data-booking-error={errors.email ? 'true' : undefined}>
                 <label className="block text-[10px] font-bold text-stone-500 uppercase tracking-wider mb-1">
                   {inquiryType === 'corporate' ? 'Work Email' : 'Email Address'} <span className="text-rose-500">*</span>
                 </label>
@@ -1241,7 +1360,7 @@ ${formData.notes || 'No special requests specified.'}
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
+              <div data-booking-error={errors.phone ? 'true' : undefined}>
                 <label className="block text-[10px] font-bold text-stone-500 uppercase tracking-wider mb-1">
                   Phone Number <span className="text-rose-500">*</span>
                 </label>
@@ -1254,7 +1373,7 @@ ${formData.notes || 'No special requests specified.'}
               </div>
 
               {inquiryType === 'corporate' && (
-                <div>
+                <div data-booking-error={errors.companyName ? 'true' : undefined}>
                   <label className="block text-[10px] font-bold text-stone-500 uppercase tracking-wider mb-1">
                     Company Name <span className="text-rose-500">*</span>
                   </label>
@@ -1334,7 +1453,11 @@ ${formData.notes || 'No special requests specified.'}
           {/* SECTION 5: Submit Bar */}
           <div className="pt-4 space-y-3 border-t border-stone-100">
             {submitError && (
-              <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium flex items-center gap-2">
+              <div
+                ref={submitErrorRef}
+                role="alert"
+                className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium flex items-center gap-2"
+              >
                 <AlertTriangle className="w-4 h-4 shrink-0" />
                 {submitError}
               </div>
@@ -1351,7 +1474,7 @@ ${formData.notes || 'No special requests specified.'}
                     <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                     <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                   </svg>
-                  Submitting...
+                  Sending Inquiry...
                 </>
               ) : (
                 <>
@@ -1366,9 +1489,9 @@ ${formData.notes || 'No special requests specified.'}
                 <Sparkles className="w-3 h-3 text-amber-600" /> Custom Travel Planning
               </span>
               <span>•</span>
-              <span>Free Quote</span>
+              <span>Complimentary Quote</span>
               <span>•</span>
-              <span>Fast Response</span>
+              <span>24-Hour Response</span>
             </div>
           </div>
 

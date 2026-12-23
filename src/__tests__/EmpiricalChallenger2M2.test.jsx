@@ -291,8 +291,8 @@ describe('Empirical Challenger 2 - Milestone 2 In-Depth Verification', () => {
         name: 'Swiss Alps Expedition',
         price: 150000,
         departureId: 'dep-err-1',
-        departureDate: '2026-12-10',
-        returnDate: '2026-12-17',
+        departureDate: '2027-12-10',
+        returnDate: '2027-12-17',
         priceModifier: 0
       };
 
@@ -334,8 +334,8 @@ describe('Empirical Challenger 2 - Milestone 2 In-Depth Verification', () => {
         name: 'Swiss Alps Expedition',
         price: 150000,
         departureId: 'dep-net-err',
-        departureDate: '2026-12-10',
-        returnDate: '2026-12-17',
+        departureDate: '2027-12-10',
+        returnDate: '2027-12-17',
         priceModifier: 0
       };
 

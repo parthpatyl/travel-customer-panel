@@ -71,10 +71,10 @@ export default function Footer({ onNavigate }) {
   ]
 
   return (
-    <footer className="bg-[#0B132B] text-stone-300 pt-12 pb-6 border-t border-stone-800/80">
+    <footer className="bg-[#0B132B] text-stone-300 pt-7 pb-5 border-t border-stone-800/80">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* ── Top Brand & Luxury Tagline Section ── */}
-        <div className="flex flex-col items-center text-center max-w-2xl mx-auto mb-8 animate-fade-in">
+        <div className="flex flex-col items-center text-center max-w-2xl mx-auto mb-5 animate-fade-in">
           <button
             onClick={() => handleNav('home')}
             className="flex items-center gap-3 mb-3 group focus:outline-none"
@@ -133,7 +133,7 @@ export default function Footer({ onNavigate }) {
         </div>
 
         {/* ── Compact Unboxed Contact Info Row ── */}
-        <div className="border-t border-white/10 py-6 mb-4">
+        <div className="border-t border-white/10 py-4 mb-3">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 text-center sm:text-left">
             {/* Address */}
             <div className="flex items-center sm:items-start justify-center sm:justify-start gap-2.5">
