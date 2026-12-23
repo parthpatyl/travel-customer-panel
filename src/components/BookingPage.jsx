@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { formatCurrency } from '../utils/currency'
 import { API_URL, getImgUrl } from '../utils/image'
 import OptimizedImage from './OptimizedImage'
-import { BadgeCheck, Calendar, Users, Compass, MessageSquare, Sparkles, ChevronDown, ChevronUp, AlertTriangle, AlertCircle, CheckCircle2, Search, Plus, Minus, ArrowRight, X } from 'lucide-react'
+import { BadgeCheck, Calendar, Users, Compass, MessageSquare, Sparkles, ChevronDown, ChevronUp, AlertTriangle, AlertCircle, CheckCircle2, Search, Plus, Minus, X } from 'lucide-react'
 import PhoneInput from './PhoneInput'
 import CalendarPopup from './CalendarPopup'
 import { getDefaultDialCode } from '../utils/dialCodes'
@@ -1477,17 +1477,12 @@ ${formData.notes || 'No special requests specified.'}
                   Sending Inquiry...
                 </>
               ) : (
-                <>
-                  Send Trip Inquiry
-                  <ArrowRight className="w-4 h-4 text-amber-400" />
-                </>
+                'Send Trip Inquiry'
               )}
             </button>
 
             <div className="flex items-center justify-center gap-4 text-[10px] text-stone-400 font-light">
-              <span className="flex items-center gap-1">
-                <Sparkles className="w-3 h-3 text-amber-600" /> Custom Travel Planning
-              </span>
+              <span>Custom Travel Planning</span>
               <span>•</span>
               <span>Complimentary Quote</span>
               <span>•</span>
