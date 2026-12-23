@@ -50,51 +50,53 @@ export default function DestinationCategories({ onExplore }) {
 
   return (
     <section className="relative z-10 py-4 sm:py-5 bg-[#FDFCF7] overflow-hidden" aria-label="Explore destinations">
-      <div className="relative">
-        {/* Fade masks */}
-        <div
-          className={`pointer-events-none absolute inset-y-0 left-0 w-10 sm:w-14 z-10 bg-gradient-to-r from-[#FDFCF7] to-transparent transition-opacity duration-300 ${canScrollLeft ? 'opacity-100' : 'opacity-0'}`}
-        />
-        <div
-          className={`pointer-events-none absolute inset-y-0 right-0 w-10 sm:w-14 z-10 bg-gradient-to-l from-[#FDFCF7] to-transparent transition-opacity duration-300 ${canScrollRight ? 'opacity-100' : 'opacity-0'}`}
-        />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="relative">
+          {/* Fade masks */}
+          <div
+            className={`pointer-events-none absolute inset-y-0 left-0 w-10 sm:w-14 z-10 bg-gradient-to-r from-[#FDFCF7] to-transparent transition-opacity duration-300 ${canScrollLeft ? 'opacity-100' : 'opacity-0'}`}
+          />
+          <div
+            className={`pointer-events-none absolute inset-y-0 right-0 w-10 sm:w-14 z-10 bg-gradient-to-l from-[#FDFCF7] to-transparent transition-opacity duration-300 ${canScrollRight ? 'opacity-100' : 'opacity-0'}`}
+          />
 
-        <div
-          ref={scrollRef}
-          onScroll={checkScroll}
-          className="overflow-x-auto snap-x snap-mandatory scroll-smooth"
-          style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
-        >
-          <div className="flex w-fit min-w-full justify-center gap-3.5 sm:gap-4 px-4 sm:px-6 lg:px-8">
-            {destinations.map((dest, index) => {
-              const fallback = dest.fallback || REGION_FALLBACKS[dest.region?.toLowerCase()] || REGION_FALLBACKS.europe
-              const img = dest.image || fallback
+          <div
+            ref={scrollRef}
+            onScroll={checkScroll}
+            className="overflow-x-auto snap-x snap-mandatory scroll-smooth"
+            style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+          >
+            <div className="flex w-fit min-w-full justify-center gap-3 sm:gap-3.5">
+              {destinations.map((dest, index) => {
+                const fallback = dest.fallback || REGION_FALLBACKS[dest.region?.toLowerCase()] || REGION_FALLBACKS.europe
+                const img = dest.image || fallback
 
-              return (
-                <button
-                  key={dest.id || dest.name + index}
-                  type="button"
-                  onClick={() => onExplore(dest.region, dest.search || dest.name || '')}
-                  aria-label={`Explore ${dest.name} destinations`}
-                  className="w-[168px] sm:w-[205px] md:w-[225px] aspect-[3/4] shrink-0 snap-start relative rounded-2xl overflow-hidden bg-stone-200 group cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 text-left shadow-sm"
-                >
-                  <OptimizedImage
-                    src={img}
-                    fallback={fallback}
-                    alt={`${dest.name} travel destinations`}
-                    width={450}
-                    sizes="(min-width: 768px) 225px, (min-width: 640px) 205px, 168px"
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent pointer-events-none" />
-                  <div className="absolute inset-x-0 bottom-0 px-4 pb-3.5 pointer-events-none">
-                    <span className="block text-sm sm:text-base font-medium text-white leading-snug">
-                      {dest.name}
-                    </span>
-                  </div>
-                </button>
-              )
-            })}
+                return (
+                  <button
+                    key={dest.id || dest.name + index}
+                    type="button"
+                    onClick={() => onExplore(dest.region, dest.search || dest.name || '')}
+                    aria-label={`Explore ${dest.name} destinations`}
+                    className="w-[132px] sm:w-[156px] md:w-[172px] aspect-[3/4] shrink-0 snap-start relative rounded-2xl overflow-hidden bg-stone-200 group cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 text-left shadow-sm"
+                  >
+                    <OptimizedImage
+                      src={img}
+                      fallback={fallback}
+                      alt={`${dest.name} travel destinations`}
+                      width={360}
+                      sizes="(min-width: 768px) 172px, (min-width: 640px) 156px, 132px"
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent pointer-events-none" />
+                    <div className="absolute inset-x-0 bottom-0 px-3 pb-2.5 pointer-events-none">
+                      <span className="block text-xs sm:text-sm font-medium text-white leading-snug">
+                        {dest.name}
+                      </span>
+                    </div>
+                  </button>
+                )
+              })}
+            </div>
           </div>
         </div>
       </div>
