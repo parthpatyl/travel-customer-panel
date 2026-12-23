@@ -19,6 +19,12 @@ describe('Luxury Travel Card Redesign (Card 1 & Card 2)', () => {
       region: 'KENYA',
       duration: '8 DAYS / 7 NIGHTS',
       description: 'Witness the Great Migration across the golden savanna.',
+      highlights: [
+        'Kilimanjaro views & elephant herds',
+        'Full-day Masai Mara bush safari',
+        'Third highlight omitted on discovery card',
+      ],
+      bestMonth: 'Jul – Oct',
       price: 1590,
       currency: 'USD',
       ctaBadge: 'Guaranteed Departure',
@@ -37,8 +43,13 @@ describe('Luxury Travel Card Redesign (Card 1 & Card 2)', () => {
     expect(screen.getByText(/KENYA · 8 DAYS \/ 7 NIGHTS/i)).toBeInTheDocument()
     expect(screen.getByText('Splendid Masai Mara Group Departure 2027')).toBeInTheDocument()
     expect(screen.getByText(/Witness the Great Migration/i)).toBeInTheDocument()
+    expect(screen.getByText('Kilimanjaro views & elephant herds')).toBeInTheDocument()
+    expect(screen.getByText('Full-day Masai Mara bush safari')).toBeInTheDocument()
+    expect(screen.queryByText('Third highlight omitted on discovery card')).not.toBeInTheDocument()
+    expect(screen.getByText('Jul – Oct')).toBeInTheDocument()
     const primaryPrice = screen.getByText('$1,590')
     expect(primaryPrice).toBeInTheDocument()
+    expect(primaryPrice).toHaveClass('text-2xl')
     expect(primaryPrice.parentElement).toHaveClass('flex', 'flex-row', 'items-baseline', 'whitespace-nowrap')
     expect(primaryPrice.parentElement).not.toHaveClass('overflow-x-auto')
     const inrChunk = screen.getByText('₹1,32,765')

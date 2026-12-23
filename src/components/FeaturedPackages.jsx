@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { useAgencySettings } from '../context/AgencyContext'
 import OptimizedImage from './OptimizedImage'
 import InlineCurrencyPrice from './InlineCurrencyPrice'
-import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react'
+import { ArrowRight, ChevronLeft, ChevronRight, Check, Calendar } from 'lucide-react'
 import Markdown from 'react-markdown'
 
 const MarkdownInline = ({ children, className }) => (
@@ -20,8 +20,8 @@ const MarkdownInline = ({ children, className }) => (
 export default function FeaturedPackages({ packages = [], onViewPackage, settings = {}, onNavigate }) {
   const { settings: contextSettings } = useAgencySettings()
   const effectiveSettings = { ...contextSettings, ...settings }
-  // Show 2 full rows (8 packages) on featured homepage grid
-  const featured = packages.slice(0, 8)
+  // Show 2 balanced rows (6 packages) on the 3-column featured grid
+  const featured = packages.slice(0, 6)
   const offers = settings.specialOffers || []
 
   // Handle clicking on an offer banner or CTA button
@@ -234,14 +234,15 @@ export default function FeaturedPackages({ packages = [], onViewPackage, setting
         </div>
 
         {/* Cards Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7">
           {featured.map((pkg, index) => {
             const rawPrice = pkg.price ?? pkg.basePrice
+            const highlights = Array.isArray(pkg.highlights) ? pkg.highlights : []
             return (
               <article
                 key={pkg.id}
                 onClick={() => onViewPackage(pkg)}
-                className="animate-fade-in-up group bg-white border border-[#EAEAE6] rounded-2xl overflow-hidden shadow-[0_1px_2px_rgba(12,10,9,0.03)] hover:shadow-[0_14px_34px_-12px_rgba(12,10,9,0.12)] hover:-translate-y-1 transition-all duration-300 cursor-pointer flex flex-col h-full"
+                className="animate-fade-in-up group bg-white border border-[#EAEAE6] rounded-2xl overflow-hidden shadow-[0_1px_2px_rgba(12,10,9,0.03)] hover:shadow-[0_18px_40px_-14px_rgba(12,10,9,0.12)] hover:-translate-y-1 transition-all duration-300 cursor-pointer flex flex-col h-full"
                 style={{ animationDelay: `${index * 80 + 200}ms` }}
               >
                 {/* Clean 4:3 Image — no overlays */}
@@ -249,31 +250,51 @@ export default function FeaturedPackages({ packages = [], onViewPackage, setting
                   <OptimizedImage
                     src={pkg.cardImage}
                     alt={pkg.name}
-                    width={640}
-                    sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                    width={800}
+                    sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
+                    className="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-700"
                   />
                 </div>
 
                 {/* Card Body */}
-                <div className="p-5 flex flex-col flex-grow">
+                <div className="p-6 flex flex-col flex-grow">
                   <div>
                     {/* Uppercase Muted Slate Blue Eyebrow */}
-                    <div className="text-[11px] font-semibold tracking-[0.14em] text-[#4A6B82] uppercase mb-2">
+                    <div className="text-[11px] font-semibold tracking-[0.14em] text-[#4A6B82] uppercase mb-2.5">
                       {pkg.region}{pkg.duration ? ` · ${pkg.duration}` : ''}
                     </div>
 
-                    <h3 className="font-display text-[19px] font-semibold text-stone-900 group-hover:text-[#1a70c3] transition-colors leading-[1.22] tracking-tight line-clamp-2 mb-2">
+                    <h3 className="font-display text-[21px] font-semibold text-stone-900 group-hover:text-[#1a70c3] transition-colors leading-[1.22] tracking-tight line-clamp-2 mb-2.5">
                       {pkg.name}
                     </h3>
 
-                    <MarkdownInline className="text-[13px] text-stone-500 font-normal leading-relaxed line-clamp-2 mb-4">
+                    <MarkdownInline className="text-sm text-stone-500 font-normal leading-relaxed line-clamp-2 mb-4 block">
                       {(pkg.description || '').split('\n')[0]}
                     </MarkdownInline>
+
+                    {highlights.length > 0 && (
+                      <ul className="space-y-1.5 mb-4">
+                        {highlights.slice(0, 2).map((h, idx) => (
+                          <li key={idx} className="flex items-start gap-2 text-[13px] text-stone-600 leading-snug">
+                            <Check className="w-3.5 h-3.5 text-stone-400 shrink-0 mt-0.5" strokeWidth={1.5} />
+                            <span className="line-clamp-1">{h}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+
+                    {pkg.bestMonth && (
+                      <div className="inline-flex items-center gap-1.5 text-xs text-stone-500 font-normal mb-4">
+                        <Calendar className="w-3.5 h-3.5 text-stone-400 shrink-0" strokeWidth={1.5} />
+                        <span>
+                          Best time: <strong className="font-medium text-stone-700">{pkg.bestMonth}</strong>
+                        </span>
+                      </div>
+                    )}
                   </div>
 
                   {/* Price & Explore Footer */}
-                  <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-2 pt-3.5 mt-auto border-t border-[#EAEAE6]">
+                  <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2 pt-4 mt-auto border-t border-[#EAEAE6]">
                     <div className="shrink-0 max-w-full">
                       <span className="text-[10px] font-semibold text-stone-400 uppercase tracking-[0.14em] block mb-1">
                         FROM
@@ -284,12 +305,11 @@ export default function FeaturedPackages({ packages = [], onViewPackage, setting
                         settings={effectiveSettings}
                         isBespoke={Boolean(pkg.isBespoke)}
                         fallbackText={pkg.isBespoke ? 'Custom Quote' : 'On Request'}
-                        compact
                       />
                     </div>
-                    <span className="ml-auto text-stone-900 group-hover:text-[#1a70c3] text-xs font-semibold transition-colors inline-flex items-center gap-1 pb-0.5 shrink-0 whitespace-nowrap">
+                    <span className="ml-auto text-stone-900 group-hover:text-[#1a70c3] text-xs font-semibold transition-colors inline-flex items-center gap-1.5 pb-1 shrink-0 whitespace-nowrap">
                       Explore
-                      <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform duration-300" strokeWidth={1.5} />
+                      <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform duration-300" strokeWidth={1.5} />
                     </span>
                   </div>
                 </div>
