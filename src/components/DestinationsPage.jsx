@@ -450,6 +450,7 @@ export default function DestinationsPage({ packages = [], onViewPackage, initial
                 <select
                   value={sortBy}
                   onChange={e => setSortBy(e.target.value)}
+                  style={{ WebkitAppearance: 'none', MozAppearance: 'none', appearance: 'none' }}
                   className="w-full appearance-none bg-stone-50 border border-stone-200 hover:border-amber-400 focus:border-amber-500 focus:ring-2 focus:ring-amber-200 rounded-full py-2.5 pl-3.5 pr-9 text-sm font-medium text-stone-700 outline-none transition-all cursor-pointer"
                 >
                   {SORT_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}

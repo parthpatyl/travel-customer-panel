@@ -274,7 +274,7 @@ export default function FeaturedPackages({ packages = [], onViewPackage, setting
                         {highlights.slice(0, 2).map((h, idx) => (
                           <li key={idx} className="flex items-start gap-2 text-[13px] text-stone-600 leading-snug">
                             <Check className="w-3.5 h-3.5 text-stone-400 shrink-0 mt-0.5" strokeWidth={1.5} />
-                            <span className="line-clamp-1">{h}</span>
+                            <span className="line-clamp-1"><MarkdownInline>{h}</MarkdownInline></span>
                           </li>
                         ))}
                       </ul>

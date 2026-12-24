@@ -779,7 +779,7 @@ export default function PackageDetail({ pkg, onBook, settings = {}, onBack }) {
                   {unitPrice > 0 && (
                     <span className="text-xs text-stone-500 font-semibold uppercase tracking-[0.15em] block">Price Per Person</span>
                   )}
-                  <div className="flex items-baseline justify-between gap-1 mt-1.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2 mt-1.5 min-w-0">
                     {unitPrice > 0 ? (
                       <div>
                         <div className="flex items-baseline gap-1.5">
@@ -802,7 +802,7 @@ export default function PackageDetail({ pkg, onBook, settings = {}, onBack }) {
                       const hasCruise = Boolean(incSel.cruise)
                       if (!hasHotel && !hasSightseeing && !hasGuide && !hasTransfer && !hasFlight && !hasCruise) return null
                       return (
-                        <div className="flex items-center gap-1.5 text-stone-500 bg-stone-50 px-2 py-1 rounded-full border border-stone-200">
+                        <div className="flex flex-wrap items-center gap-1.5 text-stone-500 bg-stone-50 px-2 py-1 rounded-full border border-stone-200 max-w-full">
                           {hasHotel && <Hotel className="w-4 h-4 text-stone-600" title="Hotel Included" />}
                           {hasSightseeing && <Compass className="w-4 h-4 text-stone-600" title="Sightseeing Included" />}
                           {hasGuide && <User className="w-4 h-4 text-stone-600" title="Guide Included" />}
