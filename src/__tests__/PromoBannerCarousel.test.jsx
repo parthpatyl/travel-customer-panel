@@ -44,6 +44,7 @@ describe('PromoBannerCarousel', () => {
         buttonText: 'View Departures',
         linkUrl: 'group-tours',
         placement: 'after_packages',
+        style: 'showcase',
         isActive: true
       }
     ]
@@ -51,7 +52,8 @@ describe('PromoBannerCarousel', () => {
       <PromoBannerCarousel
         offers={offers}
         placement="after_packages"
-        variant="compact"
+        variant="showcase"
+        standalone
         onNavigate={onNavigate}
       />
     )
@@ -59,5 +61,35 @@ describe('PromoBannerCarousel', () => {
     expect(screen.getByText('Winter Group Departures')).toBeInTheDocument()
     fireEvent.click(screen.getByText('View Departures'))
     expect(onNavigate).toHaveBeenCalledWith('group-tours')
+  })
+
+  it('hides scheduled banners outside their startDate and endDate window', () => {
+    const offers = [
+      {
+        id: 'future-1',
+        title: 'Future Promo',
+        subtitle: 'Starts later',
+        placement: 'after_packages',
+        startDate: '2099-01-01',
+        isActive: true
+      },
+      {
+        id: 'expired-1',
+        title: 'Expired Promo',
+        subtitle: 'Ended earlier',
+        placement: 'after_packages',
+        endDate: '2000-01-01',
+        isActive: true
+      }
+    ]
+    const { container } = render(
+      <PromoBannerCarousel
+        offers={offers}
+        placement="after_packages"
+        variant="showcase"
+        standalone
+      />
+    )
+    expect(container.firstChild).toBeNull()
   })
 })

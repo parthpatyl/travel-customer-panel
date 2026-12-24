@@ -453,7 +453,8 @@ function App() {
             <PromoBannerCarousel
               offers={settings.specialOffers}
               placement="after_packages"
-              variant="compact"
+              variant="showcase"
+              standalone
               packages={packages}
               onViewPackage={handleViewPackage}
               onNavigate={(page, pkg, region, search) => navigate(page, pkg, region, search)}

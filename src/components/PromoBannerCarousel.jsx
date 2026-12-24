@@ -13,25 +13,36 @@ const DEFAULT_SHOWCASE_OFFERS = [
   }
 ]
 
+function isWithinSchedule(offer, todayStr) {
+  if (offer.startDate && todayStr < offer.startDate) return false
+  if (offer.endDate && todayStr > offer.endDate) return false
+  return true
+}
+
 /**
  * Reusable promotional banner carousel for homepage placement slots.
- * Supports 'showcase' (top above packages, with fallback) and 'compact' (mid-page strip, auto-hides when empty).
+ * Supports 'showcase' (stacked editorial hero card) and 'compact' (shorter strip).
  */
 export default function PromoBannerCarousel({
   offers = [],
   placement = 'after_highlights',
   variant = 'showcase',
+  standalone = false,
   packages = [],
   onViewPackage,
   onNavigate
 }) {
+  const now = new Date()
+  const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+
   const slotOffers = (Array.isArray(offers) ? offers : []).filter((offer) => {
     if (!offer || offer.isActive === false) return false
     const offerPlacement = offer.placement || 'after_highlights'
-    return offerPlacement === placement
+    if (offerPlacement !== placement) return false
+    return isWithinSchedule(offer, todayStr)
   })
 
-  const useDefaultFallback = variant === 'showcase' && slotOffers.length === 0
+  const useDefaultFallback = placement === 'after_highlights' && slotOffers.length === 0
   const activeOffers = useDefaultFallback ? DEFAULT_SHOWCASE_OFFERS : slotOffers
 
   const [currentSlide, setCurrentSlide] = useState(0)
@@ -107,10 +118,12 @@ export default function PromoBannerCarousel({
     setCurrentSlide((prev) => (prev - 1 + activeOffers.length) % activeOffers.length)
   }
 
-  const isCompact = variant === 'compact'
+  const activeOffer = activeOffers[currentSlide] || activeOffers[0]
+  const effectiveStyle = (activeOffer && activeOffer.style) || variant
+  const isCompact = effectiveStyle === 'compact'
   const containerHeightClass = isCompact
     ? 'h-[168px] sm:h-[188px] lg:h-[200px] rounded-2xl'
-    : 'h-[220px] sm:h-[300px] lg:h-[340px] rounded-2xl sm:rounded-3xl mb-5 sm:mb-6'
+    : `h-[220px] sm:h-[300px] lg:h-[340px] rounded-2xl sm:rounded-3xl ${standalone ? '' : 'mb-5 sm:mb-6'}`
 
   const bannerElement = (
     <div
@@ -120,8 +133,9 @@ export default function PromoBannerCarousel({
     >
       {activeOffers.map((offer, index) => {
         const isActive = index === currentSlide
+        const slideCompact = (offer.style || variant) === 'compact'
         const badgeLabel = offer.badgeText
-          || (useDefaultFallback ? 'Exclusive Opportunity' : isCompact ? 'Featured Spotlight' : 'Special Offer')
+          || (useDefaultFallback ? 'Exclusive Opportunity' : slideCompact ? 'Featured Spotlight' : 'Special Offer')
 
         return (
           <div
@@ -138,7 +152,7 @@ export default function PromoBannerCarousel({
                 alt={offer.title}
                 width={1200}
                 sizes="(min-width: 1024px) 1200px, 100vw"
-                loading={index === 0 && !isCompact ? 'eager' : 'lazy'}
+                loading={index === 0 && !standalone ? 'eager' : 'lazy'}
                 className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
               />
             )}
@@ -147,27 +161,27 @@ export default function PromoBannerCarousel({
 
             <div
               className={`absolute inset-y-0 left-0 ${
-                isCompact ? 'pl-6 pr-6 sm:pl-10 sm:pr-10 flex-col sm:flex-row sm:items-center sm:justify-between w-full gap-3' : 'pl-7 pr-6 sm:pl-14 flex-col justify-center max-w-xl'
+                slideCompact ? 'pl-6 pr-6 sm:pl-10 sm:pr-10 flex-col sm:flex-row sm:items-center sm:justify-between w-full gap-3' : 'pl-7 pr-6 sm:pl-14 flex-col justify-center max-w-xl'
               } flex justify-center text-left z-20`}
             >
-              <div className={isCompact ? 'max-w-xl' : ''}>
+              <div className={slideCompact ? 'max-w-xl' : ''}>
                 <span
                   className={`inline-block w-fit px-2.5 py-0.5 sm:py-1 rounded-full bg-amber-500/20 backdrop-blur-sm text-amber-200 text-[11px] sm:text-xs font-semibold uppercase tracking-[0.18em] border border-amber-300/30 ${
-                    isCompact ? 'mb-1.5 sm:mb-2' : 'mb-3'
+                    slideCompact ? 'mb-1.5 sm:mb-2' : 'mb-3'
                   }`}
                 >
                   {badgeLabel}
                 </span>
                 <h2
                   className={`font-display text-white leading-[1.08] tracking-[-0.02em] ${
-                    isCompact ? 'text-xl sm:text-2xl lg:text-3xl mb-1' : 'text-2xl sm:text-4xl lg:text-5xl mb-3'
+                    slideCompact ? 'text-xl sm:text-2xl lg:text-3xl mb-1' : 'text-2xl sm:text-4xl lg:text-5xl mb-3'
                   }`}
                 >
                   {offer.title}
                 </h2>
                 <p
                   className={`text-stone-200/90 font-light leading-relaxed ${
-                    isCompact
+                    slideCompact
                       ? 'text-xs sm:text-sm line-clamp-1 max-w-md'
                       : 'text-xs sm:text-sm mb-5 line-clamp-2 max-w-sm sm:max-w-md'
                   }`}
@@ -236,9 +250,9 @@ export default function PromoBannerCarousel({
     </div>
   )
 
-  if (isCompact) {
+  if (standalone || isCompact) {
     return (
-      <section className="py-3 sm:py-4 bg-[#FDFCF7]" aria-label="Featured Promotion">
+      <section className="py-4 sm:py-5 bg-[#FDFCF7]" aria-label="Featured Promotion">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {bannerElement}
         </div>
