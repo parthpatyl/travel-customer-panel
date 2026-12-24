@@ -49,11 +49,14 @@ export default function UpcomingTrips({ onBook, onViewPackage }) {
 
   useEffect(() => {
     let mounted = true
+    const controller = new AbortController()
+    const timeoutId = setTimeout(() => controller.abort(), 10_000)
+
     const fetchData = async () => {
       try {
         const [depRes, pkgRes] = await Promise.all([
-          fetch(`${API_URL}/api/group-departures`),
-          fetch(`${API_URL}/api/packages`),
+          fetch(`${API_URL}/api/group-departures`, { signal: controller.signal }),
+          fetch(`${API_URL}/api/packages`, { signal: controller.signal }),
         ])
         if (mounted && depRes.ok) {
           const depData = await depRes.json()
@@ -70,11 +73,16 @@ export default function UpcomingTrips({ onBook, onViewPackage }) {
       } catch (err) {
         console.warn('Failed to load group departures:', err)
       } finally {
+        clearTimeout(timeoutId)
         if (mounted) setLoading(false)
       }
     }
     fetchData()
-    return () => { mounted = false }
+    return () => {
+      mounted = false
+      clearTimeout(timeoutId)
+      controller.abort()
+    }
   }, [])
 
   const filtered = departures.filter(d => {
@@ -165,6 +173,8 @@ export default function UpcomingTrips({ onBook, onViewPackage }) {
             ].map(tab => (
               <button
                 key={tab.key}
+                type="button"
+                aria-pressed={statusFilter === tab.key}
                 onClick={() => setStatusFilter(tab.key)}
                 className={`px-4 py-2 rounded-full text-xs font-semibold transition-all border capitalize cursor-pointer shadow-xs ${
                   statusFilter === tab.key
@@ -180,7 +190,9 @@ export default function UpcomingTrips({ onBook, onViewPackage }) {
 
         {/* Loading */}
         {loading && (
-          <div className="text-center py-20 text-stone-400 text-sm">Loading departures...</div>
+          <div role="status" aria-live="polite" className="text-center py-20 text-stone-500 text-sm">
+            Loading departures...
+          </div>
         )}
 
         {/* Empty */}
