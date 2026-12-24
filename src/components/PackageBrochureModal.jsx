@@ -156,7 +156,7 @@ export default function PackageBrochureModal({ pkg, isOpen, onClose, settings = 
                 <span className="text-[10px] uppercase font-bold tracking-widest text-stone-400 block">Pricing Details</span>
                 {pkg.isBespoke ? (
                   <span className="font-display text-lg font-bold text-amber-800">Custom Quote</span>
-                ) : (
+                ) : Number(pkg.price ?? pkg.basePrice) > 0 ? (
                   <div>
                     <div className="flex items-baseline gap-1.5 flex-wrap">
                       <span className="font-display text-xl font-bold text-stone-900">{formatCurrency(pkg.price ?? pkg.basePrice, pkg.currency)}</span>
@@ -164,6 +164,8 @@ export default function PackageBrochureModal({ pkg, isOpen, onClose, settings = 
                     </div>
                     <span className="text-[10px] font-bold text-red-600 tracking-wider uppercase block mt-0.5">T&C apply</span>
                   </div>
+                ) : (
+                  <div className="min-h-[2rem]" aria-hidden="true" />
                 )}
               </div>
 

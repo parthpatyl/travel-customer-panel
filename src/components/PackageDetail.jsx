@@ -776,15 +776,21 @@ export default function PackageDetail({ pkg, onBook, settings = {}, onBack }) {
                 </div>
               ) : (
                 <div>
-                  <span className="text-xs text-stone-500 font-semibold uppercase tracking-[0.15em] block">Price Per Person</span>
+                  {unitPrice > 0 && (
+                    <span className="text-xs text-stone-500 font-semibold uppercase tracking-[0.15em] block">Price Per Person</span>
+                  )}
                   <div className="flex items-baseline justify-between gap-1 mt-1.5">
-                    <div>
-                      <div className="flex items-baseline gap-1.5">
-                        <span className="font-display text-3xl text-stone-900 tabular-nums">{formatCurrency(unitPrice, pkgCurrency)}</span>
-                        <span className="text-xs text-stone-400 font-medium">{pkgCurrency}</span>
+                    {unitPrice > 0 ? (
+                      <div>
+                        <div className="flex items-baseline gap-1.5">
+                          <span className="font-display text-3xl text-stone-900 tabular-nums">{formatCurrency(unitPrice, pkgCurrency)}</span>
+                          <span className="text-xs text-stone-400 font-medium">{pkgCurrency}</span>
+                        </div>
+                        <span className="text-[11px] font-bold text-red-600 tracking-wider uppercase block mt-0.5">T&C apply</span>
                       </div>
-                      <span className="text-[11px] font-bold text-red-600 tracking-wider uppercase block mt-0.5">T&C apply</span>
-                    </div>
+                    ) : (
+                      <div className="min-h-[2.75rem]" aria-hidden="true" />
+                    )}
                     {/* Icons next to the price */}
                     {(() => {
                       const incSel = pkg.inclusionsSelection || pkg.inclusions_selection || {}

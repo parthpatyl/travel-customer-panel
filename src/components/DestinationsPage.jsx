@@ -674,10 +674,23 @@ export default function DestinationsPage({ packages = [], onViewPackage, initial
                     {/* Price and Action */}
                     <div className="flex items-end justify-between pt-3.5 mt-auto border-t border-stone-100">
                       <div>
-                        <span className="text-[10px] font-bold text-stone-400 uppercase tracking-widest block mb-0.5">From</span>
-                        <span className="text-lg sm:text-xl font-extrabold text-stone-900 tabular-nums leading-none">
-                          {pkg.isBespoke ? 'Custom Quote' : formatCurrency(pkg.price ?? pkg.basePrice, pkg.currency)}
-                        </span>
+                        {pkg.isBespoke ? (
+                          <>
+                            <span className="text-[10px] font-bold text-stone-400 uppercase tracking-widest block mb-0.5">From</span>
+                            <span className="text-lg sm:text-xl font-extrabold text-stone-900 tabular-nums leading-none">
+                              Custom Quote
+                            </span>
+                          </>
+                        ) : Number(pkg.price ?? pkg.basePrice) > 0 ? (
+                          <>
+                            <span className="text-[10px] font-bold text-stone-400 uppercase tracking-widest block mb-0.5">From</span>
+                            <span className="text-lg sm:text-xl font-extrabold text-stone-900 tabular-nums leading-none">
+                              {formatCurrency(pkg.price ?? pkg.basePrice, pkg.currency)}
+                            </span>
+                          </>
+                        ) : (
+                          <div className="min-h-[2rem]" aria-hidden="true" />
+                        )}
                       </div>
                       <span className="text-stone-800 group-hover:text-amber-700 text-xs font-bold transition-colors flex items-center gap-1.5 pb-0.5">
                         Explore

@@ -12,11 +12,12 @@ export default function InlineCurrencyPrice({
 }) {
   const num = Number(amount)
   const hasPrice = !isBespoke && Number.isFinite(num) && num > 0
+  if (!isBespoke && !hasPrice) {
+    return <div className="min-h-[1.75rem]" aria-hidden="true" />
+  }
   const primaryText = isBespoke
     ? fallbackText
-    : hasPrice
-      ? formatCurrency(num, currency)
-      : fallbackText
+    : formatCurrency(num, currency)
 
   return (
     <div className="flex flex-row items-baseline whitespace-nowrap tabular-nums">
