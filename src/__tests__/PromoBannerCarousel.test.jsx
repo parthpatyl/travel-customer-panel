@@ -18,16 +18,33 @@ describe('PromoBannerCarousel', () => {
     expect(onNavigate).toHaveBeenCalledWith('booking')
   })
 
-  it('auto-hides after_packages compact slot when no active offers are assigned to it', () => {
+  it('renders default fallback for after_packages when no offers are configured', () => {
+    const onNavigate = vi.fn()
+    render(
+      <PromoBannerCarousel
+        offers={[]}
+        placement="after_packages"
+        variant="showcase"
+        standalone
+        onNavigate={onNavigate}
+      />
+    )
+    expect(screen.getByText('Join a Scheduled Group Departure')).toBeInTheDocument()
+    fireEvent.click(screen.getByText('Explore Group Tours'))
+    expect(onNavigate).toHaveBeenCalledWith('group-tours')
+  })
+
+  it('auto-hides after_packages slot when default-2 is explicitly hidden in CRM', () => {
     const offers = [
       { id: '1', title: 'Top Only', subtitle: 'Sub', placement: 'after_highlights', isActive: true },
-      { id: '2', title: 'Hidden Mid', subtitle: 'Sub', placement: 'after_packages', isActive: false }
+      { id: 'default-2', title: 'Default Mid', subtitle: 'Sub', placement: 'after_packages', isDefault: true, isActive: false }
     ]
     const { container } = render(
       <PromoBannerCarousel
         offers={offers}
         placement="after_packages"
-        variant="compact"
+        variant="showcase"
+        standalone
       />
     )
     expect(container.firstChild).toBeNull()
@@ -65,6 +82,14 @@ describe('PromoBannerCarousel', () => {
 
   it('hides scheduled banners outside their startDate and endDate window', () => {
     const offers = [
+      {
+        id: 'default-2',
+        title: 'Default Mid',
+        subtitle: 'Sub',
+        placement: 'after_packages',
+        isDefault: true,
+        isActive: false
+      },
       {
         id: 'future-1',
         title: 'Future Promo',

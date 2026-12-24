@@ -2,16 +2,34 @@ import { useState, useEffect } from 'react'
 import OptimizedImage from './OptimizedImage'
 import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react'
 
-const DEFAULT_SHOWCASE_OFFERS = [
-  {
+const DEFAULT_BANNERS_BY_SLOT = {
+  after_highlights: {
     id: 'default-1',
+    isDefault: true,
     title: 'Plan a Custom Trip',
     subtitle: 'Share your destination, dates, and group size to receive a custom itinerary and quote.',
-    imageUrl: '',
+    imageUrl: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80',
+    badgeText: 'Exclusive Opportunity',
     buttonText: 'Request Custom Quote',
-    targetPage: 'booking'
+    linkUrl: 'booking',
+    placement: 'after_highlights',
+    style: 'showcase',
+    isActive: true
+  },
+  after_packages: {
+    id: 'default-2',
+    isDefault: true,
+    title: 'Join a Scheduled Group Departure',
+    subtitle: 'Travel with curated small groups on fixed-date itineraries led by experienced tour directors.',
+    imageUrl: 'https://images.unsplash.com/photo-1531366936337-7c912a4589a7?auto=format&fit=crop&w=1200&q=80',
+    badgeText: 'Group Journeys',
+    buttonText: 'Explore Group Tours',
+    linkUrl: 'group-tours',
+    placement: 'after_packages',
+    style: 'showcase',
+    isActive: true
   }
-]
+}
 
 function isWithinSchedule(offer, todayStr) {
   if (offer.startDate && todayStr < offer.startDate) return false
@@ -35,15 +53,21 @@ export default function PromoBannerCarousel({
   const now = new Date()
   const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
 
-  const slotOffers = (Array.isArray(offers) ? offers : []).filter((offer) => {
-    if (!offer || offer.isActive === false) return false
+  const rawOffers = Array.isArray(offers) ? offers.filter(Boolean) : []
+  const defaultForSlot = DEFAULT_BANNERS_BY_SLOT[placement]
+  const hasExplicitDefaultInSlot = defaultForSlot
+    ? rawOffers.some(o => o.id === defaultForSlot.id || (o.isDefault && (o.placement || 'after_highlights') === placement))
+    : false
+
+  const slotOffers = rawOffers.filter((offer) => {
+    if (offer.isActive === false) return false
     const offerPlacement = offer.placement || 'after_highlights'
     if (offerPlacement !== placement) return false
     return isWithinSchedule(offer, todayStr)
   })
 
-  const useDefaultFallback = placement === 'after_highlights' && slotOffers.length === 0
-  const activeOffers = useDefaultFallback ? DEFAULT_SHOWCASE_OFFERS : slotOffers
+  const useDefaultFallback = Boolean(defaultForSlot && !hasExplicitDefaultInSlot && slotOffers.length === 0)
+  const activeOffers = useDefaultFallback ? [defaultForSlot] : slotOffers
 
   const [currentSlide, setCurrentSlide] = useState(0)
   const [isPaused, setIsPaused] = useState(false)
