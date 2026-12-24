@@ -1,0 +1,250 @@
+import { useState, useEffect } from 'react'
+import OptimizedImage from './OptimizedImage'
+import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react'
+
+const DEFAULT_SHOWCASE_OFFERS = [
+  {
+    id: 'default-1',
+    title: 'Plan a Custom Trip',
+    subtitle: 'Share your destination, dates, and group size to receive a custom itinerary and quote.',
+    imageUrl: '',
+    buttonText: 'Request Custom Quote',
+    targetPage: 'booking'
+  }
+]
+
+/**
+ * Reusable promotional banner carousel for homepage placement slots.
+ * Supports 'showcase' (top above packages, with fallback) and 'compact' (mid-page strip, auto-hides when empty).
+ */
+export default function PromoBannerCarousel({
+  offers = [],
+  placement = 'after_highlights',
+  variant = 'showcase',
+  packages = [],
+  onViewPackage,
+  onNavigate
+}) {
+  const slotOffers = (Array.isArray(offers) ? offers : []).filter((offer) => {
+    if (!offer || offer.isActive === false) return false
+    const offerPlacement = offer.placement || 'after_highlights'
+    return offerPlacement === placement
+  })
+
+  const useDefaultFallback = variant === 'showcase' && slotOffers.length === 0
+  const activeOffers = useDefaultFallback ? DEFAULT_SHOWCASE_OFFERS : slotOffers
+
+  const [currentSlide, setCurrentSlide] = useState(0)
+  const [isPaused, setIsPaused] = useState(false)
+
+  useEffect(() => {
+    if (currentSlide >= activeOffers.length) {
+      setCurrentSlide(0)
+    }
+  }, [activeOffers.length, currentSlide])
+
+  useEffect(() => {
+    if (isPaused || activeOffers.length <= 1) return
+    const interval = setInterval(() => {
+      setCurrentSlide((prev) => (prev + 1) % activeOffers.length)
+    }, 5000)
+    return () => clearInterval(interval)
+  }, [isPaused, activeOffers.length])
+
+  if (activeOffers.length === 0) return null
+
+  const handleOfferClick = (offer) => {
+    const target = offer.linkUrl || offer.targetUrl || offer.targetPage || 'destinations'
+    if (!target) return
+
+    if (target.startsWith('http://') || target.startsWith('https://')) {
+      window.open(target, '_blank', 'noopener,noreferrer')
+      return
+    }
+
+    let targetPkgId = null
+    if (target.startsWith('package:')) {
+      targetPkgId = target.replace('package:', '').trim()
+    } else if (target.startsWith('/package/')) {
+      targetPkgId = target.replace('/package/', '').trim()
+    } else if (packages.some(p => p.id === target)) {
+      targetPkgId = target
+    }
+
+    if (targetPkgId) {
+      const pkg = packages.find(p => p.id === targetPkgId)
+      if (pkg) {
+        if (onViewPackage) {
+          onViewPackage(pkg)
+        } else if (onNavigate) {
+          onNavigate('detail', pkg)
+        }
+        return
+      }
+    }
+
+    const cleanPage = target.replace(/^\//, '').toLowerCase().trim()
+    if (cleanPage === 'booking' || cleanPage === 'book') {
+      onNavigate && onNavigate('booking')
+    } else if (cleanPage === 'about' || cleanPage === 'about-us') {
+      onNavigate && onNavigate('about')
+    } else if (cleanPage === 'destinations' || cleanPage === 'packages') {
+      onNavigate && onNavigate('destinations')
+    } else if (cleanPage === 'enquiry' || cleanPage === 'contact') {
+      onNavigate && onNavigate('enquiry')
+    } else {
+      onNavigate && onNavigate(cleanPage || 'destinations')
+    }
+  }
+
+  const nextSlide = (e) => {
+    if (e && e.stopPropagation) e.stopPropagation()
+    setCurrentSlide((prev) => (prev + 1) % activeOffers.length)
+  }
+
+  const prevSlide = (e) => {
+    if (e && e.stopPropagation) e.stopPropagation()
+    setCurrentSlide((prev) => (prev - 1 + activeOffers.length) % activeOffers.length)
+  }
+
+  const isCompact = variant === 'compact'
+  const containerHeightClass = isCompact
+    ? 'h-[168px] sm:h-[188px] lg:h-[200px] rounded-2xl'
+    : 'h-[220px] sm:h-[300px] lg:h-[340px] rounded-2xl sm:rounded-3xl mb-5 sm:mb-6'
+
+  const bannerElement = (
+    <div
+      className={`max-w-[1400px] ${containerHeightClass} mx-auto overflow-hidden shadow-xl shadow-stone-900/5 relative group bg-stone-900 animate-fade-in border border-stone-200/60`}
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
+    >
+      {activeOffers.map((offer, index) => {
+        const isActive = index === currentSlide
+        const badgeLabel = offer.badgeText
+          || (useDefaultFallback ? 'Exclusive Opportunity' : isCompact ? 'Featured Spotlight' : 'Special Offer')
+
+        return (
+          <div
+            key={offer.id || index}
+            onClick={() => handleOfferClick(offer)}
+            className={`absolute inset-0 cursor-pointer transition-opacity duration-700 ease-in-out ${isActive ? 'opacity-100 z-10 visible' : 'opacity-0 z-0 pointer-events-none invisible'}`}
+            role="button"
+            tabIndex={isActive ? 0 : -1}
+            aria-label={`View offer: ${offer.title}`}
+          >
+            {offer.imageUrl && (
+              <OptimizedImage
+                src={offer.imageUrl}
+                alt={offer.title}
+                width={1200}
+                sizes="(min-width: 1024px) 1200px, 100vw"
+                loading={index === 0 && !isCompact ? 'eager' : 'lazy'}
+                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+              />
+            )}
+
+            <div className="absolute inset-0 bg-gradient-to-r from-stone-950/90 via-stone-950/55 to-stone-950/15" />
+
+            <div
+              className={`absolute inset-y-0 left-0 ${
+                isCompact ? 'pl-6 pr-6 sm:pl-10 sm:pr-10 flex-col sm:flex-row sm:items-center sm:justify-between w-full gap-3' : 'pl-7 pr-6 sm:pl-14 flex-col justify-center max-w-xl'
+              } flex justify-center text-left z-20`}
+            >
+              <div className={isCompact ? 'max-w-xl' : ''}>
+                <span
+                  className={`inline-block w-fit px-2.5 py-0.5 sm:py-1 rounded-full bg-amber-500/20 backdrop-blur-sm text-amber-200 text-[11px] sm:text-xs font-semibold uppercase tracking-[0.18em] border border-amber-300/30 ${
+                    isCompact ? 'mb-1.5 sm:mb-2' : 'mb-3'
+                  }`}
+                >
+                  {badgeLabel}
+                </span>
+                <h2
+                  className={`font-display text-white leading-[1.08] tracking-[-0.02em] ${
+                    isCompact ? 'text-xl sm:text-2xl lg:text-3xl mb-1' : 'text-2xl sm:text-4xl lg:text-5xl mb-3'
+                  }`}
+                >
+                  {offer.title}
+                </h2>
+                <p
+                  className={`text-stone-200/90 font-light leading-relaxed ${
+                    isCompact
+                      ? 'text-xs sm:text-sm line-clamp-1 max-w-md'
+                      : 'text-xs sm:text-sm mb-5 line-clamp-2 max-w-sm sm:max-w-md'
+                  }`}
+                >
+                  {offer.subtitle}
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation()
+                  handleOfferClick(offer)
+                }}
+                className="px-5 py-2.5 bg-white hover:bg-amber-50 text-stone-900 rounded-full text-xs font-semibold transition-all duration-300 w-fit shrink-0 active:scale-95 shadow-sm group-hover:shadow-md cursor-pointer"
+              >
+                {offer.buttonText || 'Explore Offer'}
+                <ArrowRight className="w-3.5 h-3.5 inline ml-1.5 transition-transform group-hover:translate-x-0.5" />
+              </button>
+            </div>
+          </div>
+        )
+      })}
+
+      {activeOffers.length > 1 && (
+        <>
+          <button
+            type="button"
+            onClick={prevSlide}
+            className="absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 p-2 sm:p-2.5 rounded-full bg-stone-900/50 hover:bg-stone-900/80 sm:bg-white/15 sm:hover:bg-white/30 text-white backdrop-blur-md cursor-pointer z-30 transition-all active:scale-95 opacity-80 sm:opacity-0 sm:group-hover:opacity-100 duration-300 border border-white/20 shadow-md"
+            aria-label="Previous Slide"
+          >
+            <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
+          </button>
+          <button
+            type="button"
+            onClick={nextSlide}
+            className="absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 p-2 sm:p-2.5 rounded-full bg-stone-900/50 hover:bg-stone-900/80 sm:bg-white/15 sm:hover:bg-white/30 text-white backdrop-blur-md cursor-pointer z-30 transition-all active:scale-95 opacity-80 sm:opacity-0 sm:group-hover:opacity-100 duration-300 border border-white/20 shadow-md"
+            aria-label="Next Slide"
+          >
+            <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
+          </button>
+
+          <div
+            className={`absolute ${
+              isCompact ? 'bottom-2.5 sm:bottom-3' : 'bottom-4 sm:bottom-5'
+            } left-1/2 -translate-x-1/2 flex items-center gap-1.5 z-30 bg-stone-900/40 backdrop-blur-md px-3 py-1 rounded-full border border-white/10`}
+          >
+            {activeOffers.map((_, idx) => (
+              <button
+                key={idx}
+                type="button"
+                onClick={(e) => {
+                  if (e && e.stopPropagation) e.stopPropagation()
+                  setCurrentSlide(idx)
+                }}
+                className={`h-2 rounded-full transition-all cursor-pointer ${
+                  idx === currentSlide ? 'bg-amber-300 w-6' : 'bg-white/40 hover:bg-white/75 w-2'
+                }`}
+                aria-label={`Go to slide ${idx + 1}`}
+              />
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+  )
+
+  if (isCompact) {
+    return (
+      <section className="py-3 sm:py-4 bg-[#FDFCF7]" aria-label="Featured Promotion">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          {bannerElement}
+        </div>
+      </section>
+    )
+  }
+
+  return bannerElement
+}

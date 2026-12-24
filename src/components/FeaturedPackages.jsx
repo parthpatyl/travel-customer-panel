@@ -1,7 +1,7 @@
-import { useState, useEffect } from 'react'
 import OptimizedImage from './OptimizedImage'
 import InlineCurrencyPrice from './InlineCurrencyPrice'
-import { ArrowRight, ChevronLeft, ChevronRight, Check, Calendar } from 'lucide-react'
+import PromoBannerCarousel from './PromoBannerCarousel'
+import { ArrowRight, Check, Calendar } from 'lucide-react'
 import Markdown from 'react-markdown'
 
 const MarkdownInline = ({ children, className }) => (
@@ -20,92 +20,6 @@ export default function FeaturedPackages({ packages = [], onViewPackage, setting
   // Show 2 balanced rows (6 packages) on the 3-column featured grid
   const featured = packages.slice(0, 6)
   const offers = settings.specialOffers || []
-
-  // Handle clicking on an offer banner or CTA button
-  const handleOfferClick = (offer) => {
-    const target = offer.linkUrl || offer.targetUrl || offer.targetPage || 'destinations'
-    if (!target) return
-
-    // External URL
-    if (target.startsWith('http://') || target.startsWith('https://')) {
-      window.open(target, '_blank', 'noopener,noreferrer')
-      return
-    }
-
-    // Direct Package target: package:id, /package/id, or package id
-    let targetPkgId = null
-    if (target.startsWith('package:')) {
-      targetPkgId = target.replace('package:', '').trim()
-    } else if (target.startsWith('/package/')) {
-      targetPkgId = target.replace('/package/', '').trim()
-    } else if (packages.some(p => p.id === target)) {
-      targetPkgId = target
-    }
-
-    if (targetPkgId) {
-      const pkg = packages.find(p => p.id === targetPkgId)
-      if (pkg) {
-        if (onViewPackage) {
-          onViewPackage(pkg)
-        } else if (onNavigate) {
-          onNavigate('detail', pkg)
-        }
-        return
-      }
-    }
-
-    // Named internal page routes
-    const cleanPage = target.replace(/^\//, '').toLowerCase().trim()
-    if (cleanPage === 'booking' || cleanPage === 'book') {
-      onNavigate && onNavigate('booking')
-    } else if (cleanPage === 'about' || cleanPage === 'about-us') {
-      onNavigate && onNavigate('about')
-    } else if (cleanPage === 'destinations' || cleanPage === 'packages') {
-      onNavigate && onNavigate('destinations')
-    } else if (cleanPage === 'enquiry' || cleanPage === 'contact') {
-      onNavigate && onNavigate('enquiry')
-    } else {
-      onNavigate && onNavigate(cleanPage || 'destinations')
-    }
-  }
-
-  // Define fallbacks if agency has no offers configured
-  const defaultOffers = [
-    {
-      id: 'default-1',
-      title: 'Plan a Custom Trip',
-      subtitle: 'Share your destination, dates, and group size to receive a custom itinerary and quote.',
-      imageUrl: '',
-      buttonText: 'Request Custom Quote',
-      targetPage: 'booking'
-    }
-  ]
-
-  const activeOffers = offers.length > 0 ? offers : defaultOffers
-
-  const [currentSlide, setCurrentSlide] = useState(0)
-  const [isPaused, setIsPaused] = useState(false)
-
-  // Autoplay functionality
-  useEffect(() => {
-    if (isPaused || activeOffers.length <= 1) return
-
-    const interval = setInterval(() => {
-      setCurrentSlide((prev) => (prev + 1) % activeOffers.length)
-    }, 5000)
-
-    return () => clearInterval(interval)
-  }, [isPaused, activeOffers.length])
-
-  const nextSlide = (e) => {
-    if (e && e.stopPropagation) e.stopPropagation()
-    setCurrentSlide((prev) => (prev + 1) % activeOffers.length)
-  }
-
-  const prevSlide = (e) => {
-    if (e && e.stopPropagation) e.stopPropagation()
-    setCurrentSlide((prev) => (prev - 1 + activeOffers.length) % activeOffers.length)
-  }
 
   return (
     <section className="py-4 sm:py-5 bg-[#FDFCF7]">
@@ -129,106 +43,15 @@ export default function FeaturedPackages({ packages = [], onViewPackage, setting
           </button>
         </div>
 
-        {/* Slideshow Banner */}
-        <div
-          className="max-w-[1400px] h-[220px] sm:h-[300px] lg:h-[340px] mx-auto rounded-2xl sm:rounded-3xl overflow-hidden shadow-xl shadow-stone-900/5 mb-5 sm:mb-6 relative group bg-stone-900 animate-fade-in border border-stone-200/60"
-          onMouseEnter={() => setIsPaused(true)}
-          onMouseLeave={() => setIsPaused(false)}
-        >
-          {activeOffers.map((offer, index) => {
-            const isActive = index === currentSlide
-            return (
-              <div
-                key={offer.id}
-                onClick={() => handleOfferClick(offer)}
-                className={`absolute inset-0 cursor-pointer transition-opacity duration-700 ease-in-out ${isActive ? 'opacity-100 z-10 visible' : 'opacity-0 z-0 pointer-events-none invisible'}`}
-                role="button"
-                tabIndex={isActive ? 0 : -1}
-                aria-label={`View offer: ${offer.title}`}
-              >
-                {/* Background Image with hover zoom and error fallback */}
-                {offer.imageUrl && (
-                  <OptimizedImage
-                    src={offer.imageUrl}
-                    alt={offer.title}
-                    width={1200}
-                    sizes="(min-width: 1024px) 1200px, 100vw"
-                    loading={index === 0 ? 'eager' : 'lazy'}
-                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                  />
-                )}
-                {/* Gradient Overlay */}
-                <div className="absolute inset-0 bg-gradient-to-r from-stone-950/85 via-stone-950/45 to-transparent" />
-
-                {/* Content */}
-                <div className="absolute inset-y-0 left-0 pl-7 pr-6 sm:pl-14 flex flex-col justify-center max-w-xl text-left z-20">
-                  <span className="inline-block w-fit px-2.5 py-1 rounded-full bg-amber-500/20 backdrop-blur-sm text-amber-200 text-xs font-semibold uppercase tracking-[0.18em] mb-3 border border-amber-300/30">
-                    {offers.length > 0 ? 'Special Offer' : 'Exclusive Opportunity'}
-                  </span>
-                  <h2 className="font-display text-2xl sm:text-4xl lg:text-5xl text-white leading-[1.05] tracking-[-0.02em] mb-3">
-                    {offer.title}
-                  </h2>
-                  <p className="text-xs sm:text-sm text-stone-200/90 font-light leading-relaxed mb-5 line-clamp-2 max-w-sm sm:max-w-md">
-                    {offer.subtitle}
-                  </p>
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      handleOfferClick(offer)
-                    }}
-                    className="px-5 py-2.5 bg-white hover:bg-amber-50 text-stone-900 rounded-full text-xs sm:text-xs font-semibold transition-all duration-300 w-fit active:scale-95 shadow-sm group-hover:shadow-md cursor-pointer"
-                  >
-                    {offer.buttonText || 'Explore Offer'}
-                    <ArrowRight className="w-3.5 h-3.5 inline ml-1.5 transition-transform group-hover:translate-x-0.5" />
-                  </button>
-                </div>
-              </div>
-            )
-          })}
-
-          {/* Navigation Controls */}
-          {activeOffers.length > 1 && (
-            <>
-              <button
-                type="button"
-                onClick={prevSlide}
-                className="absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 p-2 sm:p-2.5 rounded-full bg-stone-900/50 hover:bg-stone-900/80 sm:bg-white/15 sm:hover:bg-white/30 text-white backdrop-blur-md cursor-pointer z-30 transition-all active:scale-95 opacity-80 sm:opacity-0 sm:group-hover:opacity-100 duration-300 border border-white/20 shadow-md"
-                aria-label="Previous Slide"
-              >
-                <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
-              </button>
-              <button
-                type="button"
-                onClick={nextSlide}
-                className="absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 p-2 sm:p-2.5 rounded-full bg-stone-900/50 hover:bg-stone-900/80 sm:bg-white/15 sm:hover:bg-white/30 text-white backdrop-blur-md cursor-pointer z-30 transition-all active:scale-95 opacity-80 sm:opacity-0 sm:group-hover:opacity-100 duration-300 border border-white/20 shadow-md"
-                aria-label="Next Slide"
-              >
-                <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
-              </button>
-
-              {/* Pagination Dots */}
-              <div className="absolute bottom-4 sm:bottom-5 left-1/2 -translate-x-1/2 flex items-center gap-1.5 z-30 bg-stone-900/40 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/10">
-                {activeOffers.map((_, idx) => (
-                  <button
-                    key={idx}
-                    type="button"
-                    onClick={(e) => {
-                      if (e && e.stopPropagation) e.stopPropagation()
-                      setCurrentSlide(idx)
-                    }}
-                    className={`h-2 rounded-full transition-all cursor-pointer ${
-                      idx === currentSlide
-                        ? 'bg-amber-300 w-6'
-                        : 'bg-white/40 hover:bg-white/75 w-2'
-                    }`}
-                    aria-label={`Go to slide ${idx + 1}`}
-                  />
-                ))}
-              </div>
-            </>
-          )}
-        </div>
+        {/* Slideshow Banner (Slot 1: After Highlights / Above Packages) */}
+        <PromoBannerCarousel
+          offers={offers}
+          placement="after_highlights"
+          variant="showcase"
+          packages={packages}
+          onViewPackage={onViewPackage}
+          onNavigate={onNavigate}
+        />
 
         {/* Cards Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7">

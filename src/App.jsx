@@ -7,6 +7,7 @@ import Footer from './components/Footer'
 import DestinationCategories from './components/DestinationCategories'
 import UpcomingTrips from './components/UpcomingTrips'
 import SpecialityCategories from './components/SpecialityCategories'
+import PromoBannerCarousel from './components/PromoBannerCarousel'
 import { updatePageMeta } from './utils/meta'
 import { DEFAULT_HERO_IMAGE } from './utils/image'
 import OptimizedImage from './components/OptimizedImage'
@@ -447,6 +448,16 @@ function App() {
                 onNavigate={(page, pkg, region, search) => navigate(page, pkg, region, search)}
               />
             )}
+
+            {/* Mid-Page Promotional Banner (Slot 2: After Packages / Before Scheduled Departures; auto-hides if empty) */}
+            <PromoBannerCarousel
+              offers={settings.specialOffers}
+              placement="after_packages"
+              variant="compact"
+              packages={packages}
+              onViewPackage={handleViewPackage}
+              onNavigate={(page, pkg, region, search) => navigate(page, pkg, region, search)}
+            />
 
             {/* Upcoming Group Departures */}
             {isSectionVisible('groupTours') && (
