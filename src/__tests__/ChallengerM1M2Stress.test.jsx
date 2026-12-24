@@ -134,13 +134,15 @@ describe('Empirical Challenger: Milestone 1 Gen 2 & Milestone 2 Stress Test Suit
       expect(screen.getByText(/Reset Filters/i)).toBeInTheDocument()
     })
 
-    it('supports live search input typing with compound delimiters', () => {
+    it('supports live search input typing with compound delimiters', async () => {
       render(<DestinationsPage packages={packagesCatalog} initialSearch="" />)
       const input = screen.getByRole('textbox')
       fireEvent.change(input, { target: { value: 'Japan / Greece' } })
-      expect(screen.getByText('Japan Cherry Blossoms')).toBeInTheDocument()
-      expect(screen.getByText('Greece Island Hopper & Aegean Odyssey')).toBeInTheDocument()
-      expect(screen.queryByText('Turkey Cappadocia & Istanbul Grand Bazaar')).not.toBeInTheDocument()
+      await waitFor(() => {
+        expect(screen.getByText('Japan Cherry Blossoms')).toBeInTheDocument()
+        expect(screen.getByText('Greece Island Hopper & Aegean Odyssey')).toBeInTheDocument()
+        expect(screen.queryByText('Turkey Cappadocia & Istanbul Grand Bazaar')).not.toBeInTheDocument()
+      })
     })
   })
 

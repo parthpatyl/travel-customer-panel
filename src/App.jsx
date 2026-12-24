@@ -10,6 +10,7 @@ import SpecialityCategories from './components/SpecialityCategories'
 import { updatePageMeta } from './utils/meta'
 import { DEFAULT_HERO_IMAGE } from './utils/image'
 import OptimizedImage from './components/OptimizedImage'
+import { PageSkeleton } from './components/Skeletons'
 import { Compass } from 'lucide-react'
 
 // Route-level Code Splitting for non-home pages
@@ -22,13 +23,6 @@ const CorporateTours = lazy(() => import('./components/CorporateTours'))
 const EnquiryPage = lazy(() => import('./components/EnquiryPage'))
 const GiftCardsPage = lazy(() => import('./components/GiftCardsPage'))
 const TripStoriesPage = lazy(() => import('./components/TripStoriesPage'))
-
-const PageLoader = () => (
-  <div className="min-h-[50vh] flex flex-col items-center justify-center py-28 text-center px-4 animate-fade-in">
-    <div className="w-10 h-10 border-3 border-amber-600 border-t-transparent rounded-full animate-spin mb-4" />
-    <span className="text-xs uppercase tracking-widest font-semibold text-stone-500">Loading experience...</span>
-  </div>
-)
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000'
 
@@ -520,7 +514,8 @@ function App() {
           </div>
         )}
 
-        <Suspense fallback={<PageLoader />}>
+        <Suspense fallback={<PageSkeleton />}>
+          <div key={activePage} className="animate-page-enter">
           {activePage === 'destinations' && (
             <DestinationsPage
               packages={packages}
@@ -603,6 +598,7 @@ function App() {
               onStorySubmitted={(newStory) => setTestimonials(prev => [newStory, ...prev])}
             />
           )}
+          </div>
         </Suspense>
       </main>
 

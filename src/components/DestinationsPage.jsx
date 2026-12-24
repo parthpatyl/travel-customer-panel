@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from 'react'
 import { formatCurrency, resolvePackagePrices } from '../utils/currency'
 import { useAgencySettings } from '../context/AgencyContext'
+import { useDebouncedValue } from '../hooks/useDebouncedValue'
 import OptimizedImage from './OptimizedImage'
 import {
   Search,
@@ -231,6 +232,9 @@ export default function DestinationsPage({ packages = [], onViewPackage, initial
   const [selectedBudget, setSelectedBudget] = useState('all')
   const [selectedAvail, setSelectedAvail] = useState('all')
   const [sortBy, setSortBy] = useState('default')
+  const [currentPage, setCurrentPage] = useState(1)
+  const PAGE_SIZE = 12
+  const debouncedSearch = useDebouncedValue(searchQuery, 250)
   const [showFilters, setShowFilters] = useState(false)
   const [categories, setCategories] = useState([])
   const [isSearchFocused, setIsSearchFocused] = useState(false)
@@ -280,7 +284,12 @@ export default function DestinationsPage({ packages = [], onViewPackage, initial
     setSelectedBudget('all')
     setSelectedAvail('all')
     setSortBy('default')
+    setCurrentPage(1)
   }
+
+  useEffect(() => {
+    setCurrentPage(1)
+  }, [debouncedSearch, selectedRegion, selectedType, selectedDuration, selectedBudget, selectedAvail, sortBy])
 
   const filteredPackages = useMemo(() => {
     const list = Array.isArray(packages) ? packages : []
@@ -349,8 +358,8 @@ export default function DestinationsPage({ packages = [], onViewPackage, initial
       if (selectedAvail === 'limited' && spotsLeft > 5) return false
       if (selectedAvail === 'open' && spotsLeft <= 5) return false
 
-      // Search
-      const q = searchQuery.toLowerCase().trim()
+      // Search (debounced)
+      const q = debouncedSearch.toLowerCase().trim()
       if (q) {
         const searchTokens = q.split(/\s*(?:&|\band\b|\/|,)\s*/).map(t => t.trim()).filter(Boolean)
 
@@ -390,7 +399,14 @@ export default function DestinationsPage({ packages = [], onViewPackage, initial
     else if (sortBy === 'avail') result = [...result].sort((a, b) => ((b.slots?.total ?? b.slotsTotal ?? 20) - (b.slots?.booked ?? b.slotsBooked ?? 0)) - ((a.slots?.total ?? a.slotsTotal ?? 20) - (a.slots?.booked ?? a.slotsBooked ?? 0)))
 
     return result
-  }, [packages, searchQuery, selectedRegion, selectedType, selectedDuration, selectedBudget, selectedAvail, sortBy, categories, settings])
+  }, [packages, debouncedSearch, selectedRegion, selectedType, selectedDuration, selectedBudget, selectedAvail, sortBy, categories, settings])
+
+  const totalPages = Math.max(1, Math.ceil(filteredPackages.length / PAGE_SIZE))
+  const safePage = Math.min(currentPage, totalPages)
+  const paginatedPackages = useMemo(() => {
+    const start = (safePage - 1) * PAGE_SIZE
+    return filteredPackages.slice(start, start + PAGE_SIZE)
+  }, [filteredPackages, safePage])
 
   return (
     <section className="py-10 sm:py-14 bg-[#FDFCF7]">
@@ -577,8 +593,9 @@ export default function DestinationsPage({ packages = [], onViewPackage, initial
 
         {/* ── Package Grid ── */}
         {filteredPackages.length > 0 ? (
+          <>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredPackages.map((pkg, index) => {
+            {paginatedPackages.map((pkg, index) => {
               const spotsLeft = (pkg.slots?.total ?? pkg.slotsTotal ?? 20) - (pkg.slots?.booked ?? pkg.slotsBooked ?? 0)
               const travelType = inferType(pkg)
               return (
@@ -672,6 +689,30 @@ export default function DestinationsPage({ packages = [], onViewPackage, initial
               )
             })}
           </div>
+          {totalPages > 1 && (
+            <nav className="mt-8 flex items-center justify-center gap-3" aria-label="Packages pagination">
+              <button
+                type="button"
+                disabled={safePage <= 1}
+                onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                className="px-4 py-2 rounded-lg border border-stone-200 bg-white text-sm font-medium text-stone-700 hover:bg-stone-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+              >
+                Previous
+              </button>
+              <span className="text-sm text-stone-600 tabular-nums">
+                Page <strong className="text-stone-900">{safePage}</strong> of <strong className="text-stone-900">{totalPages}</strong>
+              </span>
+              <button
+                type="button"
+                disabled={safePage >= totalPages}
+                onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+                className="px-4 py-2 rounded-lg border border-stone-200 bg-white text-sm font-medium text-stone-700 hover:bg-stone-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+              >
+                Next
+              </button>
+            </nav>
+          )}
+          </>
         ) : (
           <div className="text-center py-16 bg-white border border-dashed border-stone-300 rounded-2xl">
             <SearchX className="w-12 h-12 text-stone-300 mx-auto mb-4" />
