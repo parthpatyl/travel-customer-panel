@@ -224,7 +224,7 @@ export default function PackageDetail({ pkg, onBook, settings = {}, onBack }) {
       const data = await res.json()
       if (res.ok) {
         setInquirySuccess({
-          bookingId: data.booking?.id || `ENQ-${Date.now().toString(36).toUpperCase()}`,
+          bookingId: data.booking?.shortRef || data.booking?.id || `ENQ-${Date.now().toString(36).toUpperCase()}`,
           message: data.message || 'Your luxury booking inquiry has been confirmed with our concierge desk!'
         })
       } else {
