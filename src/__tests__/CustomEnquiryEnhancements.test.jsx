@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, fireEvent, act } from '@testing-library/react'
 import BookingPage from '../components/BookingPage'
+import { getImgUrl, getImgSrcSet } from '../utils/image'
 
 const samplePackage = {
   id: 'pkg-swiss',
@@ -33,6 +34,7 @@ describe('Custom Enquiry Enhancements (Child Ages & Notifications)', () => {
 
   afterEach(() => {
     vi.unstubAllGlobals()
+    vi.unstubAllEnvs()
   })
 
   it('shows 0-17 years old subtitle and dynamically renders/preserves child age dropdowns (Under 1 yr to 17 yrs)', async () => {
@@ -168,5 +170,67 @@ describe('Custom Enquiry Enhancements (Child Ages & Notifications)', () => {
       behavior: 'smooth',
       block: 'center'
     })
+  })
+
+  it('resolves legacy bespoke destination images to HTTPS Unsplash URLs instead of /_vercel/image', () => {
+    vi.stubEnv('MODE', 'production')
+    for (const path of [
+      '/assets/unsplash-maldives.webp',
+      '/assets/unsplash-kyoto.webp',
+      '/assets/unsplash-safari.webp'
+    ]) {
+      const resolved = getImgUrl(path)
+      expect(resolved).toMatch(/^https:\/\/images\.unsplash\.com\//)
+      expect(resolved).not.toContain('/_vercel/image')
+
+      const srcSet = getImgSrcSet(path, [320, 640])
+      expect(srcSet).toContain('https://images.unsplash.com/')
+      expect(srcSet).not.toContain('/_vercel/image')
+    }
+  })
+
+  it('binds htmlFor/id labels, applies scroll-mt-28 offsets, and meets stepper target sizing', async () => {
+    await act(async () => {
+      render(<BookingPage packages={[samplePackage]} />)
+    })
+
+    // Page heading has scroll-mt-28
+    expect(screen.getByRole('heading', { name: /Plan Your Trip/i }).className).toContain('scroll-mt-28')
+
+    // Explicit label-input bindings
+    expect(screen.getByLabelText(/Full Name/i)).toHaveAttribute('id', 'bk-name')
+    expect(screen.getByLabelText(/Email Address/i)).toHaveAttribute('id', 'bk-email')
+    expect(screen.getByLabelText(/Phone Number/i)).toHaveAttribute('id', 'bk-phone')
+
+    // Expand notes -> htmlFor/id binding
+    fireEvent.click(screen.getByRole('button', { name: /Add special requests or notes/i }))
+    expect(screen.getByLabelText(/Special Requests or Notes/i)).toHaveAttribute('id', 'bk-notes')
+
+    // Select custom destination -> htmlFor/id binding
+    fireEvent.click(screen.getByText(/Select a package or destination/i))
+    fireEvent.click(screen.getByText(/Custom \/ Other Destination/i))
+    expect(screen.getByLabelText(/Custom Destination/i)).toHaveAttribute('id', 'bk-custom-destination')
+
+    // Stepper buttons have >= 28px sizing and focus-visible rings
+    const incChildren = screen.getByRole('button', { name: 'Increase children' })
+    expect(incChildren.className).toContain('w-7')
+    expect(incChildren.className).toContain('h-7')
+    expect(incChildren.className).toContain('focus-visible:ring-2')
+
+    // Corporate toggle exposes Company Name binding
+    fireEvent.click(screen.getByRole('button', { name: /Business \/ Company Trip/i }))
+    expect(screen.getByLabelText(/Company Name/i)).toHaveAttribute('id', 'bk-company-name')
+
+    // Trigger validation -> [data-booking-error] wrappers and inline alert banner have scroll-mt-28
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /Send Trip Inquiry/i }))
+    })
+    const errorWrappers = document.querySelectorAll('[data-booking-error="true"]')
+    expect(errorWrappers.length).toBeGreaterThan(0)
+    errorWrappers.forEach((el) => {
+      expect(el.className).toContain('scroll-mt-28')
+    })
+    const inlineAlert = screen.getByText('Please complete the highlighted fields above and try again.')
+    expect(inlineAlert.className).toContain('scroll-mt-28')
   })
 })

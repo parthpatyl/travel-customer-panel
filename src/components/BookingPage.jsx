@@ -81,10 +81,11 @@ function GuestPreferenceCard({ index, data, onChange, errors }) {
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         {index > 0 && (
           <div>
-            <label className="block text-[10px] font-bold text-stone-500 uppercase tracking-wider mb-1">
-              Guest Full Name <span className="text-stone-400 font-normal">(Optional)</span>
+            <label htmlFor={`guest-name-${index}`} className="block text-[10px] font-bold text-stone-500 uppercase tracking-wider mb-1">
+              Guest Full Name <span className="text-stone-500 font-normal">(Optional)</span>
             </label>
             <input
+              id={`guest-name-${index}`}
               type="text"
               value={data?.name || ''}
               onChange={(e) => {
@@ -103,8 +104,9 @@ function GuestPreferenceCard({ index, data, onChange, errors }) {
           </div>
         )}
         <div>
-          <label className="block text-[10px] font-bold text-stone-500 uppercase tracking-wider mb-1">Dietary Preference</label>
+          <label htmlFor={`guest-dietary-${index}`} className="block text-[10px] font-bold text-stone-500 uppercase tracking-wider mb-1">Dietary Preference</label>
           <select
+            id={`guest-dietary-${index}`}
             value={data?.dietary || 'None'}
             onChange={(e) => onChange(index, 'dietary', e.target.value)}
             className="w-full bg-white border border-stone-200 focus:border-amber-500 rounded-lg py-2 px-3 text-xs text-stone-900 outline-none cursor-pointer"
@@ -115,8 +117,9 @@ function GuestPreferenceCard({ index, data, onChange, errors }) {
           </select>
         </div>
         <div>
-          <label className="block text-[10px] font-bold text-stone-500 uppercase tracking-wider mb-1">Seat Preference</label>
+          <label htmlFor={`guest-seat-${index}`} className="block text-[10px] font-bold text-stone-500 uppercase tracking-wider mb-1">Seat Preference</label>
           <select
+            id={`guest-seat-${index}`}
             value={data?.seat || 'Window'}
             onChange={(e) => onChange(index, 'seat', e.target.value)}
             className="w-full bg-white border border-stone-200 focus:border-amber-500 rounded-lg py-2 px-3 text-xs text-stone-900 outline-none cursor-pointer"
@@ -854,7 +857,7 @@ ${formData.notes || 'No special requests specified.'}
           <span className="inline-block text-[11px] font-bold uppercase tracking-[0.2em] text-amber-700">
             CUSTOM TRIP ENQUIRY
           </span>
-          <h1 className="font-display text-3xl sm:text-5xl text-stone-900 tracking-[-0.02em] leading-tight">
+          <h1 className="font-display text-3xl sm:text-5xl text-stone-900 tracking-[-0.02em] leading-tight scroll-mt-28">
             Plan Your Trip
           </h1>
           <p className="text-xs sm:text-sm text-stone-500 font-light max-w-md mx-auto leading-relaxed">
@@ -904,7 +907,7 @@ ${formData.notes || 'No special requests specified.'}
         <form ref={formRef} onSubmit={handleSubmit} className="bg-white border border-stone-200/80 rounded-3xl p-6 sm:p-8 shadow-xl shadow-stone-900/5 space-y-6">
 
           {/* SECTION 1: Package / Destination Selection */}
-          <div className="space-y-2" data-booking-error={errors.packageId || errors.customDestination ? 'true' : undefined}>
+          <div className="space-y-2 scroll-mt-28" data-booking-error={errors.packageId || errors.customDestination ? 'true' : undefined}>
             <label className="block text-xs font-bold text-stone-700 uppercase tracking-wider">
               1. Select Destination or Package <span className="text-rose-500">*</span>
             </label>
@@ -1031,7 +1034,7 @@ ${formData.notes || 'No special requests specified.'}
                         </div>
                       ))
                     ) : (
-                      <div className="p-4 text-center text-xs text-stone-400">
+                      <div className="p-4 text-center text-xs text-stone-500">
                         No matching destinations found. Type your destination manually below.
                       </div>
                     )}
@@ -1043,7 +1046,11 @@ ${formData.notes || 'No special requests specified.'}
             {/* Custom Destination Text Input */}
             {formData.packageId === 'custom-other' && (
               <div className="pt-2 animate-fade-in space-y-1">
+                <label htmlFor="bk-custom-destination" className="block text-[10px] font-bold text-stone-600 uppercase tracking-wider">
+                  Custom Destination <span className="text-rose-500">*</span>
+                </label>
                 <input
+                  id="bk-custom-destination"
                   type="text"
                   name="customDestination"
                   value={formData.customDestination || ''}
@@ -1070,7 +1077,7 @@ ${formData.notes || 'No special requests specified.'}
           </div>
 
           {/* SECTION 2: Dates & Guests Bar */}
-          <div className="space-y-2" data-booking-error={errors.startDate || errors.endDate ? 'true' : undefined}>
+          <div className="space-y-2 scroll-mt-28" data-booking-error={errors.startDate || errors.endDate ? 'true' : undefined}>
             <label className="block text-xs font-bold text-stone-700 uppercase tracking-wider">
               2. Travel Dates & Number of Guests
             </label>
@@ -1089,7 +1096,7 @@ ${formData.notes || 'No special requests specified.'}
                       <Calendar className="w-4 h-4 text-amber-700" />
                     </div>
                     <div>
-                      <span className="text-[10px] font-bold text-stone-400 uppercase tracking-wider block">Dates</span>
+                      <span className="text-[10px] font-bold text-stone-500 uppercase tracking-wider block">Dates</span>
                       <span className="text-xs font-bold text-stone-900 block">
                         {formData.startDate ? (
                           effectiveEndDate && effectiveEndDate !== formData.startDate ? (
@@ -1184,7 +1191,7 @@ ${formData.notes || 'No special requests specified.'}
                       <Users className="w-4 h-4 text-amber-700" />
                     </div>
                     <div>
-                      <span className="text-[10px] font-bold text-stone-400 uppercase tracking-wider block">Guests</span>
+                      <span className="text-[10px] font-bold text-stone-500 uppercase tracking-wider block">Guests</span>
                       <span className="text-xs font-bold text-stone-900 block">
                         {guestCount} {guestCount === 1 ? 'Guest' : 'Guests'}
                       </span>
@@ -1195,16 +1202,18 @@ ${formData.notes || 'No special requests specified.'}
                     <div className="flex items-center gap-1">
                       <button
                         type="button"
+                        aria-label="Decrease corporate guests"
                         onClick={handleGuestDecrement}
-                        className="w-7 h-7 rounded-lg bg-white border border-stone-200 hover:bg-stone-100 flex items-center justify-center text-stone-700 transition-colors cursor-pointer"
+                        className="w-7 h-7 sm:w-7 sm:h-7 min-w-[28px] min-h-[28px] rounded-lg bg-white border border-stone-200 hover:bg-stone-100 flex items-center justify-center text-stone-700 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-1"
                       >
                         <Minus className="w-3.5 h-3.5" />
                       </button>
                       <span className="w-6 text-center text-xs font-bold text-stone-900">{guestCount}</span>
                       <button
                         type="button"
+                        aria-label="Increase corporate guests"
                         onClick={handleGuestIncrement}
-                        className="w-7 h-7 rounded-lg bg-white border border-stone-200 hover:bg-stone-100 flex items-center justify-center text-stone-700 transition-colors cursor-pointer"
+                        className="w-7 h-7 sm:w-7 sm:h-7 min-w-[28px] min-h-[28px] rounded-lg bg-white border border-stone-200 hover:bg-stone-100 flex items-center justify-center text-stone-700 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-1"
                       >
                         <Plus className="w-3.5 h-3.5" />
                       </button>
@@ -1221,7 +1230,7 @@ ${formData.notes || 'No special requests specified.'}
                           type="button"
                           aria-label="Decrease adults"
                           onClick={handleGuestDecrement}
-                          className="w-7 h-7 rounded-lg bg-stone-50 border border-stone-200 hover:bg-stone-100 flex items-center justify-center text-stone-700 transition-colors cursor-pointer"
+                          className="w-7 h-7 sm:w-7 sm:h-7 min-w-[28px] min-h-[28px] rounded-lg bg-stone-50 border border-stone-200 hover:bg-stone-100 flex items-center justify-center text-stone-700 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-1"
                         >
                           <Minus className="w-3.5 h-3.5" />
                         </button>
@@ -1230,7 +1239,7 @@ ${formData.notes || 'No special requests specified.'}
                           type="button"
                           aria-label="Increase adults"
                           onClick={handleGuestIncrement}
-                          className="w-7 h-7 rounded-lg bg-stone-50 border border-stone-200 hover:bg-stone-100 flex items-center justify-center text-stone-700 transition-colors cursor-pointer"
+                          className="w-7 h-7 sm:w-7 sm:h-7 min-w-[28px] min-h-[28px] rounded-lg bg-stone-50 border border-stone-200 hover:bg-stone-100 flex items-center justify-center text-stone-700 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-1"
                         >
                           <Plus className="w-3.5 h-3.5" />
                         </button>
@@ -1240,14 +1249,14 @@ ${formData.notes || 'No special requests specified.'}
                     <div className="flex items-center justify-between bg-white border border-stone-200/80 rounded-xl px-3 py-2">
                       <div className="flex flex-col leading-tight">
                         <span className="text-xs font-semibold text-stone-700">Children</span>
-                        <span className="text-[11px] text-stone-400 font-normal">0-17 years old</span>
+                        <span className="text-[11px] text-stone-500 font-normal">0-17 years old</span>
                       </div>
                       <div className="flex items-center gap-1.5">
                         <button
                           type="button"
                           aria-label="Decrease children"
                           onClick={handleChildrenDecrement}
-                          className="w-7 h-7 rounded-lg bg-stone-50 border border-stone-200 hover:bg-stone-100 flex items-center justify-center text-stone-700 transition-colors cursor-pointer"
+                          className="w-7 h-7 sm:w-7 sm:h-7 min-w-[28px] min-h-[28px] rounded-lg bg-stone-50 border border-stone-200 hover:bg-stone-100 flex items-center justify-center text-stone-700 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-1"
                         >
                           <Minus className="w-3.5 h-3.5" />
                         </button>
@@ -1256,7 +1265,7 @@ ${formData.notes || 'No special requests specified.'}
                           type="button"
                           aria-label="Increase children"
                           onClick={handleChildrenIncrement}
-                          className="w-7 h-7 rounded-lg bg-stone-50 border border-stone-200 hover:bg-stone-100 flex items-center justify-center text-stone-700 transition-colors cursor-pointer"
+                          className="w-7 h-7 sm:w-7 sm:h-7 min-w-[28px] min-h-[28px] rounded-lg bg-stone-50 border border-stone-200 hover:bg-stone-100 flex items-center justify-center text-stone-700 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-1"
                         >
                           <Plus className="w-3.5 h-3.5" />
                         </button>
@@ -1283,7 +1292,7 @@ ${formData.notes || 'No special requests specified.'}
                           aria-label={`Child ${idx + 1} age`}
                           value={childAges[idx] ?? 1}
                           onChange={(e) => handleChildAgeChange(idx, Number(e.target.value))}
-                          className="bg-stone-50 border border-stone-200 focus:border-amber-500 rounded-lg py-1 px-2 text-xs font-medium text-stone-900 outline-none cursor-pointer min-w-0"
+                          className="bg-stone-50 border border-stone-200 focus:border-amber-500 rounded-lg py-1 px-2 text-xs font-medium text-stone-900 outline-none cursor-pointer min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-1"
                         >
                           {CHILD_AGE_OPTIONS.map((opt) => (
                             <option key={opt.value} value={opt.value}>
@@ -1314,11 +1323,12 @@ ${formData.notes || 'No special requests specified.'}
             </label>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div data-booking-error={errors.name ? 'true' : undefined}>
-                <label className="block text-[10px] font-bold text-stone-500 uppercase tracking-wider mb-1">
+              <div className="scroll-mt-28" data-booking-error={errors.name ? 'true' : undefined}>
+                <label htmlFor="bk-name" className="block text-[10px] font-bold text-stone-500 uppercase tracking-wider mb-1">
                   Full Name <span className="text-rose-500">*</span>
                 </label>
                 <input
+                  id="bk-name"
                   type="text"
                   name="name"
                   value={formData.name}
@@ -1336,11 +1346,12 @@ ${formData.notes || 'No special requests specified.'}
                 )}
               </div>
 
-              <div data-booking-error={errors.email ? 'true' : undefined}>
-                <label className="block text-[10px] font-bold text-stone-500 uppercase tracking-wider mb-1">
+              <div className="scroll-mt-28" data-booking-error={errors.email ? 'true' : undefined}>
+                <label htmlFor="bk-email" className="block text-[10px] font-bold text-stone-500 uppercase tracking-wider mb-1">
                   {inquiryType === 'corporate' ? 'Work Email' : 'Email Address'} <span className="text-rose-500">*</span>
                 </label>
                 <input
+                  id="bk-email"
                   type="email"
                   name="email"
                   value={formData.email}
@@ -1360,8 +1371,8 @@ ${formData.notes || 'No special requests specified.'}
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div data-booking-error={errors.phone ? 'true' : undefined}>
-                <label className="block text-[10px] font-bold text-stone-500 uppercase tracking-wider mb-1">
+              <div className="scroll-mt-28" data-booking-error={errors.phone ? 'true' : undefined}>
+                <label htmlFor="bk-phone" className="block text-[10px] font-bold text-stone-500 uppercase tracking-wider mb-1">
                   Phone Number <span className="text-rose-500">*</span>
                 </label>
                 <PhoneInput
@@ -1373,11 +1384,12 @@ ${formData.notes || 'No special requests specified.'}
               </div>
 
               {inquiryType === 'corporate' && (
-                <div data-booking-error={errors.companyName ? 'true' : undefined}>
-                  <label className="block text-[10px] font-bold text-stone-500 uppercase tracking-wider mb-1">
+                <div className="scroll-mt-28" data-booking-error={errors.companyName ? 'true' : undefined}>
+                  <label htmlFor="bk-company-name" className="block text-[10px] font-bold text-stone-500 uppercase tracking-wider mb-1">
                     Company Name <span className="text-rose-500">*</span>
                   </label>
                   <input
+                    id="bk-company-name"
                     type="text"
                     name="companyName"
                     value={formData.companyName}
@@ -1415,10 +1427,11 @@ ${formData.notes || 'No special requests specified.'}
             {guestSectionOpen && (
               <div className="pt-4 space-y-4 animate-fade-in">
                 <div>
-                  <label className="block text-[10px] font-bold text-stone-500 uppercase tracking-wider mb-1">
+                  <label htmlFor="bk-notes" className="block text-[10px] font-bold text-stone-500 uppercase tracking-wider mb-1">
                     Special Requests or Notes
                   </label>
                   <textarea
+                    id="bk-notes"
                     name="notes"
                     rows={2}
                     value={formData.notes}
@@ -1429,7 +1442,7 @@ ${formData.notes || 'No special requests specified.'}
                 </div>
 
                 {inquiryType !== 'corporate' && (
-                  <div className="space-y-3">
+                  <div className="space-y-3 scroll-mt-28" data-booking-error={Object.keys(memberErrors).length > 0 ? 'true' : undefined}>
                     <span className="block text-[10px] font-bold text-stone-500 uppercase tracking-wider">
                       Guest Preferences ({guestCount})
                     </span>
@@ -1456,7 +1469,7 @@ ${formData.notes || 'No special requests specified.'}
               <div
                 ref={submitErrorRef}
                 role="alert"
-                className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium flex items-center gap-2"
+                className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium flex items-center gap-2 scroll-mt-28"
               >
                 <AlertTriangle className="w-4 h-4 shrink-0" />
                 {submitError}
@@ -1466,7 +1479,7 @@ ${formData.notes || 'No special requests specified.'}
             <button
               type="submit"
               disabled={submitting}
-              className="w-full py-3.5 bg-stone-900 hover:bg-stone-800 text-white rounded-full text-xs font-semibold tracking-wider uppercase transition-all shadow-lg shadow-stone-900/10 active:scale-[0.98] cursor-pointer flex items-center justify-center gap-2 disabled:bg-stone-400"
+              className="w-full py-3.5 bg-stone-900 hover:bg-stone-800 text-white rounded-full text-xs font-semibold tracking-wider uppercase transition-all shadow-lg shadow-stone-900/10 active:scale-[0.98] cursor-pointer flex items-center justify-center gap-2 disabled:bg-stone-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
             >
               {submitting ? (
                 <>
@@ -1481,7 +1494,7 @@ ${formData.notes || 'No special requests specified.'}
               )}
             </button>
 
-            <div className="flex items-center justify-center gap-4 text-[10px] text-stone-400 font-light">
+            <div className="flex items-center justify-center gap-4 text-[10px] text-stone-500 font-light">
               <span>Custom Travel Planning</span>
               <span>•</span>
               <span>Complimentary Quote</span>

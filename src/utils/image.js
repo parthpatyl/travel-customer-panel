@@ -16,6 +16,9 @@ const LEGACY_UNSPLASH_URLS = {
   '/assets/unsplash-amalfi.webp': 'https://images.unsplash.com/photo-1533658280853-e4a10c25a30d?auto=format&fit=crop&w=600&q=80',
   '/assets/unsplash-kashmir.webp': 'https://images.unsplash.com/photo-1595815771614-ade9d652a65d?auto=format&fit=crop&w=600&q=80',
   '/assets/unsplash-african-safari.webp': 'https://images.unsplash.com/photo-1516426122078-c23e76319801?auto=format&fit=crop&w=600&q=80',
+  '/assets/unsplash-safari.webp': 'https://images.unsplash.com/photo-1516426122078-c23e76319801?auto=format&fit=crop&w=600&q=80',
+  '/assets/unsplash-maldives.webp': 'https://images.unsplash.com/photo-1514282401047-d79a71a590e8?auto=format&fit=crop&w=600&q=80',
+  '/assets/unsplash-kyoto.webp': 'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=600&q=80',
   '/assets/unsplash-pkg-card.webp': 'https://images.unsplash.com/photo-1528127269322-539801943592?auto=format&fit=crop&w=600&q=80',
 }
 
@@ -196,6 +199,11 @@ export function getImgSrcSet(url, widths = [320, 640, 828, 1200], options = {}) 
   }
 
   const cleanPath = normalizeLegacyAssetPath(url)
+  if (import.meta.env.MODE !== 'test' && !options.forceVercel && LEGACY_UNSPLASH_URLS[cleanPath]) {
+    return widths
+      .map((w) => `${applyUnsplashTransform(LEGACY_UNSPLASH_URLS[cleanPath], { ...options, width: w })} ${w}w`)
+      .join(', ')
+  }
   if (/^\/assets\/\d{10,}-/.test(cleanPath)) return undefined
 
   const canUseVercel = options.vercelOptimize !== false && (options.forceVercel || shouldUseVercelImage())
