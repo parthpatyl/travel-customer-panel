@@ -304,6 +304,8 @@ export default function DestinationsPage({ packages = [], onViewPackage, initial
           pkg.name,
           pkg.description,
           pkg.region,
+          pkg.country,
+          pkg.state,
           pkg.category,
           ...(pkg.highlights || []),
           ...(pkg.inclusions || [])
@@ -378,6 +380,8 @@ export default function DestinationsPage({ packages = [], onViewPackage, initial
           pkg.name,
           pkg.description,
           pkg.region,
+          pkg.country,
+          pkg.state,
           pkg.category,
           ...(pkg.highlights || []),
           ...(pkg.inclusions || [])
@@ -640,7 +644,7 @@ export default function DestinationsPage({ packages = [], onViewPackage, initial
                     <div>
                       {/* Editorial Eyebrow */}
                       <div className="text-[10px] sm:text-[11px] font-bold tracking-[0.16em] text-amber-700 uppercase mb-1.5">
-                        {pkg.region}{pkg.state ? ` · ${pkg.state}` : ''} · {pkg.duration} · {travelType}
+                        {pkg.region}{(pkg.country || pkg.state) ? ` · ${pkg.country || pkg.state}` : ''} · {pkg.duration} · {travelType}
                       </div>
 
                       <h3 className="text-base sm:text-lg font-bold text-stone-900 group-hover:text-amber-700 transition-colors leading-snug mb-2 font-display tracking-tight">
