@@ -246,7 +246,8 @@ export default function UpcomingTrips({ onBook, onViewPackage }) {
                   : 'Guaranteed Departure'
             )
             const isHighlightsExpanded = Boolean(expandedHighlights[dep.id])
-            const visibleHighlights = isHighlightsExpanded ? highlights : highlights.slice(0, 3)
+            const visibleHighlights = isHighlightsExpanded ? highlights : highlights.slice(0, 2)
+            const overviewText = (depPkg?.description || '').split('\n')[0].trim()
             const scarcityPercent = depTotal > 0
               ? Math.min(100, Math.max(0, ((depTotal - spotsLeft) / depTotal) * 100))
               : 100
@@ -328,24 +329,30 @@ export default function UpcomingTrips({ onBook, onViewPackage }) {
                     </p>
                   )}
 
-                  {/* Compact Vertical Highlights List */}
+                  {overviewText && (
+                    <p className="text-xs text-stone-500 font-normal mt-1.5 line-clamp-1">
+                      {overviewText}
+                    </p>
+                  )}
+
+                  {/* Compact Vertical Highlights List (max 2 by default) */}
                   {highlights && highlights.length > 0 && (
-                    <div className="my-4 space-y-1.5">
+                    <div className="my-3.5 space-y-1.5">
                       <ul className="space-y-1.5">
                         {visibleHighlights.map((h, idx) => (
                           <li key={idx} className="flex items-start gap-2 text-[13px] text-stone-600 leading-snug">
                             <Check className="w-3.5 h-3.5 text-stone-500 shrink-0 mt-0.5" strokeWidth={1.5} />
-                            <span>{h}</span>
+                            <span className="line-clamp-1">{h}</span>
                           </li>
                         ))}
                       </ul>
-                      {highlights.length > 3 && (
+                      {highlights.length > 2 && (
                         <button
                           type="button"
                           onClick={() => setExpandedHighlights(prev => ({ ...prev, [dep.id]: !prev[dep.id] }))}
-                          className="pl-5.5 text-[11px] font-medium text-stone-500 hover:text-stone-900 underline underline-offset-2 decoration-stone-300 transition-colors cursor-pointer"
+                          className="pl-5.5 py-1 text-[11px] font-medium text-stone-600 hover:text-stone-900 underline underline-offset-2 decoration-stone-300 transition-colors cursor-pointer"
                         >
-                          {isHighlightsExpanded ? 'Show fewer highlights' : `+${highlights.length - 3} more highlights`}
+                          {isHighlightsExpanded ? 'Show fewer highlights' : `+${highlights.length - 2} more highlights`}
                         </button>
                       )}
                     </div>

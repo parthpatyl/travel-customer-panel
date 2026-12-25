@@ -88,7 +88,7 @@ export default function FeaturedPackages({ packages = [], onViewPackage, setting
                       {pkg.name}
                     </h3>
 
-                    <MarkdownInline className="text-sm text-stone-500 font-normal leading-relaxed line-clamp-2 mb-4 block">
+                    <MarkdownInline className="text-sm text-stone-500 font-normal leading-relaxed line-clamp-1 mb-4 block">
                       {(pkg.description || '').split('\n')[0]}
                     </MarkdownInline>
 

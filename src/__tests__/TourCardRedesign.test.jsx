@@ -123,17 +123,18 @@ describe('Luxury Travel Card Redesign (Card 1 & Card 2)', () => {
     expect(screen.getByText(/Jun 19, 2027 – Jun 26, 2027/)).toBeInTheDocument()
     expect(screen.queryByText(/Days Itinerary/i)).not.toBeInTheDocument()
 
-    // Metadata & first 3 highlights shown
+    // Metadata & first 2 highlights shown
     expect(screen.getByText('Kenya')).toBeInTheDocument()
     expect(screen.getByText('8 Days / 7 Nights')).toBeInTheDocument()
     expect(screen.getByText('Kilimanjaro views & elephant herds')).toBeInTheDocument()
     expect(screen.getByText('Full-day Masai Mara bush safari')).toBeInTheDocument()
-    expect(screen.getByText('Great Rift Valley hippo boat ride')).toBeInTheDocument()
+    expect(screen.queryByText('Great Rift Valley hippo boat ride')).not.toBeInTheDocument()
     expect(screen.queryByText('Lake Nakuru flamingo sanctuary')).not.toBeInTheDocument()
 
     // Expand remaining highlights inline
-    const moreBtn = screen.getByRole('button', { name: /\+2 more highlights/i })
+    const moreBtn = screen.getByRole('button', { name: /\+3 more highlights/i })
     fireEvent.click(moreBtn)
+    expect(screen.getByText('Great Rift Valley hippo boat ride')).toBeInTheDocument()
     expect(screen.getByText('Lake Nakuru flamingo sanctuary')).toBeInTheDocument()
     expect(screen.getByText('Private sundowner in the bush')).toBeInTheDocument()
 
