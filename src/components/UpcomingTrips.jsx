@@ -139,9 +139,9 @@ export default function UpcomingTrips({ onBook, onViewPackage }) {
             <span className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-700 mb-2 block">
               Upcoming Trips
             </span>
-            <h1 className="font-display text-3xl sm:text-4xl text-stone-900 tracking-tight">
+            <h2 className="font-display text-3xl sm:text-4xl text-stone-900 tracking-tight">
               Scheduled Departures
-            </h1>
+            </h2>
           </div>
 
           {/* Right-Aligned Stats Counter Pills (Image 2) */}

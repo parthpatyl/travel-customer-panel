@@ -61,8 +61,17 @@ export default function FeaturedPackages({ packages = [], onViewPackage, setting
             return (
               <article
                 key={pkg.id}
+                role="button"
+                tabIndex={0}
+                aria-label={`View ${pkg.name}`}
                 onClick={() => onViewPackage(pkg)}
-                className="animate-fade-in-up group bg-white border border-[#EAEAE6] rounded-2xl overflow-hidden shadow-[0_1px_2px_rgba(12,10,9,0.03)] hover:shadow-[0_18px_40px_-14px_rgba(12,10,9,0.12)] hover:-translate-y-1 transition-all duration-300 cursor-pointer flex flex-col h-full"
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault()
+                    onViewPackage(pkg)
+                  }
+                }}
+                className="animate-fade-in-up group bg-white border border-[#EAEAE6] rounded-2xl overflow-hidden shadow-[0_1px_2px_rgba(12,10,9,0.03)] hover:shadow-[0_18px_40px_-14px_rgba(12,10,9,0.12)] hover:-translate-y-1 transition-all duration-300 cursor-pointer flex flex-col h-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600"
                 style={{ animationDelay: `${index * 80 + 200}ms` }}
               >
                 {/* Clean 4:3 Image — no overlays */}
