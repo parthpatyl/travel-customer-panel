@@ -69,17 +69,26 @@ export default function TestimonialsSection({ testimonials = [], onNavigate }) {
 
   if (activeReviews.length === 0) {
     return (
-      <section className="py-4 sm:py-5 bg-[#FAF9F5] border-y border-stone-200/70" aria-label="Guest Experiences">
+      <section className="py-12 sm:py-16 bg-[#FAF9F5] border-y border-stone-200/70" aria-label="Guest Experiences">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <span className="editorial-mark text-xs font-semibold uppercase tracking-[0.2em] text-amber-700 mb-3 block">
             Guest Experiences
           </span>
           <h2 className="font-display text-2xl sm:text-3xl text-stone-900 tracking-tight mb-3">
-            What our travellers say
+            No reviews yet
           </h2>
-          <div className="text-center text-stone-400 text-sm italic font-light">
+          <p className="text-stone-500 text-sm font-light max-w-md mx-auto">
             Traveller stories will appear here once verified guests share their experiences.
-          </div>
+          </p>
+          {onNavigate && (
+            <button
+              type="button"
+              onClick={() => onNavigate('gallery')}
+              className="mt-5 inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full border border-amber-500 text-amber-600 hover:bg-amber-500 hover:text-white text-xs font-semibold transition-colors duration-200 cursor-pointer"
+            >
+              Share Your Journey
+            </button>
+          )}
         </div>
       </section>
     )

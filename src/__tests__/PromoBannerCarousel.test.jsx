@@ -124,12 +124,13 @@ describe('PromoBannerCarousel', () => {
     const subtitleEl = within(activeSlide).getByText('Bucket list aurora journey.')
     expect(subtitleEl).toHaveClass('line-clamp-1', 'sm:line-clamp-2')
 
-    // Controls above carousel: dots + always-enabled Previous / Next + sliding transform track
-    const prevBtn = screen.getByRole('button', { name: 'Previous Slide' })
-    const nextBtn = screen.getByRole('button', { name: 'Next Slide' })
-    expect(prevBtn).not.toBeDisabled()
-    expect(nextBtn).not.toBeDisabled()
-    expect(screen.getByRole('button', { name: 'Go to slide 1' })).toHaveClass('bg-amber-500', 'w-5')
+    // Controls above carousel: dots only (centered, no Previous / Next text buttons) + sliding transform track
+    expect(screen.queryByRole('button', { name: 'Previous Slide' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Next Slide' })).not.toBeInTheDocument()
+    const dot1 = screen.getByRole('button', { name: 'Go to slide 1' })
+    const dot2 = screen.getByRole('button', { name: 'Go to slide 2' })
+    expect(dot1).toHaveClass('bg-amber-500', 'w-5')
+    expect(dot1.parentElement.parentElement).toHaveClass('justify-center')
     const track = section.querySelector('.transition-transform')
     expect(track).toBeInTheDocument()
     const initialTransform = track.style.transform
@@ -138,23 +139,18 @@ describe('PromoBannerCarousel', () => {
     // Active slide 1 has HTML overlay text & dark gradient scrim
     expect(screen.getByRole('button', { name: 'View offer: Northern Lights Russia' })).toBeInTheDocument()
 
-    // Click Next -> slides track & switches to slide 2 (image-only, NO dark gradient scrim or overlaid text)
-    fireEvent.click(nextBtn)
+    // Click dot 2 -> slides track & switches to slide 2 (image-only, NO dark gradient scrim or overlaid text)
+    fireEvent.click(dot2)
     expect(track.style.transform).not.toBe(initialTransform)
     const imageOnlySlide = screen.getByRole('button', { name: 'View featured promotion' })
     expect(imageOnlySlide).toBeInTheDocument()
     expect(imageOnlySlide.querySelector('.bg-gradient-to-r')).toBeNull()
     expect(screen.getByRole('button', { name: 'Go to slide 2' })).toHaveClass('bg-amber-500', 'w-5')
 
-    // Click Next again -> wraps infinitely back to slide 1 (with transition end snapping clone to real slide 0)
-    fireEvent.click(nextBtn)
+    // Click dot 1 -> returns to slide 1
+    fireEvent.click(dot1)
     fireEvent.transitionEnd(track)
     expect(screen.getByRole('button', { name: 'View offer: Northern Lights Russia' })).toBeInTheDocument()
-
-    // Click Previous from slide 1 -> wraps infinitely to slide 2
-    fireEvent.click(prevBtn)
-    fireEvent.transitionEnd(track)
-    expect(screen.getByRole('button', { name: 'View featured promotion' })).toBeInTheDocument()
   })
 
   it('hides controls row when after_packages has only 1 active slide', () => {

@@ -1,12 +1,17 @@
+import { useState } from 'react'
 import OptimizedImage from './OptimizedImage'
 import InlineCurrencyPrice from './InlineCurrencyPrice'
 import PromoBannerCarousel from './PromoBannerCarousel'
 import { getPerPersonTaxLabel } from '../utils/currency'
 import { ArrowRight, ArrowUpRight, MapPin, Clock } from 'lucide-react'
 
+const PAGE_SIZE = 8
+
 export default function FeaturedPackages({ packages = [], onViewPackage, settings = {}, onNavigate }) {
-  // Show 2 balanced rows (8 packages) on the 4-column featured grid
-  const featured = packages.slice(0, 8)
+  const [currentPage, setCurrentPage] = useState(1)
+  const totalPages = Math.max(1, Math.ceil(packages.length / PAGE_SIZE))
+  const safePage = Math.min(currentPage, totalPages)
+  const featured = packages.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE)
   const offers = settings.specialOffers || []
 
   return (
@@ -122,6 +127,30 @@ export default function FeaturedPackages({ packages = [], onViewPackage, setting
             )
           })}
         </div>
+
+        {totalPages > 1 && (
+          <nav className="mt-8 flex items-center justify-center gap-3" aria-label="Featured packages pagination">
+            <button
+              type="button"
+              disabled={safePage <= 1}
+              onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+              className="px-4 py-2 rounded-lg border border-stone-200 bg-white text-sm font-medium text-stone-700 hover:bg-stone-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+            >
+              Previous
+            </button>
+            <span className="text-sm text-stone-600 tabular-nums">
+              Page <strong className="text-stone-900">{safePage}</strong> of <strong className="text-stone-900">{totalPages}</strong>
+            </span>
+            <button
+              type="button"
+              disabled={safePage >= totalPages}
+              onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+              className="px-4 py-2 rounded-lg border border-stone-200 bg-white text-sm font-medium text-stone-700 hover:bg-stone-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+            >
+              Next
+            </button>
+          </nav>
+        )}
       </div>
     </section>
   )

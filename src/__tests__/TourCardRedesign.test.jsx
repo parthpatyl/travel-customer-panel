@@ -1,6 +1,7 @@
-import { render, screen, fireEvent } from '@testing-library/react'
+import { render, screen, fireEvent, within } from '@testing-library/react'
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import FeaturedPackages from '../components/FeaturedPackages'
+import DestinationsPage from '../components/DestinationsPage'
 import UpcomingTrips from '../components/UpcomingTrips'
 import DestinationCategories from '../components/DestinationCategories'
 
@@ -74,8 +75,8 @@ describe('Luxury Travel Card Redesign (Card 1 & Card 2)', () => {
     expect(card.parentElement).toHaveClass('lg:grid-cols-4')
   })
 
-  it('Card 1 (FeaturedPackages) renders up to 8 packages (2 rows of 4 on desktop)', () => {
-    const pkgs = Array.from({ length: 10 }, (_, idx) => ({
+  it('Card 1 (FeaturedPackages) renders up to 8 packages per page with Previous/Next pagination when > 8', () => {
+    const pkgs = Array.from({ length: 18 }, (_, idx) => ({
       id: `pkg-${idx + 1}`,
       name: `Journey ${idx + 1}`,
       region: 'Asia',
@@ -87,6 +88,40 @@ describe('Luxury Travel Card Redesign (Card 1 & Card 2)', () => {
     render(<FeaturedPackages packages={pkgs} onViewPackage={vi.fn()} />)
     expect(screen.getByText('Journey 8')).toBeInTheDocument()
     expect(screen.queryByText('Journey 9')).not.toBeInTheDocument()
+
+    const nav = screen.getByRole('navigation', { name: 'Featured packages pagination' })
+    expect(nav).toHaveTextContent('Page 1 of 3')
+    const prevBtn = screen.getByRole('button', { name: 'Previous' })
+    const nextBtn = screen.getByRole('button', { name: 'Next' })
+    expect(prevBtn).toBeDisabled()
+    expect(nextBtn).not.toBeDisabled()
+
+    fireEvent.click(nextBtn)
+    expect(nav).toHaveTextContent('Page 2 of 3')
+    expect(screen.getByText('Journey 9')).toBeInTheDocument()
+    expect(screen.getByText('Journey 16')).toBeInTheDocument()
+    expect(screen.queryByText('Journey 8')).not.toBeInTheDocument()
+    expect(prevBtn).not.toBeDisabled()
+
+    fireEvent.click(nextBtn)
+    expect(nav).toHaveTextContent('Page 3 of 3')
+    expect(screen.getByText('Journey 17')).toBeInTheDocument()
+    expect(screen.getByText('Journey 18')).toBeInTheDocument()
+    expect(nextBtn).toBeDisabled()
+  })
+
+  it('Card 1 (FeaturedPackages) hides pagination when packages <= 8', () => {
+    const pkgs = Array.from({ length: 8 }, (_, idx) => ({
+      id: `pkg-${idx + 1}`,
+      name: `Journey ${idx + 1}`,
+      region: 'Asia',
+      duration: '5 Days',
+      price: 50000,
+      currency: 'INR',
+      cardImage: `/img-${idx + 1}.jpg`,
+    }))
+    render(<FeaturedPackages packages={pkgs} onViewPackage={vi.fn()} />)
+    expect(screen.queryByRole('navigation', { name: 'Featured packages pagination' })).not.toBeInTheDocument()
   })
 
   it('Card 2 (UpcomingTrips) renders frameless minimal card with stacked date badge, rose ctaBadge, 2-item metadata, tax subtitle, and Details pill', async () => {
@@ -308,5 +343,49 @@ describe('Luxury Travel Card Redesign (Card 1 & Card 2)', () => {
     fireEvent.scroll(scrollContainer)
     expect(leftBtn).toHaveClass('opacity-100', 'scale-100', 'pointer-events-auto')
     expect(rightBtn).toHaveClass('opacity-0', 'scale-90', 'pointer-events-none')
+  })
+
+  it('DestinationsPage renders minimal outlined card matching FeaturedPackages (no overview, highlights, or Best Season)', () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: () => Promise.resolve([]) }))
+    const pkg = {
+      id: 'dest-japan-01',
+      name: 'Kyoto Temples & Mount Fuji',
+      region: 'Asia',
+      country: 'Japan',
+      duration: '7 Days / 6 Nights',
+      description: 'Overview sentence that should be hidden.',
+      highlights: ['Fushimi Inari shrine', 'Shinkansen bullet train'],
+      bestMonth: 'Mar – May',
+      ctaBadge: 'Bestseller',
+      price: 168000,
+      currency: 'INR',
+      taxRate: 5,
+      taxInclusive: false,
+      slots: { total: 10, booked: 9 },
+      cardImage: '/kyoto.jpg',
+    }
+
+    const onViewPackage = vi.fn()
+    render(<DestinationsPage packages={[pkg]} onViewPackage={onViewPackage} />)
+
+    const card = screen.getByRole('button', { name: /View Kyoto Temples & Mount Fuji/i })
+    expect(card).toHaveClass('border', 'border-stone-300', 'rounded-2xl')
+    expect(within(card).getByText('Kyoto Temples & Mount Fuji')).toBeInTheDocument()
+    expect(within(card).getByText('Asia')).toBeInTheDocument()
+    expect(within(card).getByText('7 Days / 6 Nights')).toBeInTheDocument()
+    expect(within(card).getByText('per person + 5% GST')).toBeInTheDocument()
+    const detailsPill = within(card).getByText('Details')
+    expect(detailsPill).toHaveClass('border', 'border-amber-500', 'text-amber-600', 'bg-transparent')
+
+    expect(within(card).queryByText(/Overview sentence/i)).not.toBeInTheDocument()
+    expect(within(card).queryByText('Fushimi Inari shrine')).not.toBeInTheDocument()
+    expect(within(card).queryByText('Shinkansen bullet train')).not.toBeInTheDocument()
+    expect(within(card).queryByText('Mar – May')).not.toBeInTheDocument()
+    expect(within(card).queryByText('Bestseller')).not.toBeInTheDocument()
+    expect(within(card).queryByText(/Only 1 left/i)).not.toBeInTheDocument()
+    expect(within(card).queryByText('Explore')).not.toBeInTheDocument()
+
+    fireEvent.click(card)
+    expect(onViewPackage).toHaveBeenCalledWith(pkg)
   })
 })

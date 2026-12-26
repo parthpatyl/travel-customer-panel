@@ -281,7 +281,7 @@ export default function PromoBannerCarousel({
         onMouseLeave={() => setIsPaused(false)}
       >
         {hasMultiple && (
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between gap-4">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-center justify-center">
             <div className="flex items-center gap-1.5" role="tablist" aria-label="Promotion slides">
               {activeOffers.map((_, idx) => (
                 <button
@@ -295,27 +295,6 @@ export default function PromoBannerCarousel({
                   }`}
                 />
               ))}
-            </div>
-
-            <div className="flex items-center gap-4 text-xs font-medium">
-              <button
-                type="button"
-                onClick={prevSlide}
-                aria-label="Previous Slide"
-                className="inline-flex items-center gap-1 text-stone-600 hover:text-stone-900 transition-colors cursor-pointer"
-              >
-                <ChevronLeft className="w-3.5 h-3.5" />
-                <span>Previous</span>
-              </button>
-              <button
-                type="button"
-                onClick={nextSlide}
-                aria-label="Next Slide"
-                className="inline-flex items-center gap-1 text-stone-800 hover:text-stone-950 font-semibold transition-colors cursor-pointer"
-              >
-                <span>Next</span>
-                <ChevronRight className="w-3.5 h-3.5" />
-              </button>
             </div>
           </div>
         )}

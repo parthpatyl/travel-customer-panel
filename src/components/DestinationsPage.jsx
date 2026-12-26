@@ -1,31 +1,22 @@
 import { useState, useEffect, useMemo } from 'react'
-import { formatCurrency, resolvePackagePrices } from '../utils/currency'
+import { resolvePackagePrices, getPerPersonTaxLabel } from '../utils/currency'
 import { useAgencySettings } from '../context/AgencyContext'
 import { useDebouncedValue } from '../hooks/useDebouncedValue'
 import OptimizedImage from './OptimizedImage'
+import InlineCurrencyPrice from './InlineCurrencyPrice'
 import {
   Search,
   SlidersHorizontal,
   ChevronDown,
   RotateCcw,
-  ArrowRight,
+  ArrowUpRight,
+  MapPin,
+  Clock,
   X,
   SearchX
 } from 'lucide-react'
-import Markdown from 'react-markdown'
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000'
-
-const MarkdownInline = ({ children, className }) => (
-  <Markdown
-    components={{
-      p: ({ children }) => <span className={className}>{children}</span>,
-      strong: ({ children }) => <strong className="font-extrabold">{children}</strong>,
-    }}
-  >
-    {children}
-  </Markdown>
-)
 
 // ─── Filter Config ────────────────────────────────────────────────────────────
 const REGIONS = ['All', 'Africa', 'Asia', 'Europe', 'India', 'Middle East', 'Australia', 'North America', 'South America']
@@ -62,33 +53,6 @@ const SORT_OPTIONS = [
   { label: 'Duration: Shortest', value: 'dur-asc' },
   { label: 'Availability', value: 'avail' },
 ]
-
-// Tag packages with travel type keywords for card badge display
-function inferType(pkg) {
-  if (pkg.isBespoke) return 'bespoke'
-  const cat = String(pkg.category || '').toLowerCase()
-  if (cat && cat !== 'standard') return cat
-
-  const catIds = [
-    ...(Array.isArray(pkg.categoryIds) ? pkg.categoryIds : []),
-    ...(Array.isArray(pkg.category_ids) ? pkg.category_ids : [])
-  ].map(c => String(c).toLowerCase())
-
-  if (catIds.includes('wellness') || catIds.includes('spa')) return 'wellness'
-  if (catIds.includes('adventure') || catIds.includes('wildlife')) return 'adventure'
-  if (catIds.includes('romantic') || catIds.includes('honeymoon')) return 'romantic'
-  if (catIds.includes('family')) return 'family'
-  if (catIds.includes('cultural') || catIds.includes('heritage')) return 'cultural'
-  if (catIds.includes('business') || catIds.includes('corporate')) return 'business'
-
-  const text = `${pkg.name || ''} ${(pkg.highlights || []).join(' ')} ${pkg.trend || ''} ${pkg.description || ''}`.toLowerCase()
-  if (text.includes('wellness') || text.includes('yoga') || text.includes('retreat') || text.includes('meditation') || text.includes('spa')) return 'wellness'
-  if (text.includes('family') || text.includes('kids') || text.includes('children')) return 'family'
-  if (text.includes('romantic') || text.includes('couple') || text.includes('honeymoon') || text.includes('sunset')) return 'romantic'
-  if (text.includes('business') || text.includes('executive') || text.includes('corporate') || text.includes('conference')) return 'business'
-  if (text.includes('hiking') || text.includes('trek') || text.includes('alpine') || text.includes('adventure') || text.includes('glacier') || text.includes('safari') || text.includes('scuba')) return 'adventure'
-  return 'cultural'
-}
 
 function matchesTravelType(pkg, type) {
   if (!type || type === 'all') return true
@@ -599,107 +563,79 @@ export default function DestinationsPage({ packages = [], onViewPackage, initial
         {/* ── Package Grid ── */}
         {filteredPackages.length > 0 ? (
           <>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-5 gap-y-7">
             {paginatedPackages.map((pkg, index) => {
-              const spotsLeft = (pkg.slots?.total ?? pkg.slotsTotal ?? 20) - (pkg.slots?.booked ?? pkg.slotsBooked ?? 0)
-              const travelType = inferType(pkg)
+              const rawPrice = pkg.price ?? pkg.basePrice
+              const hasNumericPrice = !pkg.isBespoke && Number.isFinite(Number(rawPrice)) && Number(rawPrice) > 0
+              const taxLabel = getPerPersonTaxLabel(pkg.taxRate, pkg.taxInclusive ?? true)
               return (
                 <article
                   key={pkg.id}
-                  onClick={() => onViewPackage(pkg)}
-                  className="animate-fade-in-up group bg-white border border-stone-200/80 rounded-xl overflow-hidden hover:shadow-lg hover:shadow-stone-900/[0.06] hover:-translate-y-0.5 transition-all duration-400 cursor-pointer flex flex-col h-full"
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`View ${pkg.name}`}
+                  onClick={() => onViewPackage && onViewPackage(pkg)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault()
+                      onViewPackage && onViewPackage(pkg)
+                    }
+                  }}
+                  className="animate-fade-in-up group cursor-pointer flex flex-col h-full rounded-2xl border border-stone-300 hover:border-stone-400 overflow-hidden transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-500"
                   style={{ animationDelay: `${index * 40 + 100}ms` }}
                 >
-                  {/* Card Image */}
-                  <div className="relative aspect-[16/9] sm:aspect-[16/9] lg:aspect-[2.2/1] w-full overflow-hidden shrink-0 bg-stone-100">
+                  {/* Clean overlay-free flush 4:3 Image */}
+                  <div className="relative aspect-[4/3] w-full overflow-hidden shrink-0 bg-stone-100">
                     <OptimizedImage
                       src={pkg.cardImage}
                       alt={pkg.name}
-                      width={640}
-                      sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                      width={800}
+                      sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
+                      className="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-700"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-stone-950/30 via-transparent to-transparent" />
-
-                    {/* Absolute Badge Overlay */}
-                    {pkg.ctaBadge && (
-                      <span className="absolute top-3 sm:top-2.5 left-3 sm:left-2.5 px-2.5 sm:px-2 py-1 sm:py-0.5 rounded-full bg-stone-900/85 text-white text-xs sm:text-[10px] font-semibold uppercase tracking-wider backdrop-blur-sm">
-                        {pkg.ctaBadge}
-                      </span>
-                    )}
-                    {pkg.isBespoke && (
-                      <span className="absolute top-3 sm:top-2.5 left-3 sm:left-2.5 px-2.5 sm:px-2 py-1 sm:py-0.5 rounded-full bg-amber-600 text-white text-xs sm:text-[10px] font-bold uppercase tracking-wider">
-                        Bespoke
-                      </span>
-                    )}
-                    {spotsLeft <= 3 && (
-                      <span className="absolute top-3 sm:top-2.5 right-3 sm:right-2.5 px-2.5 sm:px-2 py-1 sm:py-0.5 rounded-full bg-rose-600 text-white text-xs sm:text-[10px] font-bold uppercase tracking-wider">
-                        Only {spotsLeft} left
-                      </span>
-                    )}
                   </div>
 
-                  {/* Body Content */}
-                  <div className="p-4 sm:p-4.5 flex flex-col flex-grow">
-                    <div>
-                      {/* Editorial Eyebrow */}
-                      <div className="text-[10px] sm:text-[11px] font-bold tracking-[0.16em] text-amber-700 uppercase mb-1.5">
-                        {pkg.region}{(pkg.country || pkg.state) ? ` · ${pkg.country || pkg.state}` : ''} · {pkg.duration} · {travelType}
-                      </div>
+                  {/* Minimal Card Body */}
+                  <div className="p-4 sm:p-5 flex flex-col flex-grow">
+                    <h3 className="font-display text-lg sm:text-[19px] font-semibold text-stone-900 group-hover:text-amber-600 transition-colors leading-[1.28] tracking-tight line-clamp-2 mb-2.5">
+                      {pkg.name}
+                    </h3>
 
-                      <h3 className="text-base sm:text-lg font-bold text-stone-900 group-hover:text-amber-700 transition-colors leading-snug mb-2 font-display tracking-tight">
-                        {pkg.name}
-                      </h3>
-
-                      <MarkdownInline className="text-xs sm:text-[13px] text-stone-500 leading-relaxed line-clamp-2 mb-3 font-normal">
-                        {(pkg.description || '').split('\n')[0]}
-                      </MarkdownInline>
-
-                      {/* Refined Highlights Line */}
-                      <div className="space-y-0.5 mb-2.5">
-                        <span className="text-[10px] sm:text-[11px] font-bold text-stone-400 uppercase tracking-wider block mb-0.5">Highlights</span>
-                        <ul className="space-y-0.5">
-                          {pkg.highlights.slice(0, 2).map((h, i) => (
-                            <li key={i} className="flex items-start gap-1.5 text-xs sm:text-[13px] text-stone-600 font-normal leading-snug">
-                              <span className="text-amber-500 shrink-0 select-none mt-1.5 w-1.5 h-1.5 rounded-full bg-amber-500" />
-                              <MarkdownInline className="text-stone-600 font-normal">{h}</MarkdownInline>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-
-                      {pkg.bestMonth && (
-                        <div className="inline-flex items-center gap-1.5 text-[10px] sm:text-[11px] text-emerald-800 font-semibold bg-emerald-50/60 border border-emerald-100/80 rounded-md px-2 py-0.5 mb-3">
-                          <span className="font-medium text-emerald-600">Best Season:</span>
-                          <span className="font-bold">{pkg.bestMonth}</span>
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Price and Action */}
-                    <div className="flex items-end justify-between pt-3.5 mt-auto border-t border-stone-100">
-                      <div>
-                        {pkg.isBespoke ? (
-                          <>
-                            <span className="text-[10px] font-bold text-stone-400 uppercase tracking-widest block mb-0.5">From</span>
-                            <span className="text-lg sm:text-xl font-extrabold text-stone-900 tabular-nums leading-none">
-                              Custom Quote
-                            </span>
-                          </>
-                        ) : Number(pkg.price ?? pkg.basePrice) > 0 ? (
-                          <>
-                            <span className="text-[10px] font-bold text-stone-400 uppercase tracking-widest block mb-0.5">From</span>
-                            <span className="text-lg sm:text-xl font-extrabold text-stone-900 tabular-nums leading-none">
-                              {formatCurrency(pkg.price ?? pkg.basePrice, pkg.currency)}
-                            </span>
-                          </>
-                        ) : (
-                          <div className="min-h-[2rem]" aria-hidden="true" />
+                    {(pkg.region || pkg.duration) && (
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-stone-600 font-medium mb-4">
+                        {pkg.region && (
+                          <span className="inline-flex items-center gap-1.5 min-w-0">
+                            <MapPin className="w-3.5 h-3.5 text-stone-400 shrink-0" strokeWidth={1.75} />
+                            <span className="truncate">{pkg.region}</span>
+                          </span>
+                        )}
+                        {pkg.duration && (
+                          <span className="inline-flex items-center gap-1.5 shrink-0">
+                            <Clock className="w-3.5 h-3.5 text-stone-400 shrink-0" strokeWidth={1.75} />
+                            <span>{pkg.duration}</span>
+                          </span>
                         )}
                       </div>
-                      <span className="text-stone-800 group-hover:text-amber-700 text-xs font-bold transition-colors flex items-center gap-1.5 pb-0.5">
-                        Explore
-                        <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform duration-300" />
+                    )}
+
+                    {/* Price & Outlined Details Pill Footer */}
+                    <div className="flex items-end justify-between gap-3 mt-auto pt-3.5 border-t border-stone-200">
+                      <div className="min-w-0">
+                        <InlineCurrencyPrice
+                          amount={rawPrice}
+                          currency={pkg.currency}
+                          isBespoke={Boolean(pkg.isBespoke)}
+                          fallbackText={pkg.isBespoke ? 'Custom Quote' : 'On Request'}
+                        />
+                        {hasNumericPrice && (
+                          <span className="block text-[11px] text-stone-500 font-normal mt-0.5 leading-snug">
+                            {taxLabel}
+                          </span>
+                        )}
+                      </div>
+                      <span className="inline-flex items-center gap-1 px-4 py-2 rounded-full border border-amber-500 text-amber-600 bg-transparent group-hover:bg-amber-500 group-hover:text-white text-xs font-semibold transition-colors duration-200 shrink-0 whitespace-nowrap">
+                        <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={2} />
+                        Details
                       </span>
                     </div>
                   </div>

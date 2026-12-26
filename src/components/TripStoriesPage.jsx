@@ -47,12 +47,20 @@ export default function TripStoriesPage({ testimonials = [], packages = [], onSt
     title: ''
   })
 
+  // Base consumer stories (excluding corporate B2B reviews)
+  const baseStories = useMemo(() => {
+    return testimonials.filter(item => item.type !== 'corporate')
+  }, [testimonials])
+
+  const averageRating = useMemo(() => {
+    if (baseStories.length === 0) return null
+    const sum = baseStories.reduce((acc, s) => acc + (Number(s.rating) || 5), 0)
+    return (sum / baseStories.length).toFixed(1)
+  }, [baseStories])
+
   // Filter testimonials
   const filteredStories = useMemo(() => {
-    return testimonials.filter(item => {
-      // Only display consumer/trip stories (exclude corporate B2B reviews)
-      if (item.type === 'corporate') return false
-
+    return baseStories.filter(item => {
       // Role filter
       if (selectedRole !== 'All') {
         const itemRole = item.role || 'Customer'
@@ -74,7 +82,7 @@ export default function TripStoriesPage({ testimonials = [], packages = [], onSt
       }
       return true
     })
-  }, [testimonials, selectedRole, selectedPackage, searchQuery])
+  }, [baseStories, selectedRole, selectedPackage, searchQuery])
 
   const openLightbox = (images, index, storyTitle) => {
     const formattedImages = images.map(img => getImgUrl(img, DEFAULT_FALLBACK_IMAGE))
@@ -140,6 +148,23 @@ export default function TripStoriesPage({ testimonials = [], packages = [], onSt
 
       {/* Main Content & Filters */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        {baseStories.length === 0 ? (
+          <div className="text-center py-20 bg-white rounded-3xl border border-stone-200/90 shadow-xs p-8 space-y-4">
+            <Camera className="w-12 h-12 text-stone-300 mx-auto" />
+            <h2 className="font-display text-2xl sm:text-3xl text-stone-900 tracking-tight">No reviews yet</h2>
+            <p className="text-sm sm:text-base text-stone-500 max-w-md mx-auto font-light">
+              Traveler stories and photos will appear here once guests share their experiences.
+            </p>
+            <button
+              type="button"
+              onClick={() => setIsSubmitModalOpen(true)}
+              className="px-6 py-2.5 bg-amber-600 text-white text-sm font-semibold rounded-full shadow hover:bg-amber-500 transition-colors cursor-pointer"
+            >
+              Share Your Journey
+            </button>
+          </div>
+        ) : (
+        <>
         {/* Search & Filter Bar */}
         <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-stone-200/80 space-y-4 mb-10">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -203,10 +228,10 @@ export default function TripStoriesPage({ testimonials = [], packages = [], onSt
               {[...Array(5)].map((_, i) => (
                 <Star key={i} className="w-5 h-5 fill-amber-400 text-amber-400" />
               ))}
-              <span className="ml-2 font-display text-lg font-bold text-white">4.9 / 5.0</span>
+              <span className="ml-2 font-display text-lg font-bold text-white tabular-nums">{averageRating} / 5.0</span>
             </div>
             <h3 className="font-display text-2xl sm:text-3xl text-white tracking-tight">
-              Loved by 350+ discerning luxury travelers
+              {baseStories.length} verified traveler {baseStories.length === 1 ? 'story' : 'stories'}
             </h3>
             <p className="text-xs sm:text-sm text-stone-300 font-light max-w-xl">
               Authentic stories, verified impressions, and unscripted memories from guests who explored the world with Kraft Your Trip.
@@ -370,6 +395,8 @@ export default function TripStoriesPage({ testimonials = [], packages = [], onSt
               )
             })}
           </div>
+        )}
+        </>
         )}
       </section>
 
