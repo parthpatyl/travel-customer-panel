@@ -5,7 +5,7 @@ import OptimizedImage from './OptimizedImage'
 import {
   ArrowLeft, Check, CheckCircle2, X, Phone, Mail, Clock, Globe, Flame,
   MapPin, Hotel, Compass, User, Car, Plane, Ship, Printer, Share2,
-  Copy, CheckCheck, Send, Calendar, Users, MessageSquare, Sparkles
+  Copy, CheckCheck, Send, Calendar, Users, MessageSquare, Sparkles, ChevronDown
 } from 'lucide-react'
 import { SmartMarkdown, SmartMarkdownInline, flattenBulletedItems } from '../utils/markdownUtils'
 import PackageBrochureModal from './PackageBrochureModal'
@@ -41,6 +41,12 @@ function calculateEndDate(startDate, durationDays) {
 
 export default function PackageDetail({ pkg, onBook, settings = {}, onBack }) {
   const [activeTab, setActiveTab] = useState('itinerary') // tabs: itinerary, inclusions
+  const [expandedDays, setExpandedDays] = useState(() => new Set())
+  const [prevPkgId, setPrevPkgId] = useState(pkg?.id)
+  if (pkg?.id !== prevPkgId) {
+    setPrevPkgId(pkg?.id)
+    setExpandedDays(new Set())
+  }
   const [weather, setWeather] = useState(null)
   const [groupDepartures, setGroupDepartures] = useState([])
   const [isBrochureOpen, setIsBrochureOpen] = useState(false)
@@ -80,6 +86,22 @@ export default function PackageDetail({ pkg, onBook, settings = {}, onBack }) {
   const spotsLeft = totalSlots - bookedSlots
 
   const pkgDays = parseDurationDays(pkg?.duration)
+  const itineraryItems = Array.isArray(pkg?.itinerary) ? pkg.itinerary : []
+  const allDaysExpanded = itineraryItems.length > 0 && expandedDays.size === itineraryItems.length
+
+  const toggleItineraryDay = (idx) => {
+    setExpandedDays((prev) => {
+      const next = new Set(prev)
+      if (next.has(idx)) next.delete(idx)
+      else next.add(idx)
+      return next
+    })
+  }
+
+  const toggleAllItineraryDays = () => {
+    setExpandedDays(allDaysExpanded ? new Set() : new Set(itineraryItems.map((_, idx) => idx)))
+  }
+
   const computedEndDate = selectedDeparture?.returnDate
     ? selectedDeparture.returnDate.split('T')[0]
     : calculateEndDate(travelDate, pkgDays)
@@ -629,23 +651,83 @@ export default function PackageDetail({ pkg, onBook, settings = {}, onBack }) {
               <div className="p-6 md:p-8">
                 {/* Tab content: Itinerary */}
                 {activeTab === 'itinerary' && (
-                  <div className="relative border-l-2 border-stone-200 pl-6 ml-3 space-y-7">
-                    {(pkg.itinerary || []).map((dayItem, idx) => (
-                      <div key={idx} className="relative group">
-                        {/* Bullet circle */}
-                        <div className="absolute -left-[34px] top-1.5 w-4 h-4 rounded-full bg-amber-600 border-4 border-white shadow-sm transition-transform duration-300 group-hover:scale-125" />
-
-                        <div>
-                          <span className="text-xs text-amber-700 font-bold uppercase tracking-[0.18em] block mb-1">
-                            Day {dayItem.day}
-                          </span>
-                          <h4 className="font-display text-base text-stone-900 mb-1.5">
-                            {dayItem.title}
-                          </h4>
-                          <SmartMarkdown content={dayItem.desc} className="text-sm text-stone-600 leading-relaxed font-light" />
-                        </div>
+                  <div>
+                    {itineraryItems.length > 0 && (
+                      <div className="flex items-center justify-between mb-5">
+                        <span className="text-xs font-medium text-stone-500 tabular-nums">
+                          {itineraryItems.length} {itineraryItems.length === 1 ? 'Day' : 'Days'}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={toggleAllItineraryDays}
+                          className="text-xs font-semibold text-amber-700 hover:text-amber-600 transition-colors cursor-pointer"
+                        >
+                          {allDaysExpanded ? 'Collapse all' : 'Expand all'}
+                        </button>
                       </div>
-                    ))}
+                    )}
+                    <div className="relative border-l-2 border-stone-200 pl-6 ml-3 space-y-4">
+                      {itineraryItems.map((dayItem, idx) => {
+                        const isExpanded = expandedDays.has(idx)
+                        const headerId = `itinerary-day-header-${idx}`
+                        const panelId = `itinerary-day-panel-${idx}`
+                        return (
+                          <div key={idx} className="relative group">
+                            {/* Bullet circle */}
+                            <div
+                              className={`absolute -left-[34px] top-2.5 w-4 h-4 rounded-full border-4 border-white shadow-sm transition-all duration-300 ${
+                                isExpanded
+                                  ? 'bg-amber-600 scale-110'
+                                  : 'bg-stone-300 group-hover:bg-amber-500 group-hover:scale-110'
+                              }`}
+                            />
+
+                            <div className="border-b border-stone-100 pb-4 last:border-b-0 last:pb-0">
+                              <button
+                                id={headerId}
+                                type="button"
+                                aria-expanded={isExpanded}
+                                aria-controls={panelId}
+                                onClick={() => toggleItineraryDay(idx)}
+                                className="w-full flex items-center justify-between gap-4 text-left py-1 cursor-pointer rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500"
+                              >
+                                <div className="min-w-0">
+                                  <span className="text-xs text-amber-700 font-bold uppercase tracking-[0.18em] block mb-0.5">
+                                    Day {dayItem.day}
+                                  </span>
+                                  <h4 className="font-display text-base text-stone-900 group-hover:text-amber-700 transition-colors">
+                                    {dayItem.title}
+                                  </h4>
+                                </div>
+                                <ChevronDown
+                                  className={`w-4 h-4 text-stone-400 shrink-0 transition-transform duration-300 ease-out ${
+                                    isExpanded ? 'rotate-180 text-amber-700' : ''
+                                  }`}
+                                  aria-hidden="true"
+                                />
+                              </button>
+
+                              <div
+                                id={panelId}
+                                role="region"
+                                aria-labelledby={headerId}
+                                aria-hidden={!isExpanded}
+                                inert={!isExpanded}
+                                className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out ${
+                                  isExpanded ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+                                }`}
+                              >
+                                <div className="overflow-hidden">
+                                  <div className="pt-2.5 pr-6">
+                                    <SmartMarkdown content={dayItem.desc} className="text-sm text-stone-600 leading-relaxed font-light" />
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        )
+                      })}
+                    </div>
                   </div>
                 )}
 

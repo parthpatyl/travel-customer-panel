@@ -137,4 +137,92 @@ describe('Customer Site Group Departure Sync & PackageDetail Fixes', () => {
     expect(eurResolved.inrPrice).toBe(92000)
     expect(eurResolved.usdPrice).toBe(1082.35)
   })
+
+  it('renders itinerary days as a multi-open accordion collapsed by default with expand/collapse all', () => {
+    global.fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => [] })
+
+    const pkgA = {
+      id: 'PKG-ACC-1',
+      name: 'Alpine Escape',
+      duration: '3 Days',
+      region: 'Europe',
+      price: 120000,
+      currency: 'INR',
+      slots: { booked: 0, total: 10 },
+      description: 'Swiss Alps journey.',
+      highlights: ['Scenic train'],
+      inclusions: ['Hotel'],
+      exclusions: ['Flights'],
+      itinerary: [
+        { day: 1, title: 'Arrive in Zurich', desc: 'Airport transfer and hotel check-in.' },
+        { day: 2, title: 'Interlaken Excursion', desc: 'Mountain railway and lake cruise.' },
+        { day: 3, title: 'Departure', desc: 'Return flight home.' }
+      ]
+    }
+
+    const { rerender } = render(<PackageDetail pkg={pkgA} onBack={vi.fn()} />)
+
+    const day1Btn = screen.getByRole('button', { name: /Day 1\s*Arrive in Zurich/i })
+    const day2Btn = screen.getByRole('button', { name: /Day 2\s*Interlaken Excursion/i })
+    const day3Btn = screen.getByRole('button', { name: /Day 3\s*Departure/i })
+
+    // Collapsed by default
+    expect(day1Btn).toHaveAttribute('aria-expanded', 'false')
+    expect(day2Btn).toHaveAttribute('aria-expanded', 'false')
+    expect(day3Btn).toHaveAttribute('aria-expanded', 'false')
+    expect(document.getElementById('itinerary-day-panel-0')).toHaveAttribute('aria-hidden', 'true')
+    expect(screen.getByRole('button', { name: /Expand all/i })).toBeInTheDocument()
+
+    // Multi-open: opening day 2 keeps day 1 open
+    fireEvent.click(day1Btn)
+    fireEvent.click(day2Btn)
+    expect(day1Btn).toHaveAttribute('aria-expanded', 'true')
+    expect(day2Btn).toHaveAttribute('aria-expanded', 'true')
+    expect(day3Btn).toHaveAttribute('aria-expanded', 'false')
+    expect(document.getElementById('itinerary-day-panel-0')).toHaveAttribute('aria-hidden', 'false')
+
+    // Toggle individual day closed
+    fireEvent.click(day1Btn)
+    expect(day1Btn).toHaveAttribute('aria-expanded', 'false')
+    expect(day2Btn).toHaveAttribute('aria-expanded', 'true')
+
+    // Expand all / Collapse all
+    fireEvent.click(screen.getByRole('button', { name: /Expand all/i }))
+    expect(day1Btn).toHaveAttribute('aria-expanded', 'true')
+    expect(day2Btn).toHaveAttribute('aria-expanded', 'true')
+    expect(day3Btn).toHaveAttribute('aria-expanded', 'true')
+    const collapseBtn = screen.getByRole('button', { name: /Collapse all/i })
+
+    fireEvent.click(collapseBtn)
+    expect(day1Btn).toHaveAttribute('aria-expanded', 'false')
+    expect(day2Btn).toHaveAttribute('aria-expanded', 'false')
+    expect(day3Btn).toHaveAttribute('aria-expanded', 'false')
+
+    // Open day 1, then switch package -> resets to collapsed
+    fireEvent.click(day1Btn)
+    expect(day1Btn).toHaveAttribute('aria-expanded', 'true')
+    const pkgB = { ...pkgA, id: 'PKG-ACC-2', name: 'Nordic Escape' }
+    rerender(<PackageDetail pkg={pkgB} onBack={vi.fn()} />)
+    expect(screen.getByRole('button', { name: /Day 1\s*Arrive in Zurich/i })).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  it('hides expand/collapse all toggle when itinerary is empty', () => {
+    global.fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => [] })
+    const pkg = {
+      id: 'PKG-EMPTY-ITIN',
+      name: 'Custom Escape',
+      duration: '3 Days',
+      region: 'Asia',
+      price: 50000,
+      currency: 'INR',
+      slots: { booked: 0, total: 10 },
+      description: 'Flexible trip.',
+      highlights: [],
+      inclusions: [],
+      exclusions: [],
+      itinerary: []
+    }
+    render(<PackageDetail pkg={pkg} onBack={vi.fn()} />)
+    expect(screen.queryByRole('button', { name: /Expand all|Collapse all/i })).not.toBeInTheDocument()
+  })
 })
