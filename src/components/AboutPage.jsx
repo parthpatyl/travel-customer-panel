@@ -60,7 +60,7 @@ export default function AboutPage() {
   const philosophyImg = philosophy.image || ''
 
   return (
-    <section className="bg-[#FAFAFA]">
+    <section className="bg-[#F1F2F4]">
       {/* Banner */}
       <div className="relative py-20 sm:py-28 bg-stone-900 overflow-hidden flex items-center justify-center">
         <div className="absolute inset-0">
@@ -128,7 +128,7 @@ export default function AboutPage() {
       </div>
 
       {/* Core Values Section */}
-      <div className="bg-[#F4F4F5] border-y border-stone-200/70 py-16 sm:py-20">
+      <div className="bg-[#E8EAEE] border-y border-stone-200/70 py-16 sm:py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
             <span className="editorial-mark text-xs font-semibold uppercase tracking-[0.2em] text-amber-700 mb-3">

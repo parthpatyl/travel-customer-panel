@@ -114,8 +114,8 @@ describe('Trip Enquiry Frontend Date Calculation & Logic', () => {
       />
     )
 
-    // Expand 2nd accordion (Reserve This Journey) before filling form
-    fireEvent.click(screen.getByRole('button', { name: /Reserve This Journey/i }))
+    // Reserve This Journey accordion is active/expanded by default
+    expect(screen.getByRole('button', { name: /Reserve This Journey/i })).toHaveAttribute('aria-expanded', 'true')
 
     // Fill form fields
     const nameInput = screen.getByPlaceholderText(/eleanor vance/i)

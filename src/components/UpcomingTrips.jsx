@@ -191,7 +191,7 @@ export default function UpcomingTrips({ onBook, onViewPackage }) {
   }
 
   return (
-    <section className="py-4 sm:py-5 bg-[#FAFAFA]">
+    <section className="py-4 sm:py-5 bg-[#F1F2F4]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header & Stats Bar */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-4 sm:mb-5 pb-4 border-b border-stone-200">
@@ -486,7 +486,7 @@ export default function UpcomingTrips({ onBook, onViewPackage }) {
             <div className="p-4 sm:p-6 overflow-y-auto space-y-5 flex-1 min-h-0 custom-scrollbar">
               {/* Flight / Tour notes */}
               {selectedDepartureItinerary.dep.notes && (
-                <div className="bg-[#F4F4F5] border border-amber-200/80 rounded-xl p-3.5 sm:p-4 space-y-1">
+                <div className="bg-[#E8EAEE] border border-amber-200/80 rounded-xl p-3.5 sm:p-4 space-y-1">
                   <h4 className="text-[11px] sm:text-xs font-bold text-stone-800 uppercase tracking-wider">Departure Details & Flight Notes</h4>
                   <p className="text-xs text-stone-600 leading-relaxed break-words">{selectedDepartureItinerary.dep.notes}</p>
                 </div>

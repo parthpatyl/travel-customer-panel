@@ -49,7 +49,7 @@ export default function PhoneInput({ countryCode, phone, onChange, onBlur, error
   return (
     <div className="space-y-1">
       <div className="flex gap-2.5">
-        <div className={`relative w-[4.5rem] h-12 rounded-full border ${error ? 'border-rose-400 focus-within:border-rose-500 focus-within:ring-2 focus-within:ring-rose-200 bg-rose-50/20' : 'border-stone-200 focus-within:border-amber-500 focus-within:ring-2 focus-within:ring-amber-200 bg-[#F4F4F5]'} shrink-0 transition-all`}>
+        <div className={`relative w-[4.5rem] h-12 rounded-full border ${error ? 'border-rose-400 focus-within:border-rose-500 focus-within:ring-2 focus-within:ring-rose-200 bg-rose-50/20' : 'border-stone-200 focus-within:border-amber-500 focus-within:ring-2 focus-within:ring-amber-200 bg-[#E8EAEE]'} shrink-0 transition-all`}>
           <span className="absolute inset-0 flex items-center justify-center text-sm font-medium text-stone-900 pointer-events-none">
             {currentCode}
           </span>
@@ -78,7 +78,7 @@ export default function PhoneInput({ countryCode, phone, onChange, onBlur, error
             onChange={handlePhoneChange}
             onBlur={onBlur}
             placeholder={getPlaceholder(currentCode)}
-            className={`w-full h-12 ${error ? 'bg-rose-50/20 border-rose-400 focus:border-rose-500 focus:ring-2 focus:ring-rose-200' : 'bg-[#F4F4F5] border-stone-200 focus:border-amber-500 focus:ring-2 focus:ring-amber-200'
+            className={`w-full h-12 ${error ? 'bg-rose-50/20 border-rose-400 focus:border-rose-500 focus:ring-2 focus:ring-rose-200' : 'bg-[#E8EAEE] border-stone-200 focus:border-amber-500 focus:ring-2 focus:ring-amber-200'
               } border rounded-full pl-10 pr-4 text-sm text-stone-900 placeholder-stone-400 outline-none transition-all`}
           />
         </div>

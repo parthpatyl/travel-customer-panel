@@ -91,15 +91,15 @@ export default function DestinationCategories({ onExplore, packages = [] }) {
   if (destinations.length === 0) return null
 
   return (
-    <section className="relative z-10 py-4 sm:py-5 bg-[#FAFAFA] overflow-hidden" aria-label="Explore destinations">
+    <section className="relative z-10 py-4 sm:py-5 bg-[#F1F2F4] overflow-hidden" aria-label="Explore destinations">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="relative">
           {/* Fade masks */}
           <div
-            className={`pointer-events-none absolute inset-y-0 left-0 w-10 sm:w-14 z-10 bg-gradient-to-r from-[#FAFAFA] to-transparent transition-opacity duration-300 ${canScrollLeft ? 'opacity-100' : 'opacity-0'}`}
+            className={`pointer-events-none absolute inset-y-0 left-0 w-10 sm:w-14 z-10 bg-gradient-to-r from-[#F1F2F4] to-transparent transition-opacity duration-300 ${canScrollLeft ? 'opacity-100' : 'opacity-0'}`}
           />
           <div
-            className={`pointer-events-none absolute inset-y-0 right-0 w-10 sm:w-14 z-10 bg-gradient-to-l from-[#FAFAFA] to-transparent transition-opacity duration-300 ${canScrollRight ? 'opacity-100' : 'opacity-0'}`}
+            className={`pointer-events-none absolute inset-y-0 right-0 w-10 sm:w-14 z-10 bg-gradient-to-l from-[#F1F2F4] to-transparent transition-opacity duration-300 ${canScrollRight ? 'opacity-100' : 'opacity-0'}`}
           />
 
           {/* Floating circular scroll controls (desktop) */}

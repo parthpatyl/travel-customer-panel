@@ -42,16 +42,27 @@ function calculateEndDate(startDate, durationDays) {
 export default function PackageDetail({ pkg, onBook, settings = {}, onBack }) {
   const [activeTab, setActiveTab] = useState('itinerary') // tabs: itinerary, inclusions
   const [expandedDays, setExpandedDays] = useState(() => new Set())
+  const [expandedIncSections, setExpandedIncSections] = useState(() => new Set())
   const [highlightsOpen, setHighlightsOpen] = useState(false)
   const [isSummaryOpen, setIsSummaryOpen] = useState(true)
-  const [isBookingOpen, setIsBookingOpen] = useState(false)
+  const [isBookingOpen, setIsBookingOpen] = useState(true)
   const [prevPkgId, setPrevPkgId] = useState(pkg?.id)
   if (pkg?.id !== prevPkgId) {
     setPrevPkgId(pkg?.id)
     setExpandedDays(new Set())
+    setExpandedIncSections(new Set())
     setHighlightsOpen(false)
     setIsSummaryOpen(true)
-    setIsBookingOpen(false)
+    setIsBookingOpen(true)
+  }
+
+  const toggleIncSection = (key) => {
+    setExpandedIncSections((prev) => {
+      const next = new Set(prev)
+      if (next.has(key)) next.delete(key)
+      else next.add(key)
+      return next
+    })
   }
   const [weather, setWeather] = useState(null)
   const [groupDepartures, setGroupDepartures] = useState([])
@@ -519,7 +530,7 @@ export default function PackageDetail({ pkg, onBook, settings = {}, onBack }) {
   }, [pkg?.region, pkg?.name, pkg?.description, pkg?.id]);
 
   return (
-    <section className="bg-[#FAFAFA] pb-24">
+    <section className="bg-[#F1F2F4] pb-24">
       {/* Hero Header */}
       <div className="relative h-[47vh] md:h-[55vh] overflow-hidden">
         <OptimizedImage
@@ -778,42 +789,92 @@ export default function PackageDetail({ pkg, onBook, settings = {}, onBack }) {
                   const inclusionsList = flattenBulletedItems(pkg.inclusions)
                   const exclusionsList = flattenBulletedItems(pkg.exclusions)
 
-                  return (
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                      {/* Inclusions */}
-                      <div>
-                        <h4 className="text-xs font-bold text-stone-900 uppercase tracking-[0.15em] mb-4 border-b border-stone-100 pb-2 flex items-center gap-2">
-                          <span className="w-1.5 h-1.5 bg-emerald-500 rounded-full" /> What's Included
-                        </h4>
-                        {hasAnyAmenities && (
-                          <div className="flex flex-wrap items-center gap-2 mb-4 p-2 bg-emerald-50/70 border border-emerald-100 rounded-xl">
-                            {hasHotel && <span className="inline-flex items-center gap-1.5 text-xs text-emerald-800 font-medium px-2 py-0.5 bg-white rounded-md shadow-2xs"><Hotel className="w-3.5 h-3.5 text-emerald-600" /> Hotel</span>}
-                            {hasFlight && <span className="inline-flex items-center gap-1.5 text-xs text-emerald-800 font-medium px-2 py-0.5 bg-white rounded-md shadow-2xs"><Plane className="w-3.5 h-3.5 text-emerald-600" /> Flights</span>}
-                            {hasSightseeing && <span className="inline-flex items-center gap-1.5 text-xs text-emerald-800 font-medium px-2 py-0.5 bg-white rounded-md shadow-2xs"><Compass className="w-3.5 h-3.5 text-emerald-600" /> Sightseeing</span>}
-                            {hasGuide && <span className="inline-flex items-center gap-1.5 text-xs text-emerald-800 font-medium px-2 py-0.5 bg-white rounded-md shadow-2xs"><User className="w-3.5 h-3.5 text-emerald-600" /> Guide</span>}
-                            {hasTransfer && <span className="inline-flex items-center gap-1.5 text-xs text-emerald-800 font-medium px-2 py-0.5 bg-white rounded-md shadow-2xs"><Car className="w-3.5 h-3.5 text-emerald-600" /> Transfers</span>}
-                            {hasCruise && <span className="inline-flex items-center gap-1.5 text-xs text-emerald-800 font-medium px-2 py-0.5 bg-white rounded-md shadow-2xs"><Ship className="w-3.5 h-3.5 text-emerald-600" /> Cruise</span>}
+                  const renderIncAccordion = (key, title, dotClass, content, count = null) => {
+                    const isOpen = expandedIncSections.has(key)
+                    const headerId = `inc-section-header-${key}`
+                    const panelId = `inc-section-panel-${key}`
+                    return (
+                      <div key={key} className="border border-stone-200/80 rounded-xl overflow-hidden bg-white">
+                        <button
+                          type="button"
+                          id={headerId}
+                          aria-expanded={isOpen}
+                          aria-controls={panelId}
+                          onClick={() => toggleIncSection(key)}
+                          className="w-full px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-stone-50/70 transition-colors cursor-pointer"
+                        >
+                          <span className="text-xs font-bold text-stone-900 uppercase tracking-[0.15em] flex items-center gap-2">
+                            <span className={`w-1.5 h-1.5 rounded-full ${dotClass}`} />
+                            {title}
+                            {count !== null && count > 0 && (
+                              <span className="text-[11px] font-medium text-stone-400 normal-case tracking-normal tabular-nums">
+                                ({count})
+                              </span>
+                            )}
+                          </span>
+                          <ChevronDown
+                            className={`w-4 h-4 text-stone-500 shrink-0 transition-transform duration-300 ${
+                              isOpen ? 'rotate-180 text-amber-700' : ''
+                            }`}
+                          />
+                        </button>
+                        <div
+                          id={panelId}
+                          role="region"
+                          aria-labelledby={headerId}
+                          aria-hidden={!isOpen}
+                          inert={!isOpen}
+                          className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out ${
+                            isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+                          }`}
+                        >
+                          <div className="overflow-hidden">
+                            <div className="px-4 sm:px-5 pb-4 pt-3 border-t border-stone-100">
+                              {content}
+                            </div>
                           </div>
-                        )}
-                        <ul className="space-y-3">
-                          {inclusionsList.length > 0 ? (
-                            inclusionsList.map((inc, i) => (
-                              <li key={i} className="flex gap-2.5 items-start text-sm text-stone-700 leading-relaxed font-light">
-                                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-                                <SmartMarkdownInline>{inc}</SmartMarkdownInline>
-                              </li>
-                            ))
-                          ) : (
-                            <li className="text-xs text-stone-400 italic">No specific inclusions listed for this package. Contact our travel specialist for tailored inclusions.</li>
-                          )}
-                        </ul>
+                        </div>
                       </div>
+                    )
+                  }
 
-                      {/* Exclusions */}
-                      <div>
-                        <h4 className="text-xs font-bold text-stone-900 uppercase tracking-[0.15em] mb-4 border-b border-stone-100 pb-2 flex items-center gap-2">
-                          <span className="w-1.5 h-1.5 bg-rose-500 rounded-full" /> What's Excluded
-                        </h4>
+                  return (
+                    <div className="space-y-3">
+                      {renderIncAccordion(
+                        'included',
+                        "What's Included",
+                        'bg-emerald-500',
+                        <>
+                          {hasAnyAmenities && (
+                            <div className="flex flex-wrap items-center gap-2 mb-4 p-2 bg-emerald-50/70 border border-emerald-100 rounded-xl">
+                              {hasHotel && <span className="inline-flex items-center gap-1.5 text-xs text-emerald-800 font-medium px-2 py-0.5 bg-white rounded-md shadow-2xs"><Hotel className="w-3.5 h-3.5 text-emerald-600" /> Hotel</span>}
+                              {hasFlight && <span className="inline-flex items-center gap-1.5 text-xs text-emerald-800 font-medium px-2 py-0.5 bg-white rounded-md shadow-2xs"><Plane className="w-3.5 h-3.5 text-emerald-600" /> Flights</span>}
+                              {hasSightseeing && <span className="inline-flex items-center gap-1.5 text-xs text-emerald-800 font-medium px-2 py-0.5 bg-white rounded-md shadow-2xs"><Compass className="w-3.5 h-3.5 text-emerald-600" /> Sightseeing</span>}
+                              {hasGuide && <span className="inline-flex items-center gap-1.5 text-xs text-emerald-800 font-medium px-2 py-0.5 bg-white rounded-md shadow-2xs"><User className="w-3.5 h-3.5 text-emerald-600" /> Guide</span>}
+                              {hasTransfer && <span className="inline-flex items-center gap-1.5 text-xs text-emerald-800 font-medium px-2 py-0.5 bg-white rounded-md shadow-2xs"><Car className="w-3.5 h-3.5 text-emerald-600" /> Transfers</span>}
+                              {hasCruise && <span className="inline-flex items-center gap-1.5 text-xs text-emerald-800 font-medium px-2 py-0.5 bg-white rounded-md shadow-2xs"><Ship className="w-3.5 h-3.5 text-emerald-600" /> Cruise</span>}
+                            </div>
+                          )}
+                          <ul className="space-y-3">
+                            {inclusionsList.length > 0 ? (
+                              inclusionsList.map((inc, i) => (
+                                <li key={i} className="flex gap-2.5 items-start text-sm text-stone-700 leading-relaxed font-light">
+                                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                                  <SmartMarkdownInline>{inc}</SmartMarkdownInline>
+                                </li>
+                              ))
+                            ) : (
+                              <li className="text-xs text-stone-400 italic">No specific inclusions listed for this package. Contact our travel specialist for tailored inclusions.</li>
+                            )}
+                          </ul>
+                        </>,
+                        inclusionsList.length
+                      )}
+
+                      {renderIncAccordion(
+                        'excluded',
+                        "What's Excluded",
+                        'bg-rose-500',
                         <ul className="space-y-3">
                           {exclusionsList.length > 0 ? (
                             exclusionsList.map((exc, i) => (
@@ -825,30 +886,25 @@ export default function PackageDetail({ pkg, onBook, settings = {}, onBack }) {
                           ) : (
                             <li className="text-xs text-stone-400 italic">No specific exclusions listed. Standard booking conditions apply.</li>
                           )}
-                        </ul>
-                      </div>
+                        </ul>,
+                        exclusionsList.length
+                      )}
 
-                      {/* Special Notes / Important Information */}
-                      {pkg.specialNotes && (
-                        <div className="md:col-span-2 pt-4 border-t border-stone-100 space-y-2">
-                          <h4 className="text-xs font-bold text-stone-900 uppercase tracking-[0.15em] flex items-center gap-2">
-                            <span className="w-1.5 h-1.5 bg-rose-500 rounded-full" /> Important Information / Special Notes
-                          </h4>
-                          <div className="p-4 bg-rose-50/60 border border-rose-200/70 rounded-xl text-xs text-stone-700 leading-relaxed">
-                            <SmartMarkdown content={pkg.specialNotes} />
-                          </div>
+                      {pkg.specialNotes && renderIncAccordion(
+                        'notes',
+                        'Important Information / Special Notes',
+                        'bg-rose-500',
+                        <div className="p-4 bg-rose-50/60 border border-rose-200/70 rounded-xl text-xs text-stone-700 leading-relaxed">
+                          <SmartMarkdown content={pkg.specialNotes} />
                         </div>
                       )}
 
-                      {/* Terms & Conditions */}
-                      {pkg.termsAndConditions && (
-                        <div className="md:col-span-2 pt-4 border-t border-stone-100 space-y-2">
-                          <h4 className="text-xs font-bold text-stone-900 uppercase tracking-[0.15em] flex items-center gap-2">
-                            <span className="w-1.5 h-1.5 bg-amber-500 rounded-full" /> Terms & Conditions
-                          </h4>
-                          <div className="p-4 bg-amber-50/60 border border-amber-200/70 rounded-xl text-xs text-stone-700 leading-relaxed">
-                            <SmartMarkdown content={pkg.termsAndConditions} />
-                          </div>
+                      {pkg.termsAndConditions && renderIncAccordion(
+                        'terms',
+                        'Terms & Conditions',
+                        'bg-amber-500',
+                        <div className="p-4 bg-amber-50/60 border border-amber-200/70 rounded-xl text-xs text-stone-700 leading-relaxed">
+                          <SmartMarkdown content={pkg.termsAndConditions} />
                         </div>
                       )}
                     </div>
@@ -1101,7 +1157,7 @@ export default function PackageDetail({ pkg, onBook, settings = {}, onBack }) {
               </div>
             </div>
 
-            {/* 2nd Accordion: Reserve This Journey (Embedded Booking Form, collapsed by default) */}
+            {/* 2nd Accordion: Reserve This Journey (Embedded Booking Form, open by default) */}
             <div className="bg-white border border-stone-200/80 rounded-2xl overflow-hidden shadow-md">
               <button
                 type="button"

@@ -744,7 +744,7 @@ Preferred Dates: ${formatDateDisplay(formData.startDate)} to ${formatDateDisplay
     return (
       <>
         <ToastBanner toast={toast} onDismiss={() => setToast(null)} />
-        <section className="py-20 sm:py-28 bg-[#FAFAFA] min-h-screen flex items-center justify-center">
+        <section className="py-20 sm:py-28 bg-[#F1F2F4] min-h-screen flex items-center justify-center">
           <div className="max-w-md w-full mx-auto px-4 text-center animate-fade-in-up">
             <div className="w-16 h-16 bg-emerald-50 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-6 border border-emerald-200 shadow-sm">
               <BadgeCheck className="w-8 h-8" strokeWidth={2} />
@@ -842,7 +842,7 @@ Preferred Dates: ${formatDateDisplay(formData.startDate)} to ${formatDateDisplay
   const dropdownOptions = getDropdownOptions()
 
   return (
-    <div className="min-h-screen bg-[#FAFAFA] py-10 sm:py-16 px-4">
+    <div className="min-h-screen bg-[#F1F2F4] py-10 sm:py-16 px-4">
       {/* Toast Alert */}
       <ToastBanner toast={toast} onDismiss={() => setToast(null)} />
 

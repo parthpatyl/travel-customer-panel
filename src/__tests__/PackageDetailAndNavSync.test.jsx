@@ -225,4 +225,51 @@ describe('Customer Site Group Departure Sync & PackageDetail Fixes', () => {
     render(<PackageDetail pkg={pkg} onBack={vi.fn()} />)
     expect(screen.queryByRole('button', { name: /Expand all|Collapse all/i })).not.toBeInTheDocument()
   })
+
+  it('renders Inclusions & Exclusions tab sections as multi-open accordions collapsed by default and keeps Reserve This Journey active', () => {
+    global.fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => [] })
+    const pkg = {
+      id: 'PKG-INC-ACC',
+      name: 'Bali Retreat',
+      duration: '5 Days',
+      region: 'Asia',
+      price: 62000,
+      currency: 'INR',
+      slots: { booked: 1, total: 10 },
+      description: 'Calm tropical journey.',
+      highlights: ['Ubud rice terraces'],
+      inclusions: ['4-star villa', 'Breakfast daily'],
+      exclusions: ['International flights'],
+      specialNotes: 'Valid passport required.',
+      termsAndConditions: '50% deposit on confirmation.',
+      itinerary: []
+    }
+    render(<PackageDetail pkg={pkg} onBack={vi.fn()} />)
+
+    // Trip Highlights collapsed by default on white card; Reserve This Journey active by default
+    const highlightsBtn = screen.getByRole('button', { name: /Trip Highlights/i })
+    expect(highlightsBtn).toHaveAttribute('aria-expanded', 'false')
+    expect(highlightsBtn.parentElement).toHaveClass('bg-white')
+    expect(screen.getByRole('button', { name: /Reserve This Journey/i })).toHaveAttribute('aria-expanded', 'true')
+
+    // Switch to Inclusions & Exclusions tab
+    fireEvent.click(screen.getByRole('button', { name: /Inclusions & Exclusions/i }))
+
+    const includedBtn = screen.getByRole('button', { name: /What's Included/i })
+    const excludedBtn = screen.getByRole('button', { name: /What's Excluded/i })
+    const notesBtn = screen.getByRole('button', { name: /Important Information \/ Special Notes/i })
+    const termsBtn = screen.getByRole('button', { name: /Terms & Conditions/i })
+
+    expect(includedBtn).toHaveAttribute('aria-expanded', 'false')
+    expect(excludedBtn).toHaveAttribute('aria-expanded', 'false')
+    expect(notesBtn).toHaveAttribute('aria-expanded', 'false')
+    expect(termsBtn).toHaveAttribute('aria-expanded', 'false')
+
+    // Multi-open works
+    fireEvent.click(includedBtn)
+    fireEvent.click(excludedBtn)
+    expect(includedBtn).toHaveAttribute('aria-expanded', 'true')
+    expect(excludedBtn).toHaveAttribute('aria-expanded', 'true')
+    expect(notesBtn).toHaveAttribute('aria-expanded', 'false')
+  })
 })

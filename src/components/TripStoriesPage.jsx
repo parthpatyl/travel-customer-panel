@@ -113,7 +113,7 @@ export default function TripStoriesPage({ testimonials = [], packages = [], onSt
   }
 
   return (
-    <div className="min-h-screen bg-[#FAFAFA]">
+    <div className="min-h-screen bg-[#F1F2F4]">
       {/* Hero Banner Section */}
       <section className="relative bg-stone-900 text-white py-16 sm:py-24 overflow-hidden">
         <div className="absolute inset-0">

@@ -124,7 +124,7 @@ export default function SpecialityCategories({ packages = [], onSelectCategory }
   }, [categories, packages])
 
   return (
-    <section className="relative z-10 py-4 sm:py-5 bg-[#FAFAFA] border-t border-stone-200/60 overflow-hidden">
+    <section className="relative z-10 py-4 sm:py-5 bg-[#F1F2F4] border-t border-stone-200/60 overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* ── Section Header (Centered) ── */}
         <div className="text-center flex flex-col items-center max-w-2xl mx-auto mb-4 sm:mb-5">

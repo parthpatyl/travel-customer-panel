@@ -189,9 +189,10 @@ describe('Native Multi-Currency & Adults/Children Support', () => {
       expect(screen.getByText('€200')).toBeInTheDocument()
       expect(screen.getByText('€2,200')).toBeInTheDocument()
 
-      // Expand 2nd accordion (Reserve This Journey) via Book Now button in 1st accordion
+      // 2nd accordion (Reserve This Journey) is active/open by default; TnC label replaced
       expect(screen.getByText('per person + 5% GST + 2% TCS')).toBeInTheDocument()
       expect(screen.queryByText(/T&C apply/i)).not.toBeInTheDocument()
+      expect(screen.getByRole('button', { name: /Reserve This Journey/i })).toHaveAttribute('aria-expanded', 'true')
       fireEvent.click(screen.getByRole('button', { name: 'Book Now' }))
 
       // Increment Children by 1 -> 2 Adults + 1 Child = 3 Guests -> €6,600

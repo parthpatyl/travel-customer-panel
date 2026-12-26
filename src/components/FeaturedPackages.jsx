@@ -15,7 +15,7 @@ export default function FeaturedPackages({ packages = [], onViewPackage, setting
   const offers = settings.specialOffers || []
 
   return (
-    <section className="py-4 sm:py-5 bg-[#FAFAFA]">
+    <section className="py-4 sm:py-5 bg-[#F1F2F4]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between gap-3 mb-4 sm:mb-5">

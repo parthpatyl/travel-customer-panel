@@ -52,7 +52,7 @@ export default function LuxuryExperiences({ onViewPackage, onBook }) {
   })
 
   return (
-    <section className="py-10 sm:py-14 bg-[#FAFAFA]">
+    <section className="py-10 sm:py-14 bg-[#F1F2F4]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="mb-8">
