@@ -485,44 +485,83 @@ function App() {
             )}
 
             {/* Final home CTA section */}
-            {isSectionVisible('cta') && (
-              <section className="py-6 sm:py-8 text-center relative overflow-hidden bg-stone-900 text-white">
-                <div className="absolute inset-0">
-                  {settings.ctaSection?.bgImage && (
+            {isSectionVisible('cta') && (() => {
+              const cta = settings.ctaSection || {}
+              const showContent = cta.showContent !== false
+              const badgeText = (cta.badgeText || '').trim()
+              const heading = (cta.heading || '').trim()
+              const description = (cta.description || '').trim()
+              const buttonText = (cta.buttonText || '').trim()
+              const bgImage = (cta.bgImage || '').trim()
+              const hasTextContent = showContent && Boolean(badgeText || heading || description || buttonText)
+
+              if (!hasTextContent && !bgImage) return null
+
+              if (!hasTextContent) {
+                return (
+                  <section
+                    className="relative overflow-hidden h-48 sm:h-64 bg-stone-900"
+                    aria-label="Homepage banner"
+                  >
                     <OptimizedImage
-                      src={settings.ctaSection.bgImage}
+                      src={bgImage}
                       fallback={DEFAULT_HERO_IMAGE}
-                      alt="CTA background image"
+                      alt="Homepage banner"
                       width={1920}
                       sizes="100vw"
-                      className="w-full h-full object-cover opacity-40"
+                      className="w-full h-full object-cover opacity-100"
                     />
-                  )}
-                  <div className="absolute inset-0 bg-gradient-to-t from-stone-950 via-stone-950/50 to-transparent" />
-                  <div className="absolute inset-0 bg-gradient-to-r from-stone-950/50 via-transparent to-stone-950/50" />
-                </div>
+                  </section>
+                )
+              }
 
-                <div className="relative z-10 max-w-4xl mx-auto px-4 space-y-3.5">
-                  <span className="inline-block text-xs font-semibold uppercase tracking-[0.2em] text-amber-300">
-                    {settings.ctaSection?.badgeText || 'Your Next Chapter'}
-                  </span>
-                  <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl text-white tracking-[-0.02em] leading-[1.1]">
-                    {settings.ctaSection?.heading || 'Ready to start planning your escape?'}
-                  </h2>
-                  <p className="text-sm sm:text-base text-stone-300 max-w-xl mx-auto leading-relaxed font-light whitespace-pre-line">
-                    {settings.ctaSection?.description || 'Get in touch with our expert luxury travel specialists. We will customize every detail of your itinerary to build your perfect journey.'}
-                  </p>
-                  <div className="pt-3">
-                    <button
-                      onClick={() => handleBook(null)}
-                      className="px-7 py-3.5 bg-amber-600 hover:bg-amber-500 text-white rounded-full text-sm font-semibold shadow-lg shadow-amber-900/30 transition-all duration-300 active:scale-[0.98] cursor-pointer"
-                    >
-                      {settings.ctaSection?.buttonText || 'Request custom quote'}
-                    </button>
+              return (
+                <section className="py-6 sm:py-8 text-center relative overflow-hidden bg-stone-900 text-white">
+                  <div className="absolute inset-0">
+                    {bgImage && (
+                      <OptimizedImage
+                        src={bgImage}
+                        fallback={DEFAULT_HERO_IMAGE}
+                        alt="CTA background image"
+                        width={1920}
+                        sizes="100vw"
+                        className="w-full h-full object-cover opacity-40"
+                      />
+                    )}
+                    <div className="absolute inset-0 bg-gradient-to-t from-stone-950 via-stone-950/50 to-transparent" />
+                    <div className="absolute inset-0 bg-gradient-to-r from-stone-950/50 via-transparent to-stone-950/50" />
                   </div>
-                </div>
-              </section>
-            )}
+
+                  <div className="relative z-10 max-w-4xl mx-auto px-4 space-y-3.5">
+                    {badgeText && (
+                      <span className="inline-block text-xs font-semibold uppercase tracking-[0.2em] text-amber-300">
+                        {badgeText}
+                      </span>
+                    )}
+                    {heading && (
+                      <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl text-white tracking-[-0.02em] leading-[1.1]">
+                        {heading}
+                      </h2>
+                    )}
+                    {description && (
+                      <p className="text-sm sm:text-base text-stone-300 max-w-xl mx-auto leading-relaxed font-light whitespace-pre-line">
+                        {description}
+                      </p>
+                    )}
+                    {buttonText && (
+                      <div className="pt-3">
+                        <button
+                          onClick={() => handleBook(null)}
+                          className="px-7 py-3.5 bg-amber-600 hover:bg-amber-500 text-white rounded-full text-sm font-semibold shadow-lg shadow-amber-900/30 transition-all duration-300 active:scale-[0.98] cursor-pointer"
+                        >
+                          {buttonText}
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </section>
+              )
+            })()}
           </div>
         )}
 

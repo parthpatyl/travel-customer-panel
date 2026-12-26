@@ -58,4 +58,84 @@ describe('Customer Site App Component', () => {
 
     expect(screen.queryByText(/Stale Render Package/i)).not.toBeInTheDocument();
   });
+
+  it('hides the bottom CTA section completely with no fallback copy when fields and bgImage are empty', async () => {
+    global.fetch = vi.fn().mockImplementation((url) => {
+      if (url.includes('/api/settings')) {
+        return Promise.resolve({
+          ok: true,
+          json: () => Promise.resolve({
+            ctaSection: { bgImage: '', badgeText: '', heading: '', description: '', buttonText: '', showContent: true }
+          })
+        });
+      }
+      return Promise.resolve({ ok: true, json: () => Promise.resolve([]) });
+    });
+
+    render(<App />);
+    await waitFor(() => {
+      expect(global.fetch).toHaveBeenCalledWith(expect.stringContaining('/api/settings'), expect.any(Object));
+    });
+
+    expect(screen.queryByText(/Your Next Chapter/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Ready to start planning your escape\?/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Request custom quote' })).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Homepage banner')).not.toBeInTheDocument();
+  });
+
+  it('renders a clean bright image-only banner when showContent is false and bgImage is set', async () => {
+    global.fetch = vi.fn().mockImplementation((url) => {
+      if (url.includes('/api/settings')) {
+        return Promise.resolve({
+          ok: true,
+          json: () => Promise.resolve({
+            ctaSection: {
+              bgImage: '/cta-clean.jpg',
+              badgeText: 'Keep Saved Badge',
+              heading: 'Keep Saved Heading',
+              description: 'Keep Saved Desc',
+              buttonText: 'Keep Saved Button',
+              showContent: false
+            }
+          })
+        });
+      }
+      return Promise.resolve({ ok: true, json: () => Promise.resolve([]) });
+    });
+
+    render(<App />);
+    const banner = await screen.findByLabelText('Homepage banner');
+    expect(banner).toHaveClass('h-48', 'sm:h-64');
+    const img = banner.querySelector('img');
+    expect(img).toHaveClass('opacity-100');
+    expect(screen.queryByText('Keep Saved Heading')).not.toBeInTheDocument();
+    expect(screen.queryByText('Keep Saved Button')).not.toBeInTheDocument();
+    expect(screen.queryByText(/Ready to start planning your escape\?/i)).not.toBeInTheDocument();
+  });
+
+  it('renders only non-empty CTA fields without fallback text for cleared fields', async () => {
+    global.fetch = vi.fn().mockImplementation((url) => {
+      if (url.includes('/api/settings')) {
+        return Promise.resolve({
+          ok: true,
+          json: () => Promise.resolve({
+            ctaSection: {
+              bgImage: '',
+              badgeText: '',
+              heading: 'Only Heading Shown',
+              description: '   ',
+              buttonText: '',
+              showContent: true
+            }
+          })
+        });
+      }
+      return Promise.resolve({ ok: true, json: () => Promise.resolve([]) });
+    });
+
+    render(<App />);
+    expect(await screen.findByText('Only Heading Shown')).toBeInTheDocument();
+    expect(screen.queryByText(/Your Next Chapter/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Request custom quote' })).not.toBeInTheDocument();
+  });
 });
