@@ -13,7 +13,7 @@ describe('Luxury Travel Card Redesign (Card 1 & Card 2)', () => {
     vi.restoreAllMocks()
   })
 
-  it('Card 1 (FeaturedPackages) keeps image clean without badges and displays eyebrow, title, description, single native price, and Explore link', () => {
+  it('Card 1 (FeaturedPackages) renders frameless minimal card with overlay-free image, Region · Duration, tax subtitle, and brand blue Details pill', () => {
     const pkg = {
       id: 'masai-mara-2027',
       name: 'Splendid Masai Mara Group Departure 2027',
@@ -23,47 +23,53 @@ describe('Luxury Travel Card Redesign (Card 1 & Card 2)', () => {
       highlights: [
         'Kilimanjaro views & elephant herds',
         'Full-day Masai Mara bush safari',
-        'Third highlight omitted on discovery card',
       ],
       bestMonth: 'Jul – Oct',
       price: 1590,
       currency: 'USD',
+      taxRate: 5,
+      taxInclusive: false,
       ctaBadge: 'Guaranteed Departure',
       slots: { total: 15, booked: 13 },
       cardImage: '/mara.jpg',
     }
 
+    const onViewPackage = vi.fn()
     render(
       <FeaturedPackages
         packages={[pkg]}
-        onViewPackage={vi.fn()}
+        onViewPackage={onViewPackage}
         settings={{ inrToUsdRate: 83.5, eurToInrRate: 92 }}
       />
     )
 
-    expect(screen.getByText(/KENYA · 8 DAYS \/ 7 NIGHTS/i)).toBeInTheDocument()
+    // Title, 2-item metadata row (Region · Duration), price, tax label, Details pill
     expect(screen.getByText('Splendid Masai Mara Group Departure 2027')).toBeInTheDocument()
-    expect(screen.getByText(/Witness the Great Migration/i)).toBeInTheDocument()
-    expect(screen.getByText('Kilimanjaro views & elephant herds')).toBeInTheDocument()
-    expect(screen.getByText('Full-day Masai Mara bush safari')).toBeInTheDocument()
-    expect(screen.queryByText('Third highlight omitted on discovery card')).not.toBeInTheDocument()
-    expect(screen.getByText('Jul – Oct')).toBeInTheDocument()
+    expect(screen.getByText('KENYA')).toBeInTheDocument()
+    expect(screen.getByText('8 DAYS / 7 NIGHTS')).toBeInTheDocument()
     const primaryPrice = screen.getByText('$1,590')
     expect(primaryPrice).toBeInTheDocument()
     expect(primaryPrice).toHaveClass('text-2xl')
-    expect(primaryPrice.parentElement).toHaveClass('flex', 'flex-row', 'items-baseline', 'whitespace-nowrap')
-    expect(primaryPrice.parentElement).not.toHaveClass('overflow-x-auto')
-    expect(screen.queryByText('₹1,32,765')).not.toBeInTheDocument()
-    expect(screen.queryByText('€1,443')).not.toBeInTheDocument()
-    expect(screen.queryByText(/≈/)).not.toBeInTheDocument()
-    expect(screen.getByText('Explore')).toBeInTheDocument()
+    expect(screen.getByText('per person + 5% GST')).toBeInTheDocument()
+    expect(screen.getByText('Details')).toBeInTheDocument()
 
-    // Photo remains clean: no overlay badge or low-slot chip inside the card
+    // Removed overview, highlights, bestMonth, and overlays
+    expect(screen.queryByText(/Witness the Great Migration/i)).not.toBeInTheDocument()
+    expect(screen.queryByText('Kilimanjaro views & elephant herds')).not.toBeInTheDocument()
+    expect(screen.queryByText('Full-day Masai Mara bush safari')).not.toBeInTheDocument()
+    expect(screen.queryByText('Jul – Oct')).not.toBeInTheDocument()
     expect(screen.queryByText('Guaranteed Departure')).not.toBeInTheDocument()
     expect(screen.queryByText(/Only 2 left/i)).not.toBeInTheDocument()
+    expect(screen.queryByText('Explore')).not.toBeInTheDocument()
+
+    // Keyboard & click accessibility
+    const card = screen.getByRole('button', { name: /View Splendid Masai Mara Group Departure 2027/i })
+    expect(card).not.toHaveClass('border')
+    fireEvent.click(card)
+    expect(onViewPackage).toHaveBeenCalledWith(pkg)
   })
 
-  it('Card 2 (UpcomingTrips) renders clean overlays, vertical highlights with expandable toggle, scarcity bar, and actions', async () => {
+  it('Card 2 (UpcomingTrips) renders frameless minimal card with stacked date badge, rose ctaBadge, 2-item metadata, tax subtitle, and Details pill', async () => {
     vi.stubGlobal('fetch', vi.fn().mockImplementation((url) => {
       if (url.includes('/api/group-departures')) {
         return Promise.resolve({
@@ -78,6 +84,7 @@ describe('Luxury Travel Card Redesign (Card 1 & Card 2)', () => {
               packageBasePrice: 1590,
               packageCurrency: 'USD',
               priceModifier: 0,
+              ctaBadge: 'Save ₹26,000',
               departureDate: '2027-06-19T00:00:00Z',
               returnDate: '2027-06-26T00:00:00Z',
               slots: { total: 15, booked: 11 },
@@ -85,9 +92,6 @@ describe('Luxury Travel Card Redesign (Card 1 & Card 2)', () => {
               highlights: [
                 'Kilimanjaro views & elephant herds',
                 'Full-day Masai Mara bush safari',
-                'Great Rift Valley hippo boat ride',
-                'Lake Nakuru flamingo sanctuary',
-                'Private sundowner in the bush',
               ],
               itinerary: [
                 { day: 1, title: 'Arrive Nairobi', desc: 'VIP airport meet and greet' },
@@ -103,10 +107,73 @@ describe('Luxury Travel Card Redesign (Card 1 & Card 2)', () => {
             {
               id: 'pkg-mara',
               name: 'Splendid Masai Mara Group Departure 2027',
+              description: 'Overview text that should not render on card.',
               region: 'Kenya',
               duration: '8 Days / 7 Nights',
               price: 1590,
               currency: 'USD',
+              taxRate: 5,
+              taxInclusive: true,
+            },
+          ]),
+        })
+      }
+      return Promise.resolve({ ok: true, json: () => Promise.resolve([]) })
+    }))
+
+    const onViewPackage = vi.fn()
+    render(<UpcomingTrips onBook={vi.fn()} onViewPackage={onViewPackage} />)
+
+    expect(await screen.findByText('Splendid Masai Mara Group Departure 2027')).toBeInTheDocument()
+
+    // Stacked top-left date badge + rose top-right ctaBadge
+    expect(screen.getByText('19')).toBeInTheDocument()
+    expect(screen.getByText('JUN')).toBeInTheDocument()
+    const badge = screen.getByText('Save ₹26,000')
+    expect(badge.parentElement).toHaveClass('bg-rose-600', 'text-white')
+
+    // 2-item metadata (Date · Duration) + price + tax subtitle + Details pill
+    expect(screen.getByText('19 Jun')).toBeInTheDocument()
+    expect(screen.getByText('8 Days / 7 Nights')).toBeInTheDocument()
+    expect(screen.getByText('$1,590')).toBeInTheDocument()
+    expect(screen.getByText('per person incl. taxes')).toBeInTheDocument()
+    expect(screen.getByText('Details')).toBeInTheDocument()
+
+    // Removed elements
+    expect(screen.queryByText(/Overview text/i)).not.toBeInTheDocument()
+    expect(screen.queryByText('Kilimanjaro views & elephant herds')).not.toBeInTheDocument()
+    expect(screen.queryByText('Kenya')).not.toBeInTheDocument()
+    expect(screen.queryByText(/4 of 15 spots left/i)).not.toBeInTheDocument()
+    expect(screen.queryByRole('progressbar')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'View Itinerary' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Join Departure/i })).not.toBeInTheDocument()
+
+    // Clicking card opens PackageDetail pre-linked to the departure
+    const card = screen.getByRole('button', { name: /View details for Splendid Masai Mara Group Departure 2027/i })
+    fireEvent.click(card)
+    expect(onViewPackage).toHaveBeenCalledWith(expect.objectContaining({
+      id: 'pkg-mara',
+      departureId: 'dep-mara-2027',
+      departureDate: '2027-06-19T00:00:00Z',
+    }))
+  })
+
+  it('Card 2 (UpcomingTrips) renders disabled Sold Out pill when full and omits ctaBadge when unset', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockImplementation((url) => {
+      if (url.includes('/api/group-departures')) {
+        return Promise.resolve({
+          ok: true,
+          json: () => Promise.resolve([
+            {
+              id: 'dep-full',
+              packageId: 'pkg-full',
+              packageName: 'Sold Out Alpine Trip',
+              packageDuration: '5 Days',
+              packageBasePrice: 90000,
+              packageCurrency: 'INR',
+              departureDate: '2027-03-10T00:00:00Z',
+              slots: { total: 10, booked: 10 },
+              status: 'scheduled',
             },
           ]),
         })
@@ -115,36 +182,11 @@ describe('Luxury Travel Card Redesign (Card 1 & Card 2)', () => {
     }))
 
     render(<UpcomingTrips onBook={vi.fn()} />)
-
-    expect(await screen.findByText('Splendid Masai Mara Group Departure 2027')).toBeInTheDocument()
-
-    // Strictly 2 image overlays: Guaranteed Departure pill & date range pill
-    expect(screen.getByText('Guaranteed Departure')).toBeInTheDocument()
-    expect(screen.getByText(/Jun 19, 2027 – Jun 26, 2027/)).toBeInTheDocument()
-    expect(screen.queryByText(/Days Itinerary/i)).not.toBeInTheDocument()
-
-    // Metadata & first 2 highlights shown
-    expect(screen.getByText('Kenya')).toBeInTheDocument()
-    expect(screen.getByText('8 Days / 7 Nights')).toBeInTheDocument()
-    expect(screen.getByText('Kilimanjaro views & elephant herds')).toBeInTheDocument()
-    expect(screen.getByText('Full-day Masai Mara bush safari')).toBeInTheDocument()
-    expect(screen.queryByText('Great Rift Valley hippo boat ride')).not.toBeInTheDocument()
-    expect(screen.queryByText('Lake Nakuru flamingo sanctuary')).not.toBeInTheDocument()
-
-    // Expand remaining highlights inline
-    const moreBtn = screen.getByRole('button', { name: /\+3 more highlights/i })
-    fireEvent.click(moreBtn)
-    expect(screen.getByText('Great Rift Valley hippo boat ride')).toBeInTheDocument()
-    expect(screen.getByText('Lake Nakuru flamingo sanctuary')).toBeInTheDocument()
-    expect(screen.getByText('Private sundowner in the bush')).toBeInTheDocument()
-
-    // Footer pricing, scarcity progressbar, and action buttons
-    expect(screen.getByText('TOTAL PRICE')).toBeInTheDocument()
-    expect(screen.getByText('$1,590')).toBeInTheDocument()
-    expect(screen.getByText(/4 of 15 spots left/i)).toBeInTheDocument()
-    expect(screen.getByRole('progressbar', { name: /4 of 15 spots left/i })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'View Itinerary' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /Join Departure/i })).toBeInTheDocument()
+    expect(await screen.findByText('Sold Out Alpine Trip')).toBeInTheDocument()
+    const soldOutBtn = screen.getByRole('button', { name: 'Sold Out' })
+    expect(soldOutBtn).toBeDisabled()
+    expect(screen.queryByText('Guaranteed Departure')).not.toBeInTheDocument()
+    expect(screen.getByText('per person')).toBeInTheDocument()
   })
 
   it('DestinationCategories renders full-bleed portrait cards with bottom-left white name and no heading or bottom link', async () => {

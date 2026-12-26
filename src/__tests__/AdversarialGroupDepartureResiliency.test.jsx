@@ -84,9 +84,9 @@ describe('Adversarial Group Departure & Resiliency Stress Tests', () => {
         render(<UpcomingTrips onBook={vi.fn()} />);
       });
 
-      expect(await screen.findByText(/20 of 20 spots left/i)).toBeInTheDocument();
-      const bookBtn = screen.getByRole('button', { name: /^(Book|Join Departure)$/i });
-      expect(bookBtn).not.toBeDisabled();
+      expect(await screen.findByText(/Golden Triangle Heritage/i)).toBeInTheDocument();
+      const cardBtn = screen.getByRole('button', { name: /View details for Golden Triangle Heritage/i });
+      expect(cardBtn).toBeInTheDocument();
     });
 
     it('handles zero slots (total: 0) and marks trip as Full and disables Book button', async () => {
@@ -154,7 +154,7 @@ describe('Adversarial Group Departure & Resiliency Stress Tests', () => {
       expect(bookBtn).toBeDisabled();
     });
 
-    it('shows amber scarcity progressbar and remaining spots when spots left is <= 5 and > 0', async () => {
+    it('omits scarcity progressbar and remaining spots on minimal card when spots left is <= 5 and > 0', async () => {
       vi.stubGlobal('fetch', vi.fn().mockImplementation((url) => {
         if (url.includes('/api/group-departures')) {
           return Promise.resolve({
@@ -182,10 +182,9 @@ describe('Adversarial Group Departure & Resiliency Stress Tests', () => {
         render(<UpcomingTrips onBook={vi.fn()} />);
       });
 
-      expect(await screen.findByText(/2 of 10 spots left/i)).toBeInTheDocument();
-      const bar = screen.getByRole('progressbar', { name: /2 of 10 spots left/i });
-      expect(bar).toHaveAttribute('aria-valuenow', '2');
-      expect(bar.firstChild.className).toContain('bg-amber-600');
+      expect(await screen.findByText(/Golden Triangle Heritage/i)).toBeInTheDocument();
+      expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
+      expect(screen.getByRole('button', { name: /View details for Golden Triangle Heritage/i })).toBeInTheDocument();
     });
   });
 
@@ -229,9 +228,9 @@ describe('Adversarial Group Departure & Resiliency Stress Tests', () => {
       // Packages available stat should safely be 0 since packageId is null
       expect(screen.getByText('0')).toBeInTheDocument();
 
-      // Click book on orphan departure — alert toast should render since packageId is null
-      const bookBtn = screen.getByRole('button', { name: /^(Book|Join Departure)$/i });
-      fireEvent.click(bookBtn);
+      // Click card to open fallback itinerary modal, then Book This Departure — alert toast should render since packageId is null
+      fireEvent.click(screen.getByRole('button', { name: /View details for Himalayan Expedition/i }));
+      fireEvent.click(screen.getByRole('button', { name: /Book This Departure/i }));
 
       expect(screen.getByRole('alert')).toHaveTextContent(/missing/i);
       expect(handleBook).not.toHaveBeenCalled();
@@ -279,10 +278,10 @@ describe('Adversarial Group Departure & Resiliency Stress Tests', () => {
       });
 
       // Feb 29 2028 leap date should format cleanly in UTC without crashing
-      expect(await screen.findByText(/Feb 29, 2028/i)).toBeInTheDocument();
+      expect(await screen.findByText('29 Feb')).toBeInTheDocument();
 
-      // Invalid date string should safely fallback to verbatim string without "Invalid Date"
-      expect(screen.getByText(/gibberish-date/i)).toBeInTheDocument();
+      // Invalid date string should be safely omitted without "Invalid Date"
+      expect(screen.getByText('Malformed Date Trip')).toBeInTheDocument();
       expect(screen.queryByText(/Invalid Date/i)).not.toBeInTheDocument();
     });
   });
@@ -322,8 +321,8 @@ describe('Adversarial Group Departure & Resiliency Stress Tests', () => {
         render(<UpcomingTrips onBook={vi.fn()} />);
       });
 
-      const itineraryBtn = await screen.findByRole('button', { name: /Itinerary/i });
-      fireEvent.click(itineraryBtn);
+      const cardBtn = await screen.findByRole('button', { name: /View details for Golden Triangle Heritage/i });
+      fireEvent.click(cardBtn);
 
       // Modal open -> body scroll locked
       expect(document.body.style.overflow).toBe('hidden');

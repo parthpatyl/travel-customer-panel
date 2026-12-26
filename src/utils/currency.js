@@ -161,3 +161,14 @@ export function formatDurationDisplay(duration, itinerary = [], explicitDays = n
     : (nightMatch ? parseInt(nightMatch[1], 10) : Math.max(0, days - 1));
   return `${String(days).padStart(2, '0')} Days / ${String(nights).padStart(2, '0')} Nights`;
 }
+
+/**
+ * Formats the per-person tax subtitle displayed beneath card prices.
+ */
+export function getPerPersonTaxLabel(taxRate, taxInclusive = true) {
+  const rate = Number(taxRate);
+  if (Number.isFinite(rate) && rate > 0) {
+    return taxInclusive ? 'per person incl. taxes' : `per person + ${rate}% GST`;
+  }
+  return 'per person';
+}

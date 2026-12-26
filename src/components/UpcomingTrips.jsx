@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { createPortal } from 'react-dom'
-import { CalendarDays, MapPin, Users, ArrowRight, Calendar, Clock, Check, X, Download } from 'lucide-react'
-import { formatCurrency } from '../utils/currency'
+import { CalendarDays, Users, ArrowRight, ArrowUpRight, Calendar, Clock, Tag, X, Download } from 'lucide-react'
+import { formatCurrency, getPerPersonTaxLabel } from '../utils/currency'
 import { SmartMarkdown } from '../utils/markdownUtils'
 import { DEFAULT_FALLBACK_IMAGE } from '../utils/image'
 import OptimizedImage from './OptimizedImage'
@@ -18,6 +18,19 @@ function formatDate(dateStr) {
   return d.toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
 }
 
+function getShortDateParts(dateStr) {
+  if (!dateStr) return null
+  const d = new Date(dateStr)
+  if (isNaN(d.getTime())) return null
+  const day = String(d.getUTCDate())
+  const monthShort = d.toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' })
+  return {
+    day,
+    monthUpper: monthShort.toUpperCase(),
+    label: `${day} ${monthShort}`,
+  }
+}
+
 export default function UpcomingTrips({ onBook, onViewPackage }) {
   const [departures, setDepartures] = useState([])
   const [packages, setPackages] = useState([])
@@ -27,7 +40,6 @@ export default function UpcomingTrips({ onBook, onViewPackage }) {
   const [leadGateDeparturePkg, setLeadGateDeparturePkg] = useState(null)
   const [brochureDeparturePkg, setBrochureDeparturePkg] = useState(null)
   const [toast, setToast] = useState(null)
-  const [expandedHighlights, setExpandedHighlights] = useState({})
 
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -214,12 +226,11 @@ export default function UpcomingTrips({ onBook, onViewPackage }) {
         )}
 
         {/* Departures Card Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-6 sm:gap-x-7 gap-y-9">
           {filtered.map((dep, i) => {
             const depTotal = dep.slots?.total ?? dep.slotsTotal ?? 20
             const depBooked = dep.slots?.booked ?? dep.slotsBooked ?? 0
             const spotsLeft = Math.max(0, depTotal - depBooked)
-            const isAlmostFull = spotsLeft <= 5 && spotsLeft > 0
             const isFull = spotsLeft <= 0
             const depPkg = packages.find(p => p.id === dep.packageId)
             const activeItinerary = (dep.itinerary && dep.itinerary.length > 0)
@@ -227,221 +238,139 @@ export default function UpcomingTrips({ onBook, onViewPackage }) {
               : (depPkg?.itinerary || [])
 
             const packageTitle = dep.packageName || depPkg?.name || dep.title || 'Curated Package'
-            const departureBatchTitle = (dep.title && dep.title !== packageTitle) ? dep.title : null
-            const highlights = (dep.highlights && dep.highlights.length > 0)
-              ? dep.highlights
-              : (depPkg?.highlights || [])
-
             const basePriceNum = Number(dep.packageBasePrice || dep.price || depPkg?.price || depPkg?.basePrice || 0)
             const modifierNum = Number(dep.priceModifier || 0)
             const totalPrice = basePriceNum + modifierNum
+            const isBespoke = Boolean(depPkg?.isBespoke)
+            const hasNumericPrice = !isBespoke && Number.isFinite(totalPrice) && totalPrice > 0
             const depCurrency = dep.packageCurrency || depPkg?.currency || 'INR'
-            const regionLabel = dep.packageRegion || depPkg?.region
+            const taxLabel = getPerPersonTaxLabel(depPkg?.taxRate, depPkg?.taxInclusive ?? true)
             const durationLabel = dep.packageDuration || depPkg?.duration
-            const pillBadgeText = dep.ctaBadge || (
-              dep.status === 'cancelled'
-                ? 'Cancelled'
-                : dep.status === 'departed'
-                  ? 'Departed'
-                  : 'Guaranteed Departure'
-            )
-            const isHighlightsExpanded = Boolean(expandedHighlights[dep.id])
-            const visibleHighlights = isHighlightsExpanded ? highlights : highlights.slice(0, 2)
-            const overviewText = (depPkg?.description || '').split('\n')[0].trim()
-            const scarcityPercent = depTotal > 0
-              ? Math.min(100, Math.max(0, ((depTotal - spotsLeft) / depTotal) * 100))
-              : 100
+            const dateParts = getShortDateParts(dep.departureDate)
+            const ctaBadgeText = typeof dep.ctaBadge === 'string' ? dep.ctaBadge.trim() : ''
+
+            const openDepartureDetails = () => {
+              if (onViewPackage && depPkg) {
+                onViewPackage({
+                  ...depPkg,
+                  departureId: dep.id,
+                  departureDate: dep.departureDate,
+                  returnDate: dep.returnDate,
+                  priceModifier: dep.priceModifier || 0,
+                })
+              } else if (activeItinerary.length > 0) {
+                setSelectedDepartureItinerary({ dep, itinerary: activeItinerary, pkg: depPkg })
+              } else {
+                handleBookDeparture(dep)
+              }
+            }
 
             return (
               <article
                 key={dep.id}
-                className="animate-fade-in-up group bg-white border border-[#EAEAE6] rounded-2xl overflow-hidden shadow-[0_1px_2px_rgba(12,10,9,0.03)] hover:shadow-[0_16px_38px_-14px_rgba(12,10,9,0.14)] hover:-translate-y-1 transition-all duration-300 flex flex-col h-full"
+                {...(!isFull
+                  ? {
+                      role: 'button',
+                      tabIndex: 0,
+                      'aria-label': `View details for ${packageTitle}`,
+                      onClick: openDepartureDetails,
+                      onKeyDown: (e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault()
+                          openDepartureDetails()
+                        }
+                      },
+                    }
+                  : {})}
+                className={`animate-fade-in-up group flex flex-col h-full rounded-2xl ${
+                  isFull
+                    ? ''
+                    : 'cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-500'
+                }`}
                 style={{ animationDelay: `${i * 60}ms` }}
               >
-                {/* 1. Card Top 4:3 Image — strictly 2 clean overlays */}
-                <div className="relative aspect-[4/3] w-full overflow-hidden bg-stone-200 shrink-0">
+                {/* Clean rounded 4:3 Image — stacked date badge top-left, ctaBadge top-right when set */}
+                <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-stone-200 shrink-0">
                   <OptimizedImage
                     src={dep.packageCardImage || dep.cardImage || depPkg?.cardImage || dep.packageHeroImage || depPkg?.heroImage || DEFAULT_FALLBACK_IMAGE}
                     fallback={DEFAULT_FALLBACK_IMAGE}
                     alt={packageTitle}
                     width={640}
                     sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                    className={`w-full h-full object-cover transition-transform duration-700 ${isFull ? 'grayscale-[25%]' : 'group-hover:scale-[1.04]'}`}
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-stone-950/65 via-stone-950/15 to-transparent" />
 
-                  {/* Overlay 1 (Top-left): Frosted-glass pill badge */}
-                  <div className="absolute top-3 left-3">
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/90 backdrop-blur-md text-stone-900 text-[11px] font-medium border border-white/60 shadow-xs">
-                      <span
-                        className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-                          dep.status === 'cancelled'
-                            ? 'bg-rose-500'
-                            : dep.status === 'departed'
-                              ? 'bg-stone-400'
-                              : 'bg-emerald-500'
-                        }`}
-                      />
-                      <span>{pillBadgeText}</span>
-                    </span>
-                  </div>
+                  {dateParts && (
+                    <div className="absolute top-3 left-3 bg-white rounded-xl px-3 py-1.5 shadow-sm text-center min-w-[48px] leading-tight">
+                      <span className="block text-base font-extrabold text-stone-900 tabular-nums leading-none">
+                        {dateParts.day}
+                      </span>
+                      <span className="block text-[10px] font-bold text-amber-500 uppercase tracking-wider mt-0.5 leading-none">
+                        {dateParts.monthUpper}
+                      </span>
+                    </div>
+                  )}
 
-                  {/* Overlay 2 (Bottom-left): Dark translucent date pill */}
-                  <div className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 bg-stone-950/75 backdrop-blur-md text-white px-3 py-1 rounded-full border border-white/15 text-[11px] font-medium">
-                    <Calendar className="w-3.5 h-3.5 text-stone-200 shrink-0" strokeWidth={1.5} />
-                    <span>
-                      {formatDate(dep.departureDate)}
-                      {dep.returnDate && ` – ${formatDate(dep.returnDate)}`}
+                  {ctaBadgeText && (
+                    <span className="absolute top-3 right-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-rose-600 text-white text-[11px] font-bold shadow-sm max-w-[65%] truncate">
+                      <Tag className="w-3 h-3 shrink-0" strokeWidth={2.25} />
+                      <span className="truncate">{ctaBadgeText}</span>
                     </span>
-                  </div>
+                  )}
                 </div>
 
-                {/* 2. Card Content Body */}
-                <div className="p-5 sm:p-6 flex flex-col flex-1">
-                  {/* Region & Duration Metadata */}
-                  {(regionLabel || durationLabel) && (
-                    <div className="flex flex-wrap items-center gap-2 text-xs text-stone-500 font-medium mb-2">
-                      {regionLabel && (
-                        <span className="inline-flex items-center gap-1">
-                          <MapPin className="w-3.5 h-3.5 text-stone-400 shrink-0" strokeWidth={1.5} />
-                          <span>{regionLabel}</span>
+                {/* Minimal Card Body */}
+                <div className="pt-3.5 flex flex-col flex-1">
+                  <h3 className={`font-display text-lg sm:text-[19px] font-semibold text-stone-900 transition-colors leading-[1.28] tracking-tight line-clamp-2 mb-2.5 ${isFull ? '' : 'group-hover:text-amber-600'}`}>
+                    {packageTitle}
+                  </h3>
+
+                  {(dateParts || durationLabel) && (
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-stone-600 font-medium mb-4">
+                      {dateParts && (
+                        <span className="inline-flex items-center gap-1.5 shrink-0">
+                          <Calendar className="w-3.5 h-3.5 text-stone-400 shrink-0" strokeWidth={1.75} />
+                          <span>{dateParts.label}</span>
                         </span>
                       )}
-                      {regionLabel && durationLabel && (
-                        <span className="text-stone-300" aria-hidden="true">·</span>
-                      )}
                       {durationLabel && (
-                        <span className="inline-flex items-center gap-1">
-                          <Clock className="w-3.5 h-3.5 text-stone-400 shrink-0" strokeWidth={1.5} />
+                        <span className="inline-flex items-center gap-1.5 shrink-0">
+                          <Clock className="w-3.5 h-3.5 text-stone-400 shrink-0" strokeWidth={1.75} />
                           <span>{durationLabel}</span>
                         </span>
                       )}
                     </div>
                   )}
 
-                  {/* Editorial Serif Title */}
-                  <h3 className="font-display text-[19px] font-semibold text-stone-900 group-hover:text-[#1a70c3] transition-colors leading-[1.22] tracking-tight line-clamp-2">
-                    {packageTitle}
-                  </h3>
-                  {departureBatchTitle && (
-                    <p className="text-xs text-stone-500 font-normal mt-1 line-clamp-1">
-                      {departureBatchTitle}
-                    </p>
-                  )}
-
-                  {overviewText && (
-                    <p className="text-xs text-stone-500 font-normal mt-1.5 line-clamp-1">
-                      {overviewText}
-                    </p>
-                  )}
-
-                  {/* Compact Vertical Highlights List (max 2 by default) */}
-                  {highlights && highlights.length > 0 && (
-                    <div className="my-3.5 space-y-1.5">
-                      <ul className="space-y-1.5">
-                        {visibleHighlights.map((h, idx) => (
-                          <li key={idx} className="flex items-start gap-2 text-[13px] text-stone-600 leading-snug">
-                            <Check className="w-3.5 h-3.5 text-stone-500 shrink-0 mt-0.5" strokeWidth={1.5} />
-                            <span className="line-clamp-1">{h}</span>
-                          </li>
-                        ))}
-                      </ul>
-                      {highlights.length > 2 && (
-                        <button
-                          type="button"
-                          onClick={() => setExpandedHighlights(prev => ({ ...prev, [dep.id]: !prev[dep.id] }))}
-                          className="pl-5.5 py-1 text-[11px] font-medium text-stone-600 hover:text-stone-900 underline underline-offset-2 decoration-stone-300 transition-colors cursor-pointer"
-                        >
-                          {isHighlightsExpanded ? 'Show fewer highlights' : `+${highlights.length - 2} more highlights`}
-                        </button>
-                      )}
-                    </div>
-                  )}
-
-                  {/* 3. Availability, Pricing & Actions Footer */}
-                  <div className="mt-auto pt-4 border-t border-[#EAEAE6]">
-                    {/* Full-width TOTAL PRICE row */}
-                    <div className="w-full mb-3.5">
-                      <span className="block text-[10px] font-semibold uppercase tracking-[0.14em] text-stone-400 mb-1">
-                        TOTAL PRICE
-                      </span>
+                  {/* Price & Details Pill Footer */}
+                  <div className="flex items-end justify-between gap-3 mt-auto pt-1">
+                    <div className="min-w-0">
                       <InlineCurrencyPrice
                         amount={totalPrice}
                         currency={depCurrency}
-                        fallbackText="On Request"
+                        isBespoke={isBespoke}
+                        fallbackText={isBespoke ? 'Custom Quote' : 'On Request'}
                       />
-                      {modifierNum !== 0 && (
-                        <span className={`block text-[10px] font-medium mt-1 ${modifierNum > 0 ? 'text-amber-700' : 'text-emerald-600'}`}>
-                          {modifierNum > 0 ? '+' : ''}{formatCurrency(modifierNum, depCurrency)} modifier
+                      {hasNumericPrice && (
+                        <span className="block text-[11px] text-stone-500 font-normal mt-0.5 leading-snug">
+                          {taxLabel}
                         </span>
                       )}
                     </div>
-
-                    {/* Full-width Scarcity & Progress Bar row above actions */}
-                    <div className="w-full mb-4">
-                      <div className="mb-1.5">
-                        {isFull ? (
-                          <span className="block text-xs font-semibold text-rose-600">Sold Out</span>
-                        ) : (
-                          <span className={`block text-xs tabular-nums ${isAlmostFull ? 'font-semibold text-amber-700' : 'font-medium text-stone-600'}`}>
-                            {spotsLeft} of {depTotal} spots left
-                          </span>
-                        )}
-                      </div>
-                      <div
-                        className="h-1.5 w-full rounded-full bg-stone-100 overflow-hidden"
-                        role="progressbar"
-                        aria-valuemin={0}
-                        aria-valuemax={depTotal}
-                        aria-valuenow={spotsLeft}
-                        aria-label={isFull ? 'Sold out' : `${spotsLeft} of ${depTotal} spots left`}
-                      >
-                        <div
-                          className={`h-full rounded-full transition-all duration-500 ${
-                            isFull ? 'bg-rose-500' : isAlmostFull ? 'bg-amber-600' : 'bg-stone-800'
-                          }`}
-                          style={{ width: `${scarcityPercent}%` }}
-                        />
-                      </div>
-                    </div>
-
-                    {/* Side-by-side Action Buttons */}
-                    <div className="grid grid-cols-2 gap-2.5">
-                      {activeItinerary.length > 0 && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            if (onViewPackage && depPkg) {
-                              onViewPackage({
-                                ...depPkg,
-                                departureId: dep.id,
-                                departureDate: dep.departureDate,
-                                returnDate: dep.returnDate,
-                                priceModifier: dep.priceModifier || 0
-                              })
-                            } else {
-                              setSelectedDepartureItinerary({ dep, itinerary: activeItinerary, pkg: depPkg })
-                            }
-                          }}
-                          className="w-full py-2.5 px-3 rounded-xl text-xs font-semibold border border-[#EAEAE6] hover:border-stone-400 text-stone-700 hover:text-stone-900 bg-white hover:bg-stone-50 transition-all cursor-pointer flex items-center justify-center gap-1.5"
-                        >
-                          View Itinerary
-                        </button>
-                      )}
+                    {isFull ? (
                       <button
                         type="button"
-                        onClick={() => handleBookDeparture(dep)}
-                        disabled={isFull}
-                        className={`w-full py-2.5 px-3 rounded-xl text-xs font-semibold transition-all flex items-center justify-center gap-1.5 ${
-                          isFull
-                            ? 'bg-stone-100 text-stone-400 cursor-not-allowed border border-[#EAEAE6]'
-                            : 'bg-stone-900 hover:bg-stone-800 text-white cursor-pointer active:scale-98'
-                        } ${activeItinerary.length === 0 ? 'col-span-2' : ''}`}
+                        disabled
+                        className="inline-flex items-center justify-center px-4 py-2 rounded-full bg-stone-200 text-stone-500 text-xs font-semibold cursor-not-allowed shrink-0 whitespace-nowrap"
                       >
-                        <span>{isFull ? 'Sold Out' : 'Join Departure'}</span>
-                        {!isFull && <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />}
+                        Sold Out
                       </button>
-                    </div>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 px-4 py-2 rounded-full bg-amber-500 group-hover:bg-amber-600 text-white text-xs font-semibold transition-colors duration-200 shrink-0 whitespace-nowrap shadow-xs">
+                        <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={2} />
+                        Details
+                      </span>
+                    )}
                   </div>
                 </div>
               </article>

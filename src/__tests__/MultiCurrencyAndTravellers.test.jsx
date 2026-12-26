@@ -253,7 +253,7 @@ describe('Native Multi-Currency & Adults/Children Support', () => {
       expect(await screen.findByText('€1,700')).toBeInTheDocument()
       expect(screen.queryByText('₹1,56,400')).not.toBeInTheDocument()
       expect(screen.queryByText('$1,873')).not.toBeInTheDocument()
-      expect(screen.getByText('+€200 modifier')).toBeInTheDocument()
+      expect(screen.getByText('per person')).toBeInTheDocument()
     })
 
     it('formats CorporateTours startingPrice using pkg.currency (INR / USD / EUR)', async () => {

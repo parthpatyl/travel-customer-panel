@@ -96,8 +96,8 @@ describe('Empirical Challenger 2 - Milestone 2 In-Depth Verification', () => {
       expect(await screen.findByText(/Swiss Alps Expedition/i)).toBeInTheDocument();
       expect(screen.queryByText(/3 Days Itinerary/i)).not.toBeInTheDocument();
 
-      const itineraryBtn = screen.getByRole('button', { name: /View Itinerary/i });
-      fireEvent.click(itineraryBtn);
+      const cardBtn = screen.getByRole('button', { name: /View details for Swiss Alps Expedition/i });
+      fireEvent.click(cardBtn);
 
       expect(screen.getByText(/3 Days Plan/i)).toBeInTheDocument();
 
@@ -142,8 +142,8 @@ describe('Empirical Challenger 2 - Milestone 2 In-Depth Verification', () => {
       expect(await screen.findByText(/Swiss Alps Expedition/i)).toBeInTheDocument();
       expect(screen.queryByText(/2 Days Itinerary/i)).not.toBeInTheDocument();
 
-      const itineraryBtn = screen.getByRole('button', { name: /View Itinerary/i });
-      fireEvent.click(itineraryBtn);
+      const cardBtn = screen.getByRole('button', { name: /View details for Swiss Alps Expedition/i });
+      fireEvent.click(cardBtn);
 
       expect(screen.getByText(/2 Days Plan/i)).toBeInTheDocument();
 
@@ -217,8 +217,8 @@ describe('Empirical Challenger 2 - Milestone 2 In-Depth Verification', () => {
         render(<UpcomingTrips onBook={handleBook} />);
       });
 
-      const itineraryBtn = await screen.findByRole('button', { name: /Itinerary/i });
-      fireEvent.click(itineraryBtn);
+      const cardBtn = await screen.findByRole('button', { name: /View details for Swiss Alps Expedition/i });
+      fireEvent.click(cardBtn);
 
       const modalBookBtn = screen.getByRole('button', { name: /Book This Departure/i });
       fireEvent.click(modalBookBtn);

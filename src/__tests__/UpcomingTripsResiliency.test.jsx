@@ -74,12 +74,9 @@ describe('Customer Site Components Resiliency', () => {
     // Verify departure item rendered
     expect(await screen.findByText(/Golden Triangle Heritage Tour/i)).toBeInTheDocument();
 
-    // Verify slots left correctly calculated via fallback (15 - 5 = 10 spots left)
-    expect(screen.getByText(/10 of 15 spots left/i)).toBeInTheDocument();
-
-    // Click View Itinerary button to open modal
-    const itineraryBtn = screen.getByRole('button', { name: /View Itinerary/i });
-    fireEvent.click(itineraryBtn);
+    // Click departure card to open fallback itinerary modal when onViewPackage is not passed
+    const cardBtn = screen.getByRole('button', { name: /View details for Golden Triangle Heritage Tour/i });
+    fireEvent.click(cardBtn);
 
     // Verify modal header renders without "Invalid Date"
     expect(screen.getAllByText(/Diwali Special Departure/i).length).toBeGreaterThan(0);
