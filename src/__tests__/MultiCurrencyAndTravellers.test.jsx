@@ -189,10 +189,18 @@ describe('Native Multi-Currency & Adults/Children Support', () => {
       expect(screen.getByText('€200')).toBeInTheDocument()
       expect(screen.getByText('€2,200')).toBeInTheDocument()
 
+      // Expand 2nd accordion (Reserve This Journey) via Book Now button in 1st accordion
+      expect(screen.getByText('per person + 5% GST + 2% TCS')).toBeInTheDocument()
+      expect(screen.queryByText(/T&C apply/i)).not.toBeInTheDocument()
+      fireEvent.click(screen.getByRole('button', { name: 'Book Now' }))
+
       // Increment Children by 1 -> 2 Adults + 1 Child = 3 Guests -> €6,600
       fireEvent.click(screen.getByRole('button', { name: 'Increase children' }))
       expect(screen.getByText('3 Guests')).toBeInTheDocument()
       expect(screen.getByText('€6,600')).toBeInTheDocument()
+
+      // Special Requests removed from PackageDetail form
+      expect(screen.queryByText(/Special Requests \/ Notes/i)).not.toBeInTheDocument()
 
       // Submit embedded booking inquiry
       fireEvent.change(screen.getByPlaceholderText(/Eleanor Vance/i), { target: { value: 'Jane Doe' } })
@@ -208,6 +216,7 @@ describe('Native Multi-Currency & Adults/Children Support', () => {
       expect(bookingCall).toBeDefined()
       const payload = JSON.parse(bookingCall[1].body)
       expect(payload).toMatchObject({ guests: 3, adults: 2, children: 1 })
+      expect(payload.notes).toBeUndefined()
 
       // Share modal uses € and not ₹
       fireEvent.click(screen.getAllByRole('button', { name: /Share Trip/i })[0])

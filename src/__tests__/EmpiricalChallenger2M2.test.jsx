@@ -261,7 +261,7 @@ describe('Empirical Challenger 2 - Milestone 2 In-Depth Verification', () => {
       expect(screen.getByText('2 Guests')).toBeInTheDocument();
 
       // Open preferences section
-      fireEvent.click(screen.getByText(/Add special requests or notes/i));
+      fireEvent.click(screen.getByText(/Guest preferences/i));
       expect(screen.getByText(/Guest Preferences \(2\)/i)).toBeInTheDocument();
 
       // Increment guests to 4

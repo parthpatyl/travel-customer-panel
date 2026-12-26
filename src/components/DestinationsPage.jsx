@@ -377,7 +377,7 @@ export default function DestinationsPage({ packages = [], onViewPackage, initial
   }, [filteredPackages, safePage])
 
   return (
-    <section className="py-10 sm:py-14 bg-[#FDFCF7]">
+    <section className="py-10 sm:py-14 bg-[#FAFAFA]">
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
 
         {/* ── Page Header ── */}

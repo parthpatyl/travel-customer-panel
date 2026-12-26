@@ -69,7 +69,7 @@ export default function TestimonialsSection({ testimonials = [], onNavigate }) {
 
   if (activeReviews.length === 0) {
     return (
-      <section className="py-12 sm:py-16 bg-[#FAF9F5] border-y border-stone-200/70" aria-label="Guest Experiences">
+      <section className="py-12 sm:py-16 bg-[#F4F4F5] border-y border-stone-200/70" aria-label="Guest Experiences">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <span className="editorial-mark text-xs font-semibold uppercase tracking-[0.2em] text-amber-700 mb-3 block">
             Guest Experiences
@@ -96,7 +96,7 @@ export default function TestimonialsSection({ testimonials = [], onNavigate }) {
 
   return (
     <section
-      className="py-4 sm:py-5 bg-[#FAF9F5] border-y border-stone-200/70 select-none overflow-hidden"
+      className="py-4 sm:py-5 bg-[#F4F4F5] border-y border-stone-200/70 select-none overflow-hidden"
       aria-label="Guest Experiences"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

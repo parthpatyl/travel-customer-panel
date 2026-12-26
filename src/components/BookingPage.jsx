@@ -237,7 +237,6 @@ export default function BookingPage({ packages, selectedPackage }) {
       adults: isCorp ? 10 : 2,
       children: 0,
       guests: isCorp ? '10' : '2',
-      notes: '',
       companyName: ''
     }
   })
@@ -580,8 +579,6 @@ Enquiry Type: Corporate Retreat / MICE Event
 Selected Destination/Package: ${packageLabel}
 Estimated Group Size: ${guestCount} attendees
 Preferred Dates: ${formatDateDisplay(formData.startDate)} to ${formatDateDisplay(effectiveEndDate || formData.endDate)}
-Additional Requirements:
-${formData.notes || 'No special requests specified.'}
       `.trim()
 
       try {
@@ -642,7 +639,6 @@ ${formData.notes || 'No special requests specified.'}
                     : {})
                 }
               : {}),
-            notes: formData.notes,
             groupMembers: members,
             departureId: formData.departureId || null
           })
@@ -748,7 +744,7 @@ ${formData.notes || 'No special requests specified.'}
     return (
       <>
         <ToastBanner toast={toast} onDismiss={() => setToast(null)} />
-        <section className="py-20 sm:py-28 bg-[#FDFCF7] min-h-screen flex items-center justify-center">
+        <section className="py-20 sm:py-28 bg-[#FAFAFA] min-h-screen flex items-center justify-center">
           <div className="max-w-md w-full mx-auto px-4 text-center animate-fade-in-up">
             <div className="w-16 h-16 bg-emerald-50 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-6 border border-emerald-200 shadow-sm">
               <BadgeCheck className="w-8 h-8" strokeWidth={2} />
@@ -846,7 +842,7 @@ ${formData.notes || 'No special requests specified.'}
   const dropdownOptions = getDropdownOptions()
 
   return (
-    <div className="min-h-screen bg-[#FDFCF7] py-10 sm:py-16 px-4">
+    <div className="min-h-screen bg-[#FAFAFA] py-10 sm:py-16 px-4">
       {/* Toast Alert */}
       <ToastBanner toast={toast} onDismiss={() => setToast(null)} />
 
@@ -1410,38 +1406,23 @@ ${formData.notes || 'No special requests specified.'}
             </div>
           </div>
 
-          {/* SECTION 4: Collapsible Optional Preferences */}
-          <div className="pt-2 border-t border-stone-100">
-            <button
-              type="button"
-              onClick={() => setGuestSectionOpen(!guestSectionOpen)}
-              className="w-full flex items-center justify-between text-xs font-semibold text-stone-600 hover:text-stone-900 py-1 transition-colors cursor-pointer"
-            >
-              <span className="flex items-center gap-2">
-                <MessageSquare className="w-3.5 h-3.5 text-amber-700" />
-                Add special requests or notes (Optional)
-              </span>
-              {guestSectionOpen ? <ChevronUp className="w-4 h-4 text-stone-400" /> : <ChevronDown className="w-4 h-4 text-stone-400" />}
-            </button>
+          {/* SECTION 4: Collapsible Guest Preferences (non-corporate only) */}
+          {inquiryType !== 'corporate' && (
+            <div className="pt-2 border-t border-stone-100">
+              <button
+                type="button"
+                onClick={() => setGuestSectionOpen(!guestSectionOpen)}
+                className="w-full flex items-center justify-between text-xs font-semibold text-stone-600 hover:text-stone-900 py-1 transition-colors cursor-pointer"
+              >
+                <span className="flex items-center gap-2">
+                  <MessageSquare className="w-3.5 h-3.5 text-amber-700" />
+                  Guest preferences (Optional)
+                </span>
+                {guestSectionOpen ? <ChevronUp className="w-4 h-4 text-stone-400" /> : <ChevronDown className="w-4 h-4 text-stone-400" />}
+              </button>
 
-            {guestSectionOpen && (
-              <div className="pt-4 space-y-4 animate-fade-in">
-                <div>
-                  <label htmlFor="bk-notes" className="block text-[10px] font-bold text-stone-500 uppercase tracking-wider mb-1">
-                    Special Requests or Notes
-                  </label>
-                  <textarea
-                    id="bk-notes"
-                    name="notes"
-                    rows={2}
-                    value={formData.notes}
-                    onChange={handleChange}
-                    placeholder="Any special requests, preferred hotel type, or budget details..."
-                    className="w-full bg-stone-50/60 border border-stone-200 focus:border-amber-500 rounded-xl py-2 px-3 text-xs text-stone-900 placeholder-stone-400 outline-none"
-                  />
-                </div>
-
-                {inquiryType !== 'corporate' && (
+              {guestSectionOpen && (
+                <div className="pt-4 space-y-4 animate-fade-in">
                   <div className="space-y-3 scroll-mt-28" data-booking-error={Object.keys(memberErrors).length > 0 ? 'true' : undefined}>
                     <span className="block text-[10px] font-bold text-stone-500 uppercase tracking-wider">
                       Guest Preferences ({guestCount})
@@ -1458,10 +1439,10 @@ ${formData.notes || 'No special requests specified.'}
                       ))}
                     </div>
                   </div>
-                )}
-              </div>
-            )}
-          </div>
+                </div>
+              )}
+            </div>
+          )}
 
           {/* SECTION 5: Submit Bar */}
           <div className="pt-4 space-y-3 border-t border-stone-100">

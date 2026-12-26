@@ -412,7 +412,7 @@ function App() {
   const handleBook = (pkg = null) => navigate('booking', pkg)
 
   return (
-    <div className="min-h-screen bg-[#FDFCF7] text-stone-900 font-sans flex flex-col justify-between antialiased">
+    <div className="min-h-screen bg-[#FAFAFA] text-stone-900 font-sans flex flex-col justify-between antialiased">
       {/* Header Navigation */}
       <Navbar
         activePage={activePage}

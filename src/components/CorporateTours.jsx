@@ -251,7 +251,7 @@ export default function CorporateTours({ onNavigate }) {
           role="dialog"
           aria-modal="true"
         >
-          <div className="relative bg-[#FAF9F5] w-full min-h-screen flex flex-col animate-in fade-in duration-200">
+          <div className="relative bg-[#F4F4F5] w-full min-h-screen flex flex-col animate-in fade-in duration-200">
             {/* Modal Top Header with Image & Title */}
             <div className="relative bg-stone-950 text-white px-6 py-6 sm:px-10 sm:py-8 shrink-0 overflow-hidden border-b border-stone-800">
               {selectedItineraryPkg.image_url && (

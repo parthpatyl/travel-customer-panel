@@ -114,6 +114,9 @@ describe('Trip Enquiry Frontend Date Calculation & Logic', () => {
       />
     )
 
+    // Expand 2nd accordion (Reserve This Journey) before filling form
+    fireEvent.click(screen.getByRole('button', { name: /Reserve This Journey/i }))
+
     // Fill form fields
     const nameInput = screen.getByPlaceholderText(/eleanor vance/i)
     fireEvent.change(nameInput, { target: { value: 'John Smith' } })

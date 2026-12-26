@@ -218,8 +218,8 @@ describe('Milestone 2 Customer Site Enhancements (R1, R2, R3, R4, R7)', () => {
       expect(screen.queryByText(/passport/i)).not.toBeInTheDocument()
       expect(screen.queryByPlaceholderText(/passport/i)).not.toBeInTheDocument()
 
-      // Expand optional preferences
-      const preferencesToggle = screen.getByRole('button', { name: /Add special requests or notes/i })
+      // Expand optional guest preferences
+      const preferencesToggle = screen.getByRole('button', { name: /Guest preferences/i })
       fireEvent.click(preferencesToggle)
 
       // Primary traveller and Guest preferences still render cleanly

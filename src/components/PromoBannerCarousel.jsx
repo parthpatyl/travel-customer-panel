@@ -275,7 +275,7 @@ export default function PromoBannerCarousel({
 
     return (
       <section
-        className="py-4 sm:py-6 my-0 bg-[#FDFCF7] overflow-hidden"
+        className="py-4 sm:py-6 my-0 bg-[#FAFAFA] overflow-hidden"
         aria-label="Featured Promotion"
         onMouseEnter={() => setIsPaused(true)}
         onMouseLeave={() => setIsPaused(false)}
@@ -469,7 +469,7 @@ export default function PromoBannerCarousel({
 
   if (standalone || isCompact) {
     return (
-      <section className="py-4 sm:py-5 bg-[#FDFCF7]" aria-label="Featured Promotion">
+      <section className="py-4 sm:py-5 bg-[#FAFAFA]" aria-label="Featured Promotion">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {bannerElement}
         </div>

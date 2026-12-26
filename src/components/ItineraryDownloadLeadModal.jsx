@@ -230,7 +230,7 @@ export default function ItineraryDownloadLeadModal({ isOpen, onClose, onSuccess,
               }}
               onBlur={() => handleBlur('name')}
               placeholder="e.g. John Doe"
-              className={`w-full bg-[#FAF9F5] border ${errors.name ? 'border-rose-400 focus:border-rose-500 ring-1 ring-rose-200' : 'border-stone-200 focus:border-amber-500'} rounded-xl py-2.5 px-3.5 text-xs text-stone-900 placeholder-stone-400 outline-none transition-all`}
+              className={`w-full bg-[#F4F4F5] border ${errors.name ? 'border-rose-400 focus:border-rose-500 ring-1 ring-rose-200' : 'border-stone-200 focus:border-amber-500'} rounded-xl py-2.5 px-3.5 text-xs text-stone-900 placeholder-stone-400 outline-none transition-all`}
             />
             {errors.name && (
               <p className="text-[10px] text-rose-600 font-medium mt-1 flex items-center gap-1">
@@ -256,7 +256,7 @@ export default function ItineraryDownloadLeadModal({ isOpen, onClose, onSuccess,
               }}
               onBlur={() => handleBlur('email')}
               placeholder="e.g. john@example.com"
-              className={`w-full bg-[#FAF9F5] border ${errors.email ? 'border-rose-400 focus:border-rose-500 ring-1 ring-rose-200' : 'border-stone-200 focus:border-amber-500'} rounded-xl py-2.5 px-3.5 text-xs text-stone-900 placeholder-stone-400 outline-none transition-all`}
+              className={`w-full bg-[#F4F4F5] border ${errors.email ? 'border-rose-400 focus:border-rose-500 ring-1 ring-rose-200' : 'border-stone-200 focus:border-amber-500'} rounded-xl py-2.5 px-3.5 text-xs text-stone-900 placeholder-stone-400 outline-none transition-all`}
             />
             {errors.email && (
               <p className="text-[10px] text-rose-600 font-medium mt-1 flex items-center gap-1">

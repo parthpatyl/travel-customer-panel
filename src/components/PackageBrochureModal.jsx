@@ -162,7 +162,7 @@ export default function PackageBrochureModal({ pkg, isOpen, onClose, settings = 
                       <span className="font-display text-xl font-bold text-stone-900">{formatCurrency(pkg.price ?? pkg.basePrice, pkg.currency)}</span>
                       <span className="text-xs text-stone-500 font-medium">{(pkg.currency || 'INR').toUpperCase()} / person</span>
                     </div>
-                    <span className="text-[10px] font-bold text-red-600 tracking-wider uppercase block mt-0.5">T&C apply</span>
+                    <span className="text-[10px] font-bold text-red-600 tracking-wide block mt-0.5">per person + 5% GST + 2% TCS</span>
                   </div>
                 ) : (
                   <div className="min-h-[2rem]" aria-hidden="true" />

@@ -42,10 +42,16 @@ function calculateEndDate(startDate, durationDays) {
 export default function PackageDetail({ pkg, onBook, settings = {}, onBack }) {
   const [activeTab, setActiveTab] = useState('itinerary') // tabs: itinerary, inclusions
   const [expandedDays, setExpandedDays] = useState(() => new Set())
+  const [highlightsOpen, setHighlightsOpen] = useState(false)
+  const [isSummaryOpen, setIsSummaryOpen] = useState(true)
+  const [isBookingOpen, setIsBookingOpen] = useState(false)
   const [prevPkgId, setPrevPkgId] = useState(pkg?.id)
   if (pkg?.id !== prevPkgId) {
     setPrevPkgId(pkg?.id)
     setExpandedDays(new Set())
+    setHighlightsOpen(false)
+    setIsSummaryOpen(true)
+    setIsBookingOpen(false)
   }
   const [weather, setWeather] = useState(null)
   const [groupDepartures, setGroupDepartures] = useState([])
@@ -69,7 +75,6 @@ export default function PackageDetail({ pkg, onBook, settings = {}, onBack }) {
   const [children, setChildren] = useState(0)
   const guestCount = adults + children
   const [selectedDeparture, setSelectedDeparture] = useState(null)
-  const [notes, setNotes] = useState('')
   const [formErrors, setFormErrors] = useState({})
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [inquirySuccess, setInquirySuccess] = useState(null)
@@ -232,8 +237,7 @@ export default function PackageDetail({ pkg, onBook, settings = {}, onBack }) {
       guests: guestCount,
       adults,
       children,
-      estimatedAmount: calculatedAmount,
-      notes: notes.trim()
+      estimatedAmount: calculatedAmount
     }
 
     try {
@@ -515,7 +519,7 @@ export default function PackageDetail({ pkg, onBook, settings = {}, onBack }) {
   }, [pkg?.region, pkg?.name, pkg?.description, pkg?.id]);
 
   return (
-    <section className="bg-[#FDFCF7] pb-24">
+    <section className="bg-[#FAFAFA] pb-24">
       {/* Hero Header */}
       <div className="relative h-[47vh] md:h-[55vh] overflow-hidden">
         <OptimizedImage
@@ -608,18 +612,47 @@ export default function PackageDetail({ pkg, onBook, settings = {}, onBack }) {
               <SmartMarkdown content={pkg.description} className="text-sm text-stone-600 leading-relaxed font-light" />
             </div>
 
-            {/* Highlights Grid */}
-            <div className="bg-[#FAF9F5] border border-stone-200/70 rounded-2xl p-6 md:p-8">
-              <h2 className="font-display text-xl text-stone-900 mb-4 tracking-tight">Trip Highlights</h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                {flattenBulletedItems(pkg.highlights).map((item, idx) => (
-                  <div key={idx} className="flex gap-3 items-start">
-                    <span className="w-5 h-5 rounded-full bg-amber-50 text-amber-700 flex items-center justify-center shrink-0 mt-0.5">
-                      <Check className="w-3 h-3" strokeWidth={3} />
-                    </span>
-                    <SmartMarkdownInline className="text-sm text-stone-700 font-light leading-relaxed">{item}</SmartMarkdownInline>
+            {/* Highlights Accordion (matches Overview/Itinerary white card style, collapsed by default) */}
+            <div className="bg-white border border-stone-200/80 rounded-2xl overflow-hidden shadow-sm">
+              <button
+                type="button"
+                id="trip-highlights-header"
+                aria-expanded={highlightsOpen}
+                aria-controls="trip-highlights-panel"
+                onClick={() => setHighlightsOpen((open) => !open)}
+                className="w-full px-6 md:px-8 py-5 flex items-center justify-between gap-4 text-left hover:bg-stone-50/70 transition-colors cursor-pointer"
+              >
+                <h2 className="font-display text-xl text-stone-900 tracking-tight">Trip Highlights</h2>
+                <ChevronDown
+                  className={`w-5 h-5 text-stone-500 shrink-0 transition-transform duration-300 ${
+                    highlightsOpen ? 'rotate-180 text-amber-700' : ''
+                  }`}
+                />
+              </button>
+              <div
+                id="trip-highlights-panel"
+                role="region"
+                aria-labelledby="trip-highlights-header"
+                aria-hidden={!highlightsOpen}
+                inert={!highlightsOpen}
+                className={`grid transition-[grid-template-rows,opacity] duration-300 ease-in-out ${
+                  highlightsOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+                }`}
+              >
+                <div className="overflow-hidden">
+                  <div className="px-6 md:px-8 pb-6 md:pb-8 pt-1 border-t border-stone-100">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-4">
+                      {flattenBulletedItems(pkg.highlights).map((item, idx) => (
+                        <div key={idx} className="flex gap-3 items-start">
+                          <span className="w-5 h-5 rounded-full bg-amber-50 text-amber-700 flex items-center justify-center shrink-0 mt-0.5">
+                            <Check className="w-3 h-3" strokeWidth={3} />
+                          </span>
+                          <SmartMarkdownInline className="text-sm text-stone-700 font-light leading-relaxed">{item}</SmartMarkdownInline>
+                        </div>
+                      ))}
+                    </div>
                   </div>
-                ))}
+                </div>
               </div>
             </div>
 
@@ -825,444 +858,500 @@ export default function PackageDetail({ pkg, onBook, settings = {}, onBack }) {
             </div>
           </div>
 
-          {/* Right Column: Pricing & Booking Card */}
-          <div className="lg:col-span-1 space-y-5 lg:sticky lg:top-24 animate-fade-in-up delay-100">
-            <div className="bg-white border border-stone-200/80 rounded-2xl p-6 shadow-md space-y-5">
-              {pkg.isBespoke ? (
-                <div>
-                  <span className="text-xs text-stone-500 font-semibold uppercase tracking-[0.15em] block">Pricing</span>
-                  <div className="mt-2 p-4 bg-amber-50 border border-amber-200 rounded-xl text-center">
-                    <span className="font-display text-lg text-amber-800 block">Custom Quote</span>
-                    <p className="text-xs text-amber-700 mt-1 font-light">Tailored to your preferences</p>
-                  </div>
-                  {(() => {
-                    const incSel = pkg.inclusionsSelection || pkg.inclusions_selection || {}
-                    const hasHotel = Boolean(incSel.hotel || incSel.hotels)
-                    const hasSightseeing = Boolean(incSel.sightseeing || incSel.tours)
-                    const hasGuide = Boolean(incSel.guide)
-                    const hasTransfer = Boolean(incSel.airportTransfer || incSel.transfers)
-                    const hasFlight = Boolean(incSel.flight || incSel.flights)
-                    const hasCruise = Boolean(incSel.cruise)
-                    if (!hasHotel && !hasSightseeing && !hasGuide && !hasTransfer && !hasFlight && !hasCruise) return null
-                    return (
-                      <div className="flex items-center gap-1.5 text-stone-500 bg-stone-50 px-2.5 py-1.5 rounded-full border border-stone-200 mt-3 w-fit">
-                        {hasHotel && <Hotel className="w-4 h-4 text-stone-600" title="Hotel Included" />}
-                        {hasSightseeing && <Compass className="w-4 h-4 text-stone-600" title="Sightseeing Included" />}
-                        {hasGuide && <User className="w-4 h-4 text-stone-600" title="Guide Included" />}
-                        {hasTransfer && <Car className="w-4 h-4 text-stone-600" title="Airport Transfer Included" />}
-                        {hasFlight && <Plane className="w-4 h-4 text-stone-600" title="Flight Included" />}
-                        {hasCruise && <Ship className="w-4 h-4 text-stone-600" title="Cruise Included" />}
-                      </div>
-                    )
-                  })()}
-                </div>
-              ) : (
-                <div>
-                  {unitPrice > 0 && (
-                    <span className="text-xs text-stone-500 font-semibold uppercase tracking-[0.15em] block">Price Per Person</span>
-                  )}
-                  <div className="flex flex-wrap items-center justify-between gap-2 mt-1.5 min-w-0">
-                    {unitPrice > 0 ? (
+          {/* Right Column: Two Collapsible Accordions (1st: Price & Details + Share/Book Now, 2nd: Reserve Form) */}
+          <div className="lg:col-span-1 space-y-4 lg:sticky lg:top-24 animate-fade-in-up delay-100">
+            {/* 1st Accordion: Price, Duration, Region, Availability, Group Departures + Share & Book Now */}
+            <div className="bg-white border border-stone-200/80 rounded-2xl overflow-hidden shadow-md">
+              <button
+                type="button"
+                id="pricing-summary-header"
+                aria-expanded={isSummaryOpen}
+                aria-controls="pricing-summary-panel"
+                onClick={() => setIsSummaryOpen((open) => !open)}
+                className="w-full px-6 py-4 flex items-center justify-between gap-3 text-left hover:bg-stone-50/70 transition-colors cursor-pointer"
+              >
+                <span className="text-xs text-stone-700 font-bold uppercase tracking-[0.15em]">
+                  {pkg.isBespoke ? 'Pricing & Details' : 'Price Per Person'}
+                </span>
+                <ChevronDown
+                  className={`w-4 h-4 text-stone-500 shrink-0 transition-transform duration-300 ${
+                    isSummaryOpen ? 'rotate-180 text-amber-700' : ''
+                  }`}
+                />
+              </button>
+
+              <div
+                id="pricing-summary-panel"
+                role="region"
+                aria-labelledby="pricing-summary-header"
+                aria-hidden={!isSummaryOpen}
+                inert={!isSummaryOpen}
+                className={`grid transition-[grid-template-rows,opacity] duration-300 ease-in-out ${
+                  isSummaryOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+                }`}
+              >
+                <div className="overflow-hidden">
+                  <div className="px-6 pb-6 pt-2 space-y-5 border-t border-stone-100">
+                    {pkg.isBespoke ? (
                       <div>
-                        <div className="flex items-baseline gap-1.5">
-                          <span className="font-display text-3xl text-stone-900 tabular-nums">{formatCurrency(unitPrice, pkgCurrency)}</span>
-                          <span className="text-xs text-stone-400 font-medium">{pkgCurrency}</span>
+                        <div className="mt-1 p-4 bg-amber-50 border border-amber-200 rounded-xl text-center">
+                          <span className="font-display text-lg text-amber-800 block">Custom Quote</span>
+                          <p className="text-xs text-amber-700 mt-1 font-light">Tailored to your preferences</p>
                         </div>
-                        <span className="text-[11px] font-bold text-red-600 tracking-wider uppercase block mt-0.5">T&C apply</span>
+                        {(() => {
+                          const incSel = pkg.inclusionsSelection || pkg.inclusions_selection || {}
+                          const hasHotel = Boolean(incSel.hotel || incSel.hotels)
+                          const hasSightseeing = Boolean(incSel.sightseeing || incSel.tours)
+                          const hasGuide = Boolean(incSel.guide)
+                          const hasTransfer = Boolean(incSel.airportTransfer || incSel.transfers)
+                          const hasFlight = Boolean(incSel.flight || incSel.flights)
+                          const hasCruise = Boolean(incSel.cruise)
+                          if (!hasHotel && !hasSightseeing && !hasGuide && !hasTransfer && !hasFlight && !hasCruise) return null
+                          return (
+                            <div className="flex items-center gap-1.5 text-stone-500 bg-stone-50 px-2.5 py-1.5 rounded-full border border-stone-200 mt-3 w-fit">
+                              {hasHotel && <Hotel className="w-4 h-4 text-stone-600" title="Hotel Included" />}
+                              {hasSightseeing && <Compass className="w-4 h-4 text-stone-600" title="Sightseeing Included" />}
+                              {hasGuide && <User className="w-4 h-4 text-stone-600" title="Guide Included" />}
+                              {hasTransfer && <Car className="w-4 h-4 text-stone-600" title="Airport Transfer Included" />}
+                              {hasFlight && <Plane className="w-4 h-4 text-stone-600" title="Flight Included" />}
+                              {hasCruise && <Ship className="w-4 h-4 text-stone-600" title="Cruise Included" />}
+                            </div>
+                          )
+                        })()}
                       </div>
                     ) : (
-                      <div className="min-h-[2.75rem]" aria-hidden="true" />
-                    )}
-                    {/* Icons next to the price */}
-                    {(() => {
-                      const incSel = pkg.inclusionsSelection || pkg.inclusions_selection || {}
-                      const hasHotel = Boolean(incSel.hotel || incSel.hotels)
-                      const hasSightseeing = Boolean(incSel.sightseeing || incSel.tours)
-                      const hasGuide = Boolean(incSel.guide)
-                      const hasTransfer = Boolean(incSel.airportTransfer || incSel.transfers)
-                      const hasFlight = Boolean(incSel.flight || incSel.flights)
-                      const hasCruise = Boolean(incSel.cruise)
-                      if (!hasHotel && !hasSightseeing && !hasGuide && !hasTransfer && !hasFlight && !hasCruise) return null
-                      return (
-                        <div className="flex flex-wrap items-center gap-1.5 text-stone-500 bg-stone-50 px-2 py-1 rounded-full border border-stone-200 max-w-full">
-                          {hasHotel && <Hotel className="w-4 h-4 text-stone-600" title="Hotel Included" />}
-                          {hasSightseeing && <Compass className="w-4 h-4 text-stone-600" title="Sightseeing Included" />}
-                          {hasGuide && <User className="w-4 h-4 text-stone-600" title="Guide Included" />}
-                          {hasTransfer && <Car className="w-4 h-4 text-stone-600" title="Airport Transfer Included" />}
-                          {hasFlight && <Plane className="w-4 h-4 text-stone-600" title="Flight Included" />}
-                          {hasCruise && <Ship className="w-4 h-4 text-stone-600" title="Cruise Included" />}
-                        </div>
-                      )
-                    })()}
-                  </div>
-                </div>
-              )}
-
-              {/* Tax breakdown — only for non-bespoke */}
-              {!pkg.isBespoke && pkg.taxRate > 0 && (
-                <div className="pt-3 border-t border-stone-100 space-y-1.5">
-                  <div className="flex justify-between text-sm">
-                    <span className="text-stone-500">Subtotal</span>
-                    <span className="text-stone-700 font-medium tabular-nums">
-                      {formatCurrency(unitPrice, pkgCurrency)}
-                    </span>
-                  </div>
-                  <div className="flex justify-between text-xs">
-                    <span className="text-stone-500">GST @ {pkg.taxRate}%</span>
-                    <span className="text-stone-700 font-medium tabular-nums">
-                      {formatCurrency(unitPrice * pkg.taxRate / 100, pkgCurrency)}
-                    </span>
-                  </div>
-                  <div className="flex justify-between text-sm font-semibold pt-1.5 border-t border-dashed border-stone-200">
-                    <span className="text-stone-800">Total (per person)</span>
-                    <span className="text-amber-700 tabular-nums">
-                      {formatCurrency(unitPrice * (1 + pkg.taxRate / 100), pkgCurrency)}
-                    </span>
-                  </div>
-                </div>
-              )}
-
-              {/* Status info */}
-              <div className="space-y-3 pt-4 border-t border-stone-100">
-                <div className="flex items-center justify-between text-sm">
-                  <span className="text-stone-500 flex items-center gap-1.5">
-                    <Clock className="w-3.5 h-3.5 text-stone-400" />
-                    Trip Duration
-                  </span>
-                  <span className="font-semibold text-stone-800">{formattedDuration}</span>
-                </div>
-                <div className="flex items-center justify-between text-sm">
-                  <span className="text-stone-500 flex items-center gap-1.5">
-                    <Globe className="w-3.5 h-3.5 text-stone-400" />
-                    Region
-                  </span>
-                  <span className="font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full text-xs">
-                    {pkg.region}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between text-sm">
-                  <span className="text-stone-500 flex items-center gap-1.5">
-                    {pkg.isBespoke || (pkg.slots?.total ?? pkg.slotsTotal ?? 20) >= 999 ? (
-                      spotsLeft > 0 ? (
-                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
-                      ) : (
-                        <X className="w-3.5 h-3.5 text-rose-500" />
-                      )
-                    ) : (
-                      spotsLeft <= 3 ? (
-                        <Flame className="w-3.5 h-3.5 text-rose-500 animate-pulse" />
-                      ) : (
-                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
-                      )
-                    )}
-                    Availability
-                  </span>
-                  <span className={`font-semibold ${spotsLeft <= (pkg.isBespoke || (pkg.slots?.total ?? pkg.slotsTotal ?? 20) >= 999 ? 0 : 3) ? 'text-rose-600' : 'text-emerald-600'}`}>
-                    {pkg.isBespoke || (pkg.slots?.total ?? pkg.slotsTotal ?? 20) >= 999 ? (
-                      spotsLeft > 0 ? 'Available' : 'Unavailable'
-                    ) : (
-                      `${spotsLeft} spots remaining`
-                    )}
-                  </span>
-                </div>
-              </div>
-
-              {groupDepartures.length > 0 && (
-                <div className="pt-4 border-t border-stone-100 space-y-3">
-                  <span className="text-xs text-stone-500 font-semibold uppercase tracking-[0.15em] block">
-                    Upcoming Group Departures
-                  </span>
-                  <div className="space-y-2">
-                    {groupDepartures.map((dep) => {
-                      const depTotal = dep.slots?.total ?? dep.slotsTotal ?? 20
-                      const depBooked = dep.slots?.booked ?? dep.slotsBooked ?? 0
-                      const depSpotsLeft = depTotal - depBooked
-                      const isFull = depSpotsLeft <= 0
-                      return (
-                        <div key={dep.id} className="flex items-center justify-between p-3 bg-stone-50 border border-stone-200/70 rounded-xl text-xs">
+                      <div className="flex flex-wrap items-center justify-between gap-2 min-w-0">
+                        {unitPrice > 0 ? (
                           <div>
-                            <span className="font-semibold text-stone-800 block">
-                              {new Date(dep.departureDate).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })}
-                            </span>
-                            <span className="text-[10px] text-stone-500 block">
-                              {isFull ? 'Sold Out' : `${depSpotsLeft} spots left`}
-                            </span>
+                            <div className="flex items-baseline gap-1.5">
+                              <span className="font-display text-3xl text-stone-900 tabular-nums">{formatCurrency(unitPrice, pkgCurrency)}</span>
+                              <span className="text-xs text-stone-400 font-medium">{pkgCurrency}</span>
+                            </div>
+                            <span className="text-[11px] font-semibold text-red-600 tracking-wide block mt-0.5">per person + 5% GST + 2% TCS</span>
                           </div>
-                          <button
-                            disabled={isFull}
-                            onClick={() => {
-                              onBook({
-                                ...pkg,
-                                departureId: dep.id,
-                                departureDate: dep.departureDate ? dep.departureDate.split('T')[0] : '',
-                                returnDate: dep.returnDate ? dep.returnDate.split('T')[0] : '',
-                                priceModifier: dep.priceModifier || 0
-                              })
-                            }}
-                            className={`px-3 py-1.5 rounded-full font-semibold transition-all ${
-                              isFull
-                                ? 'bg-stone-100 text-stone-400 cursor-not-allowed'
-                                : 'bg-stone-900 hover:bg-amber-700 text-white cursor-pointer'
-                            }`}
-                          >
-                            {isFull ? 'Full' : 'Join Group'}
-                          </button>
+                        ) : (
+                          <div className="min-h-[2.75rem]" aria-hidden="true" />
+                        )}
+                        {/* Icons next to the price */}
+                        {(() => {
+                          const incSel = pkg.inclusionsSelection || pkg.inclusions_selection || {}
+                          const hasHotel = Boolean(incSel.hotel || incSel.hotels)
+                          const hasSightseeing = Boolean(incSel.sightseeing || incSel.tours)
+                          const hasGuide = Boolean(incSel.guide)
+                          const hasTransfer = Boolean(incSel.airportTransfer || incSel.transfers)
+                          const hasFlight = Boolean(incSel.flight || incSel.flights)
+                          const hasCruise = Boolean(incSel.cruise)
+                          if (!hasHotel && !hasSightseeing && !hasGuide && !hasTransfer && !hasFlight && !hasCruise) return null
+                          return (
+                            <div className="flex flex-wrap items-center gap-1.5 text-stone-500 bg-stone-50 px-2 py-1 rounded-full border border-stone-200 max-w-full">
+                              {hasHotel && <Hotel className="w-4 h-4 text-stone-600" title="Hotel Included" />}
+                              {hasSightseeing && <Compass className="w-4 h-4 text-stone-600" title="Sightseeing Included" />}
+                              {hasGuide && <User className="w-4 h-4 text-stone-600" title="Guide Included" />}
+                              {hasTransfer && <Car className="w-4 h-4 text-stone-600" title="Airport Transfer Included" />}
+                              {hasFlight && <Plane className="w-4 h-4 text-stone-600" title="Flight Included" />}
+                              {hasCruise && <Ship className="w-4 h-4 text-stone-600" title="Cruise Included" />}
+                            </div>
+                          )
+                        })()}
+                      </div>
+                    )}
+
+                    {/* Tax breakdown — only for non-bespoke */}
+                    {!pkg.isBespoke && pkg.taxRate > 0 && (
+                      <div className="pt-3 border-t border-stone-100 space-y-1.5">
+                        <div className="flex justify-between text-sm">
+                          <span className="text-stone-500">Subtotal</span>
+                          <span className="text-stone-700 font-medium tabular-nums">
+                            {formatCurrency(unitPrice, pkgCurrency)}
+                          </span>
                         </div>
-                      )
-                    })}
-                  </div>
-                  <div className="text-center py-1">
-                    <span className="text-[10px] text-stone-400 italic font-light">— OR —</span>
-                  </div>
-                </div>
-              )}
+                        <div className="flex justify-between text-xs">
+                          <span className="text-stone-500">GST @ {pkg.taxRate}%</span>
+                          <span className="text-stone-700 font-medium tabular-nums">
+                            {formatCurrency(unitPrice * pkg.taxRate / 100, pkgCurrency)}
+                          </span>
+                        </div>
+                        <div className="flex justify-between text-sm font-semibold pt-1.5 border-t border-dashed border-stone-200">
+                          <span className="text-stone-800">Total (per person)</span>
+                          <span className="text-amber-700 tabular-nums">
+                            {formatCurrency(unitPrice * (1 + pkg.taxRate / 100), pkgCurrency)}
+                          </span>
+                        </div>
+                      </div>
+                    )}
 
-              {/* Embedded Booking & Custom Quote Form */}
-              {inquirySuccess ? (
-                <div className="bg-emerald-50 border border-emerald-200/80 rounded-2xl p-6 text-center space-y-4 animate-fade-in">
-                  <div className="w-12 h-12 bg-emerald-100 text-emerald-700 rounded-full flex items-center justify-center mx-auto">
-                    <CheckCircle2 className="w-6 h-6" />
-                  </div>
-                  <h3 className="font-display text-lg font-bold text-stone-900">Inquiry Received!</h3>
-                  <p className="text-xs text-stone-600 leading-relaxed">
-                    {inquirySuccess.message}
-                  </p>
-                  <div className="p-3 bg-white rounded-xl border border-emerald-200 text-xs font-mono text-emerald-800">
-                    Booking ID: <span className="font-bold">{inquirySuccess.bookingId}</span>
-                  </div>
-                  <div className="pt-2 flex flex-col gap-2">
-                    <a
-                      href={`https://api.whatsapp.com/send?phone=${agencyPhone.replace(/\D/g, '')}&text=${encodeURIComponent(`Hi Kraft Your Trip! I just submitted an inquiry for ${pkg.name} (Ref: ${inquirySuccess.bookingId}).`)}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-full text-xs font-bold transition-all flex items-center justify-center gap-2"
-                    >
-                      <MessageSquare className="w-4 h-4" />
-                      Chat with Curator on WhatsApp
-                    </a>
-                    <button
-                      type="button"
-                      onClick={() => setInquirySuccess(null)}
-                      className="w-full py-2 bg-stone-100 hover:bg-stone-200 text-stone-700 rounded-full text-xs font-semibold transition-all cursor-pointer"
-                    >
-                      Submit Another Inquiry
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <form onSubmit={handleBookingSubmit} className="space-y-4 pt-3 border-t border-stone-100">
-                  <div>
-                    <span className="text-[11px] font-bold text-stone-800 uppercase tracking-wider block mb-1">
-                      Reserve This Journey
-                    </span>
-                    <p className="text-xs text-stone-500 font-light">
-                      Instant inquiry sent directly to our travel curator. No advance payment required.
-                    </p>
-                  </div>
-
-                  {formErrors.submit && (
-                    <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-700">
-                      {formErrors.submit}
-                    </div>
-                  )}
-
-                  {/* Full Name */}
-                  <div>
-                    <label className="block text-[10px] font-bold text-stone-600 uppercase tracking-wider mb-1">
-                      Full Name *
-                    </label>
-                    <input
-                      type="text"
-                      value={fullName}
-                      onChange={(e) => setFullName(e.target.value)}
-                      placeholder="e.g. Eleanor Vance"
-                      className="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 focus:border-amber-600 rounded-xl text-xs text-stone-900 outline-none transition-all"
-                      required
-                    />
-                    {formErrors.fullName && <p className="text-[10px] text-rose-600 mt-0.5">{formErrors.fullName}</p>}
-                  </div>
-
-                  {/* Email */}
-                  <div>
-                    <label className="block text-[10px] font-bold text-stone-600 uppercase tracking-wider mb-1">
-                      Email Address *
-                    </label>
-                    <input
-                      type="email"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="eleanor@luxurytravel.com"
-                      className="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 focus:border-amber-600 rounded-xl text-xs text-stone-900 outline-none transition-all"
-                      required
-                    />
-                    {formErrors.email && <p className="text-[10px] text-rose-600 mt-0.5">{formErrors.email}</p>}
-                  </div>
-
-                  {/* Phone */}
-                  <div>
-                    <label className="block text-[10px] font-bold text-stone-600 uppercase tracking-wider mb-1">
-                      Mobile Phone *
-                    </label>
-                    <PhoneInput
-                      countryCode={countryCode}
-                      phone={phone}
-                      onChange={(e) => {
-                        if (e.target.name === 'countryCode') setCountryCode(e.target.value)
-                        else setPhone(e.target.value)
-                      }}
-                      error={formErrors.phone}
-                    />
-                  </div>
-
-                  {/* Travel Date & Guests */}
-                  <div className="space-y-3">
-                    <div>
-                      <label htmlFor="package-detail-travel-date" className="block text-[10px] font-bold text-stone-600 uppercase tracking-wider mb-1">
-                        Travel Date *
-                      </label>
-                      <input
-                        id="package-detail-travel-date"
-                        type="date"
-                        value={travelDate}
-                        min={new Date().toISOString().split('T')[0]}
-                        onChange={(e) => setTravelDate(e.target.value)}
-                        className="w-full px-3 py-2 bg-stone-50 border border-stone-200 focus:border-amber-600 rounded-xl text-xs text-stone-800 outline-none"
-                        required
-                      />
-                      {travelDate && computedEndDate && (
-                        <p className="text-[10px] text-amber-700 font-medium mt-1">
-                          Returns: {new Date(computedEndDate + 'T00:00:00').toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' })}
-                          {pkgDays ? ` (${pkgDays} Days)` : ''}
-                        </p>
-                      )}
-                      {formErrors.travelDate && <p className="text-[10px] text-rose-600 mt-0.5">{formErrors.travelDate}</p>}
-                    </div>
-                    <div>
-                      <div className="flex items-center justify-between mb-1">
-                        <label className="block text-[10px] font-bold text-stone-600 uppercase tracking-wider">
-                          Travellers
-                        </label>
-                        <span className="text-[10px] font-semibold text-stone-500">
-                          {guestCount} {guestCount === 1 ? 'Guest' : 'Guests'}
+                    {/* Status info */}
+                    <div className="space-y-3 pt-4 border-t border-stone-100">
+                      <div className="flex items-center justify-between text-sm">
+                        <span className="text-stone-500 flex items-center gap-1.5">
+                          <Clock className="w-3.5 h-3.5 text-stone-400" />
+                          Trip Duration
+                        </span>
+                        <span className="font-semibold text-stone-800">{formattedDuration}</span>
+                      </div>
+                      <div className="flex items-center justify-between text-sm">
+                        <span className="text-stone-500 flex items-center gap-1.5">
+                          <Globe className="w-3.5 h-3.5 text-stone-400" />
+                          Region
+                        </span>
+                        <span className="font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full text-xs">
+                          {pkg.region}
                         </span>
                       </div>
-                      <div className="grid grid-cols-2 gap-2">
-                        <div className="flex items-center justify-between border border-stone-200 rounded-xl bg-stone-50 overflow-hidden px-2 py-1">
-                          <span className="text-[11px] font-semibold text-stone-600">Adults</span>
-                          <div className="flex items-center">
-                            <button
-                              type="button"
-                              aria-label="Decrease adults"
-                              onClick={() => setAdults(Math.max(1, adults - 1))}
-                              className="w-6 h-6 text-stone-600 hover:bg-stone-200 rounded-md text-xs font-bold cursor-pointer"
-                            >
-                              -
-                            </button>
-                            <span className="w-5 text-center text-xs font-bold text-stone-900 tabular-nums">{adults}</span>
-                            <button
-                              type="button"
-                              aria-label="Increase adults"
-                              onClick={() => setAdults(Math.min(20 - children, adults + 1))}
-                              className="w-6 h-6 text-stone-600 hover:bg-stone-200 rounded-md text-xs font-bold cursor-pointer"
-                            >
-                              +
-                            </button>
-                          </div>
-                        </div>
-                        <div className="flex items-center justify-between border border-stone-200 rounded-xl bg-stone-50 overflow-hidden px-2 py-1">
-                          <span className="text-[11px] font-semibold text-stone-600">Children</span>
-                          <div className="flex items-center">
-                            <button
-                              type="button"
-                              aria-label="Decrease children"
-                              onClick={() => setChildren(Math.max(0, children - 1))}
-                              className="w-6 h-6 text-stone-600 hover:bg-stone-200 rounded-md text-xs font-bold cursor-pointer"
-                            >
-                              -
-                            </button>
-                            <span className="w-5 text-center text-xs font-bold text-stone-900 tabular-nums">{children}</span>
-                            <button
-                              type="button"
-                              aria-label="Increase children"
-                              onClick={() => setChildren(Math.min(20 - adults, children + 1))}
-                              className="w-6 h-6 text-stone-600 hover:bg-stone-200 rounded-md text-xs font-bold cursor-pointer"
-                            >
-                              +
-                            </button>
-                          </div>
-                        </div>
+                      <div className="flex items-center justify-between text-sm">
+                        <span className="text-stone-500 flex items-center gap-1.5">
+                          {pkg.isBespoke || (pkg.slots?.total ?? pkg.slotsTotal ?? 20) >= 999 ? (
+                            spotsLeft > 0 ? (
+                              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
+                            ) : (
+                              <X className="w-3.5 h-3.5 text-rose-500" />
+                            )
+                          ) : (
+                            spotsLeft <= 3 ? (
+                              <Flame className="w-3.5 h-3.5 text-rose-500 animate-pulse" />
+                            ) : (
+                              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
+                            )
+                          )}
+                          Availability
+                        </span>
+                        <span className={`font-semibold ${spotsLeft <= (pkg.isBespoke || (pkg.slots?.total ?? pkg.slotsTotal ?? 20) >= 999 ? 0 : 3) ? 'text-rose-600' : 'text-emerald-600'}`}>
+                          {pkg.isBespoke || (pkg.slots?.total ?? pkg.slotsTotal ?? 20) >= 999 ? (
+                            spotsLeft > 0 ? 'Available' : 'Unavailable'
+                          ) : (
+                            `${spotsLeft} spots remaining`
+                          )}
+                        </span>
                       </div>
                     </div>
-                  </div>
 
-                  {/* Special Requests */}
-                  <div>
-                    <label className="block text-[10px] font-bold text-stone-600 uppercase tracking-wider mb-1">
-                      Special Requests / Notes <span className="text-stone-400 font-normal">(Optional)</span>
-                    </label>
-                    <textarea
-                      rows={2}
-                      value={notes}
-                      onChange={(e) => setNotes(e.target.value)}
-                      placeholder="Flights from Mumbai, luxury room tier, dietary preferences..."
-                      className="w-full px-3 py-2 bg-stone-50 border border-stone-200 focus:border-amber-600 rounded-xl text-xs text-stone-800 outline-none resize-none"
-                    />
-                  </div>
-
-                  {/* Live Estimated Total */}
-                  {!pkg.isBespoke && (
-                    <div className="p-3 bg-amber-50/70 border border-amber-200/60 rounded-xl flex items-center justify-between text-xs">
-                      <span className="text-stone-600 font-medium">Estimated Total ({guestCount} {guestCount === 1 ? 'guest' : 'guests'}):</span>
-                      <span className="font-display font-bold text-amber-900 text-sm">
-                        {formatCurrency((unitPrice + (selectedDeparture?.priceModifier || 0)) * guestCount * (1 + (pkg.taxRate || 0) / 100), pkgCurrency)}
-                      </span>
-                    </div>
-                  )}
-
-                  {/* Submit Button */}
-                  <button
-                    type="submit"
-                    disabled={isSubmitting}
-                    className={`w-full py-3.5 bg-amber-600 hover:bg-amber-500 text-white rounded-full text-xs font-bold uppercase tracking-wider shadow-md shadow-amber-900/15 active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer ${
-                      isSubmitting ? 'opacity-70 cursor-not-allowed' : ''
-                    }`}
-                  >
-                    {isSubmitting ? (
-                      <span>Submitting Inquiry...</span>
-                    ) : (
-                      <>
-                        <Send className="w-3.5 h-3.5" />
-                        <span>{pkg.isBespoke ? 'Request Custom Quote' : 'Request Booking Inquiry'}</span>
-                      </>
+                    {groupDepartures.length > 0 && (
+                      <div className="pt-4 border-t border-stone-100 space-y-3">
+                        <span className="text-xs text-stone-500 font-semibold uppercase tracking-[0.15em] block">
+                          Upcoming Group Departures
+                        </span>
+                        <div className="space-y-2">
+                          {groupDepartures.map((dep) => {
+                            const depTotal = dep.slots?.total ?? dep.slotsTotal ?? 20
+                            const depBooked = dep.slots?.booked ?? dep.slotsBooked ?? 0
+                            const depSpotsLeft = depTotal - depBooked
+                            const isFull = depSpotsLeft <= 0
+                            return (
+                              <div key={dep.id} className="flex items-center justify-between p-3 bg-stone-50 border border-stone-200/70 rounded-xl text-xs">
+                                <div>
+                                  <span className="font-semibold text-stone-800 block">
+                                    {new Date(dep.departureDate).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })}
+                                  </span>
+                                  <span className="text-[10px] text-stone-500 block">
+                                    {isFull ? 'Sold Out' : `${depSpotsLeft} spots left`}
+                                  </span>
+                                </div>
+                                <button
+                                  disabled={isFull}
+                                  onClick={() => {
+                                    onBook({
+                                      ...pkg,
+                                      departureId: dep.id,
+                                      departureDate: dep.departureDate ? dep.departureDate.split('T')[0] : '',
+                                      returnDate: dep.returnDate ? dep.returnDate.split('T')[0] : '',
+                                      priceModifier: dep.priceModifier || 0
+                                    })
+                                  }}
+                                  className={`px-3 py-1.5 rounded-full font-semibold transition-all ${
+                                    isFull
+                                      ? 'bg-stone-100 text-stone-400 cursor-not-allowed'
+                                      : 'bg-stone-900 hover:bg-amber-700 text-white cursor-pointer'
+                                  }`}
+                                >
+                                  {isFull ? 'Full' : 'Join Group'}
+                                </button>
+                              </div>
+                            )
+                          })}
+                        </div>
+                      </div>
                     )}
-                  </button>
-                </form>
-              )}
 
-              {/* Action Buttons: Share & Download PDF */}
-              <div className="pt-2 flex gap-2">
-                <button
-                  type="button"
-                  onClick={handleShare}
-                  className="flex-1 py-2.5 bg-stone-100 hover:bg-stone-200 text-stone-800 rounded-full text-xs font-semibold transition-all flex items-center justify-center gap-1.5 cursor-pointer border border-stone-200"
-                  title="Share on Meta, WhatsApp, or copy link"
-                >
-                  <Share2 className="w-3.5 h-3.5 text-stone-600" />
-                  <span>Share Trip</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={handleDownloadClick}
-                  className="flex-1 py-2.5 bg-stone-100 hover:bg-stone-200 text-stone-800 rounded-full text-xs font-semibold transition-all flex items-center justify-center gap-1.5 cursor-pointer border border-stone-200"
-                >
-                  <Printer className="w-3.5 h-3.5 text-amber-700" />
-                  <span>Download PDF</span>
-                </button>
+                    {/* Share & Book Now actions inside 1st accordion */}
+                    <div className="pt-3 border-t border-stone-100 flex items-center gap-2.5">
+                      <button
+                        type="button"
+                        onClick={handleShare}
+                        className="flex-1 py-2.5 bg-stone-100 hover:bg-stone-200 text-stone-800 rounded-full text-xs font-semibold transition-all flex items-center justify-center gap-1.5 cursor-pointer border border-stone-200"
+                        title="Share on Meta, WhatsApp, or copy link"
+                      >
+                        <Share2 className="w-3.5 h-3.5 text-stone-600" />
+                        <span>Share</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIsBookingOpen(true)
+                          setTimeout(() => {
+                            document.getElementById('booking-inquiry-header')?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' })
+                          }, 80)
+                        }}
+                        className="flex-1 py-2.5 bg-amber-600 hover:bg-amber-500 text-white rounded-full text-xs font-bold uppercase tracking-wider shadow-sm transition-all cursor-pointer"
+                      >
+                        Book Now
+                      </button>
+                    </div>
+                  </div>
+                </div>
               </div>
+            </div>
 
-              <p className="text-[11px] text-center text-stone-500 leading-relaxed font-light">
-                Submitting an inquiry is not an automatic charge. Our travel specialist will review and contact you within 24 hours.
-              </p>
+            {/* 2nd Accordion: Reserve This Journey (Embedded Booking Form, collapsed by default) */}
+            <div className="bg-white border border-stone-200/80 rounded-2xl overflow-hidden shadow-md">
+              <button
+                type="button"
+                id="booking-inquiry-header"
+                aria-expanded={isBookingOpen}
+                aria-controls="booking-inquiry-panel"
+                onClick={() => setIsBookingOpen((open) => !open)}
+                className="w-full px-6 py-4 flex items-center justify-between gap-3 text-left hover:bg-stone-50/70 transition-colors cursor-pointer"
+              >
+                <span className="text-[11px] font-bold text-stone-800 uppercase tracking-wider">
+                  Reserve This Journey
+                </span>
+                <ChevronDown
+                  className={`w-4 h-4 text-stone-500 shrink-0 transition-transform duration-300 ${
+                    isBookingOpen ? 'rotate-180 text-amber-700' : ''
+                  }`}
+                />
+              </button>
+
+              <div
+                id="booking-inquiry-panel"
+                role="region"
+                aria-labelledby="booking-inquiry-header"
+                aria-hidden={!isBookingOpen}
+                inert={!isBookingOpen}
+                className={`grid transition-[grid-template-rows,opacity] duration-300 ease-in-out ${
+                  isBookingOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+                }`}
+              >
+                <div className="overflow-hidden">
+                  <div className="px-6 pb-6 pt-3 space-y-4 border-t border-stone-100">
+                    {/* Embedded Booking & Custom Quote Form */}
+                    {inquirySuccess ? (
+                      <div className="bg-emerald-50 border border-emerald-200/80 rounded-2xl p-6 text-center space-y-4 animate-fade-in">
+                        <div className="w-12 h-12 bg-emerald-100 text-emerald-700 rounded-full flex items-center justify-center mx-auto">
+                          <CheckCircle2 className="w-6 h-6" />
+                        </div>
+                        <h3 className="font-display text-lg font-bold text-stone-900">Inquiry Received!</h3>
+                        <p className="text-xs text-stone-600 leading-relaxed">
+                          {inquirySuccess.message}
+                        </p>
+                        <div className="p-3 bg-white rounded-xl border border-emerald-200 text-xs font-mono text-emerald-800">
+                          Booking ID: <span className="font-bold">{inquirySuccess.bookingId}</span>
+                        </div>
+                        <div className="pt-2 flex flex-col gap-2">
+                          <a
+                            href={`https://api.whatsapp.com/send?phone=${agencyPhone.replace(/\D/g, '')}&text=${encodeURIComponent(`Hi Kraft Your Trip! I just submitted an inquiry for ${pkg.name} (Ref: ${inquirySuccess.bookingId}).`)}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-full text-xs font-bold transition-all flex items-center justify-center gap-2"
+                          >
+                            <MessageSquare className="w-4 h-4" />
+                            Chat with Curator on WhatsApp
+                          </a>
+                          <button
+                            type="button"
+                            onClick={() => setInquirySuccess(null)}
+                            className="w-full py-2 bg-stone-100 hover:bg-stone-200 text-stone-700 rounded-full text-xs font-semibold transition-all cursor-pointer"
+                          >
+                            Submit Another Inquiry
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <form onSubmit={handleBookingSubmit} className="space-y-4">
+                        <p className="text-xs text-stone-500 font-light">
+                          Instant inquiry sent directly to our travel curator. No advance payment required.
+                        </p>
+
+                        {formErrors.submit && (
+                          <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-700">
+                            {formErrors.submit}
+                          </div>
+                        )}
+
+                        {/* Full Name */}
+                        <div>
+                          <label className="block text-[10px] font-bold text-stone-600 uppercase tracking-wider mb-1">
+                            Full Name *
+                          </label>
+                          <input
+                            type="text"
+                            value={fullName}
+                            onChange={(e) => setFullName(e.target.value)}
+                            placeholder="e.g. Eleanor Vance"
+                            className="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 focus:border-amber-600 rounded-xl text-xs text-stone-900 outline-none transition-all"
+                            required
+                          />
+                          {formErrors.fullName && <p className="text-[10px] text-rose-600 mt-0.5">{formErrors.fullName}</p>}
+                        </div>
+
+                        {/* Email */}
+                        <div>
+                          <label className="block text-[10px] font-bold text-stone-600 uppercase tracking-wider mb-1">
+                            Email Address *
+                          </label>
+                          <input
+                            type="email"
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
+                            placeholder="eleanor@luxurytravel.com"
+                            className="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 focus:border-amber-600 rounded-xl text-xs text-stone-900 outline-none transition-all"
+                            required
+                          />
+                          {formErrors.email && <p className="text-[10px] text-rose-600 mt-0.5">{formErrors.email}</p>}
+                        </div>
+
+                        {/* Phone */}
+                        <div>
+                          <label className="block text-[10px] font-bold text-stone-600 uppercase tracking-wider mb-1">
+                            Mobile Phone *
+                          </label>
+                          <PhoneInput
+                            countryCode={countryCode}
+                            phone={phone}
+                            onChange={(e) => {
+                              if (e.target.name === 'countryCode') setCountryCode(e.target.value)
+                              else setPhone(e.target.value)
+                            }}
+                            error={formErrors.phone}
+                          />
+                        </div>
+
+                        {/* Travel Date & Guests */}
+                        <div className="space-y-3">
+                          <div>
+                            <label htmlFor="package-detail-travel-date" className="block text-[10px] font-bold text-stone-600 uppercase tracking-wider mb-1">
+                              Travel Date *
+                            </label>
+                            <input
+                              id="package-detail-travel-date"
+                              type="date"
+                              value={travelDate}
+                              min={new Date().toISOString().split('T')[0]}
+                              onChange={(e) => setTravelDate(e.target.value)}
+                              className="w-full px-3 py-2 bg-stone-50 border border-stone-200 focus:border-amber-600 rounded-xl text-xs text-stone-800 outline-none"
+                              required
+                            />
+                            {travelDate && computedEndDate && (
+                              <p className="text-[10px] text-amber-700 font-medium mt-1">
+                                Returns: {new Date(computedEndDate + 'T00:00:00').toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' })}
+                                {pkgDays ? ` (${pkgDays} Days)` : ''}
+                              </p>
+                            )}
+                            {formErrors.travelDate && <p className="text-[10px] text-rose-600 mt-0.5">{formErrors.travelDate}</p>}
+                          </div>
+                          <div>
+                            <div className="flex items-center justify-between mb-1">
+                              <label className="block text-[10px] font-bold text-stone-600 uppercase tracking-wider">
+                                Travellers
+                              </label>
+                              <span className="text-[10px] font-semibold text-stone-500">
+                                {guestCount} {guestCount === 1 ? 'Guest' : 'Guests'}
+                              </span>
+                            </div>
+                            <div className="grid grid-cols-2 gap-2">
+                              <div className="flex items-center justify-between border border-stone-200 rounded-xl bg-stone-50 overflow-hidden px-2 py-1">
+                                <span className="text-[11px] font-semibold text-stone-600">Adults</span>
+                                <div className="flex items-center">
+                                  <button
+                                    type="button"
+                                    aria-label="Decrease adults"
+                                    onClick={() => setAdults(Math.max(1, adults - 1))}
+                                    className="w-6 h-6 text-stone-600 hover:bg-stone-200 rounded-md text-xs font-bold cursor-pointer"
+                                  >
+                                    -
+                                  </button>
+                                  <span className="w-5 text-center text-xs font-bold text-stone-900 tabular-nums">{adults}</span>
+                                  <button
+                                    type="button"
+                                    aria-label="Increase adults"
+                                    onClick={() => setAdults(Math.min(20 - children, adults + 1))}
+                                    className="w-6 h-6 text-stone-600 hover:bg-stone-200 rounded-md text-xs font-bold cursor-pointer"
+                                  >
+                                    +
+                                  </button>
+                                </div>
+                              </div>
+                              <div className="flex items-center justify-between border border-stone-200 rounded-xl bg-stone-50 overflow-hidden px-2 py-1">
+                                <span className="text-[11px] font-semibold text-stone-600">Children</span>
+                                <div className="flex items-center">
+                                  <button
+                                    type="button"
+                                    aria-label="Decrease children"
+                                    onClick={() => setChildren(Math.max(0, children - 1))}
+                                    className="w-6 h-6 text-stone-600 hover:bg-stone-200 rounded-md text-xs font-bold cursor-pointer"
+                                  >
+                                    -
+                                  </button>
+                                  <span className="w-5 text-center text-xs font-bold text-stone-900 tabular-nums">{children}</span>
+                                  <button
+                                    type="button"
+                                    aria-label="Increase children"
+                                    onClick={() => setChildren(Math.min(20 - adults, children + 1))}
+                                    className="w-6 h-6 text-stone-600 hover:bg-stone-200 rounded-md text-xs font-bold cursor-pointer"
+                                  >
+                                    +
+                                  </button>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Live Estimated Total */}
+                        {!pkg.isBespoke && (
+                          <div className="p-3 bg-amber-50/70 border border-amber-200/60 rounded-xl flex items-center justify-between text-xs">
+                            <span className="text-stone-600 font-medium">Estimated Total ({guestCount} {guestCount === 1 ? 'guest' : 'guests'}):</span>
+                            <span className="font-display font-bold text-amber-900 text-sm">
+                              {formatCurrency((unitPrice + (selectedDeparture?.priceModifier || 0)) * guestCount * (1 + (pkg.taxRate || 0) / 100), pkgCurrency)}
+                            </span>
+                          </div>
+                        )}
+
+                        {/* Submit Button */}
+                        <button
+                          type="submit"
+                          disabled={isSubmitting}
+                          className={`w-full py-3.5 bg-amber-600 hover:bg-amber-500 text-white rounded-full text-xs font-bold uppercase tracking-wider shadow-md shadow-amber-900/15 active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer ${
+                            isSubmitting ? 'opacity-70 cursor-not-allowed' : ''
+                          }`}
+                        >
+                          {isSubmitting ? (
+                            <span>Submitting Inquiry...</span>
+                          ) : (
+                            <>
+                              <Send className="w-3.5 h-3.5" />
+                              <span>{pkg.isBespoke ? 'Request Custom Quote' : 'Request Booking Inquiry'}</span>
+                            </>
+                          )}
+                        </button>
+                      </form>
+                    )}
+
+                    {/* Download PDF action */}
+                    <button
+                      type="button"
+                      onClick={handleDownloadClick}
+                      className="w-full py-2.5 bg-stone-100 hover:bg-stone-200 text-stone-800 rounded-full text-xs font-semibold transition-all flex items-center justify-center gap-1.5 cursor-pointer border border-stone-200"
+                    >
+                      <Printer className="w-3.5 h-3.5 text-amber-700" />
+                      <span>Download PDF</span>
+                    </button>
+
+                    <p className="text-[11px] text-center text-stone-500 leading-relaxed font-light">
+                      Submitting an inquiry is not an automatic charge. Our travel specialist will review and contact you within 24 hours.
+                    </p>
+                  </div>
+                </div>
+              </div>
             </div>
 
             {/* Weather Widget */}

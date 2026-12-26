@@ -295,8 +295,8 @@ describe('Empirical Challenger: Milestone 1 Gen 2 & Milestone 2 Stress Test Suit
       fireEvent.change(emailInput, { target: { value: 'aarav@luxury.com' } })
       fireEvent.change(phoneInput, { target: { name: 'phone', value: '9876543210' } })
 
-      // Expand special requests
-      const specialReqBtn = screen.getByRole('button', { name: /Add special requests or notes/i })
+      // Expand guest preferences
+      const specialReqBtn = screen.getByRole('button', { name: /Guest preferences/i })
       fireEvent.click(specialReqBtn)
 
       // Ensure even in expanded preferences, passport is absent

@@ -19,7 +19,7 @@ export default function GiftCardsPage({ onNavigate }) {
   }
 
   return (
-    <div className="min-h-[80vh] bg-[#FDFCF7] text-stone-900 flex flex-col justify-between pt-8 pb-16 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-[80vh] bg-[#FAFAFA] text-stone-900 flex flex-col justify-between pt-8 pb-16 px-4 sm:px-6 lg:px-8">
       <div className="max-w-4xl mx-auto w-full text-center space-y-8 my-auto py-12">
         {/* Top Badge */}
         <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-700 text-xs font-bold uppercase tracking-[0.2em] shadow-sm animate-pulse">

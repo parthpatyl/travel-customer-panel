@@ -51,7 +51,7 @@ export default function EnquiryPage({ enquiryId, onBackToHome }) {
 
   if (loading) {
     return (
-      <div className="min-h-[70vh] flex flex-col items-center justify-center bg-[#FDFCF7] py-20 px-4">
+      <div className="min-h-[70vh] flex flex-col items-center justify-center bg-[#FAFAFA] py-20 px-4">
         <RefreshCw className="w-10 h-10 text-amber-600 animate-spin mb-4" />
         <p className="text-stone-500 font-light text-sm">Retrieving your luxury travel enquiry...</p>
       </div>
@@ -60,7 +60,7 @@ export default function EnquiryPage({ enquiryId, onBackToHome }) {
 
   if (error || !enquiry) {
     return (
-      <div className="min-h-[70vh] flex flex-col items-center justify-center bg-[#FDFCF7] py-20 px-4">
+      <div className="min-h-[70vh] flex flex-col items-center justify-center bg-[#FAFAFA] py-20 px-4">
         <div className="w-16 h-16 bg-rose-50 text-rose-500 rounded-full flex items-center justify-center mb-6 border border-rose-200">
           <ShieldAlert className="w-8 h-8" />
         </div>
@@ -79,7 +79,7 @@ export default function EnquiryPage({ enquiryId, onBackToHome }) {
   }
 
   return (
-    <section className="py-12 sm:py-16 bg-[#FDFCF7] min-h-screen">
+    <section className="py-12 sm:py-16 bg-[#FAFAFA] min-h-screen">
       <div className="max-w-4xl mx-auto px-4">
         {/* Back navigation */}
         <button

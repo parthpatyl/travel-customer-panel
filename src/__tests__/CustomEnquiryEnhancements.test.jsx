@@ -202,9 +202,9 @@ describe('Custom Enquiry Enhancements (Child Ages & Notifications)', () => {
     expect(screen.getByLabelText(/Email Address/i)).toHaveAttribute('id', 'bk-email')
     expect(screen.getByLabelText(/Phone Number/i)).toHaveAttribute('id', 'bk-phone')
 
-    // Expand notes -> htmlFor/id binding
-    fireEvent.click(screen.getByRole('button', { name: /Add special requests or notes/i }))
-    expect(screen.getByLabelText(/Special Requests or Notes/i)).toHaveAttribute('id', 'bk-notes')
+    // Expand guest preferences (special requests field removed)
+    fireEvent.click(screen.getByRole('button', { name: /Guest preferences/i }))
+    expect(screen.queryByLabelText(/Special Requests or Notes/i)).not.toBeInTheDocument()
 
     // Select custom destination -> htmlFor/id binding
     fireEvent.click(screen.getByText(/Select a package or destination/i))
