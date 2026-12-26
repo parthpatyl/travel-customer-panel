@@ -4,15 +4,7 @@ import OptimizedImage from './OptimizedImage'
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000'
 
-const REGION_FALLBACKS = {
-  europe: 'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=400&q=80',
-  asia: 'https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=400&q=80',
-  africa: 'https://images.unsplash.com/photo-1516426122078-c23e76319801?auto=format&fit=crop&w=400&q=80',
-  'north-america': 'https://images.unsplash.com/photo-1485738422979-f5c462d49f74?auto=format&fit=crop&w=400&q=80',
-  'south-america': 'https://images.unsplash.com/photo-1526392060635-9d6019884377?auto=format&fit=crop&w=400&q=80',
-  'middle-east': 'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&w=400&q=80',
-  australia: 'https://images.unsplash.com/photo-1523482580672-f109ba8cb9be?auto=format&fit=crop&w=400&q=80'
-}
+const REGION_FALLBACKS = {}
 
 function countPackagesForDestination(packages, dest) {
   if (!Array.isArray(packages) || packages.length === 0) return 0

@@ -265,8 +265,8 @@ const packages = [
     ctaBadge: 'Cherry Blossom Season',
     isBespoke: false,
     slots: { booked: 9, total: 14 },
-    cardImage: 'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=800&q=75',
-    heroImage: 'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=1600&q=80',
+    cardImage: '',
+    heroImage: '',
     description: 'A masterclass in Japanese refinement: ride the Shinkansen bullet train from futuristic Tokyo to Kyoto bamboo groves, historic Gion geisha districts, and serene Zen rock gardens.',
     highlights: [
       'First Class Shinkansen Bullet Train with Mt. Fuji panoramic window view',
@@ -304,8 +304,8 @@ const packages = [
     ctaBadge: 'VIP Experience',
     isBespoke: false,
     slots: { booked: 11, total: 18 },
-    cardImage: 'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&w=800&q=75',
-    heroImage: 'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&w=1600&q=80',
+    cardImage: '',
+    heroImage: '',
     description: 'Immerse yourself in supreme Arabian luxury. Marvel at panoramic views from the Burj Khalifa At The Top, cruise Dubai Marina on a private yacht, and dine under desert stars in a royal Bedouin retreat.',
     highlights: [
       'Burj Khalifa Level 148 VIP Sky Lounge access with sunset champagne',
@@ -340,8 +340,8 @@ const packages = [
     ctaBadge: 'Bestseller',
     isBespoke: false,
     slots: { booked: 7, total: 12 },
-    cardImage: 'https://images.unsplash.com/photo-1533105079780-92b9be482077?auto=format&fit=crop&w=800&q=75',
-    heroImage: 'https://images.unsplash.com/photo-1533105079780-92b9be482077?auto=format&fit=crop&w=1600&q=80',
+    cardImage: '',
+    heroImage: '',
     description: 'La Dolce Vita in its purest form: sail past Positano cliffs on a private Riva speedboat, stay in converted cliffside convents, and savor private Chianti tastings at historic Tuscan estates.',
     highlights: [
       'Private Capri & Faraglioni rock speedboat charter with Blue Grotto swim',
@@ -379,8 +379,8 @@ const packages = [
     ctaBadge: 'Aurora Guaranteed',
     isBespoke: false,
     slots: { booked: 4, total: 15 },
-    cardImage: 'https://images.unsplash.com/photo-1509316975850-ff9c5deb0cd9?auto=format&fit=crop&w=800&q=75',
-    heroImage: 'https://images.unsplash.com/photo-1509316975850-ff9c5deb0cd9?auto=format&fit=crop&w=1600&q=80',
+    cardImage: '',
+    heroImage: '',
     description: 'Chase the ethereal Aurora Borealis across Iceland surreal volcanic landscapes: bathe in the geothermal Blue Lagoon, explore crystal blue ice caves, and stand beside roaring waterfalls.',
     highlights: [
       'Nightly Northern Lights Aurora hunts with professional astronomer guide',

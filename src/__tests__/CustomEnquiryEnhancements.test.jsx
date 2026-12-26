@@ -172,7 +172,7 @@ describe('Custom Enquiry Enhancements (Child Ages & Notifications)', () => {
     })
   })
 
-  it('resolves legacy bespoke destination images to HTTPS Unsplash URLs instead of /_vercel/image', () => {
+  it('does not rewrite legacy bespoke destination paths to external Unsplash URLs', () => {
     vi.stubEnv('MODE', 'production')
     for (const path of [
       '/assets/unsplash-maldives.webp',
@@ -180,12 +180,11 @@ describe('Custom Enquiry Enhancements (Child Ages & Notifications)', () => {
       '/assets/unsplash-safari.webp'
     ]) {
       const resolved = getImgUrl(path)
-      expect(resolved).toMatch(/^https:\/\/images\.unsplash\.com\//)
+      expect(resolved).not.toContain('images.unsplash.com')
       expect(resolved).not.toContain('/_vercel/image')
 
       const srcSet = getImgSrcSet(path, [320, 640])
-      expect(srcSet).toContain('https://images.unsplash.com/')
-      expect(srcSet).not.toContain('/_vercel/image')
+      expect(srcSet).toBeUndefined()
     }
   })
 

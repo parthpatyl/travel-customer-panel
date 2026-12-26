@@ -242,7 +242,6 @@ export default function Navbar({ activePage, onNavigate, settings = {} }) {
                                       alt={pkg.name}
                                       width={320}
                                       sizes="40px"
-                                      fallback="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=400&q=80"
                                       className="w-full h-full object-cover"
                                     />
                                   </div>
