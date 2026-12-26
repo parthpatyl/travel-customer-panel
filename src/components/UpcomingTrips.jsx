@@ -1,7 +1,8 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { createPortal } from 'react-dom'
-import { CalendarDays, Users, ArrowRight, ArrowUpRight, Calendar, Clock, Tag, X, Download } from 'lucide-react'
-import { formatCurrency, getPerPersonTaxLabel } from '../utils/currency'
+import { CalendarDays, Users, ArrowRight, ArrowUpRight, Calendar, Clock, ChevronDown, Tag, X, Download } from 'lucide-react'
+import { formatCurrency, getPerPersonTaxLabel, resolvePackagePrices } from '../utils/currency'
+import { useAgencySettings } from '../context/AgencyContext'
 import { SmartMarkdown } from '../utils/markdownUtils'
 import { DEFAULT_FALLBACK_IMAGE } from '../utils/image'
 import OptimizedImage from './OptimizedImage'
@@ -10,6 +11,13 @@ import PackageBrochureModal from './PackageBrochureModal'
 import ItineraryDownloadLeadModal from './ItineraryDownloadLeadModal'
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000'
+
+const PRICE_BANDS = [
+  { key: 'under-50k', label: 'Under ₹50K' },
+  { key: '50k-1.5l', label: '₹50K to ₹1.5L' },
+  { key: '1.5l-5l', label: '₹1.5L to ₹5L' },
+  { key: 'all', label: 'All Upcoming Trips' },
+]
 
 function formatDate(dateStr) {
   if (!dateStr) return ''
@@ -32,10 +40,12 @@ function getShortDateParts(dateStr) {
 }
 
 export default function UpcomingTrips({ onBook, onViewPackage }) {
+  const { settings } = useAgencySettings()
   const [departures, setDepartures] = useState([])
   const [packages, setPackages] = useState([])
   const [loading, setLoading] = useState(true)
-  const [statusFilter, setStatusFilter] = useState('all')
+  const [destinationFilter, setDestinationFilter] = useState('all')
+  const [priceFilter, setPriceFilter] = useState('all')
   const [selectedDepartureItinerary, setSelectedDepartureItinerary] = useState(null)
   const [leadGateDeparturePkg, setLeadGateDeparturePkg] = useState(null)
   const [brochureDeparturePkg, setBrochureDeparturePkg] = useState(null)
@@ -97,10 +107,48 @@ export default function UpcomingTrips({ onBook, onViewPackage }) {
     }
   }, [])
 
-  const filtered = departures.filter(d => {
-    if (statusFilter === 'all') return d.status !== 'cancelled'
-    return d.status?.toLowerCase() === statusFilter.toLowerCase()
-  })
+  const activeDepartures = useMemo(
+    () => departures.filter(d => d.status !== 'cancelled'),
+    [departures]
+  )
+
+  const destinationOptions = useMemo(() => {
+    const unique = new Set()
+    for (const dep of activeDepartures) {
+      const depPkg = packages.find(p => p.id === dep.packageId)
+      const region = String(dep.packageRegion || depPkg?.region || depPkg?.country || '').trim()
+      if (region) unique.add(region)
+    }
+    return [...unique].sort((a, b) => a.localeCompare(b))
+  }, [activeDepartures, packages])
+
+  const filtered = useMemo(() => {
+    return activeDepartures.filter(d => {
+      const depPkg = packages.find(p => p.id === d.packageId)
+
+      if (destinationFilter !== 'all') {
+        const region = String(d.packageRegion || depPkg?.region || depPkg?.country || '').trim()
+        if (region.toLowerCase() !== destinationFilter.toLowerCase()) return false
+      }
+
+      if (priceFilter !== 'all') {
+        const basePriceNum = Number(d.packageBasePrice || d.price || depPkg?.price || depPkg?.basePrice || 0)
+        const modifierNum = Number(d.priceModifier || 0)
+        const totalPrice = basePriceNum + modifierNum
+        const depCurrency = d.packageCurrency || depPkg?.currency || 'INR'
+        const inrPrice = resolvePackagePrices({ price: totalPrice, currency: depCurrency }, settings).inrPrice
+
+        if (!Number.isFinite(inrPrice) || inrPrice <= 0) return false
+        if (priceFilter === 'under-50k' && inrPrice >= 50000) return false
+        if (priceFilter === '50k-1.5l' && (inrPrice < 50000 || inrPrice > 150000)) return false
+        if (priceFilter === '1.5l-5l' && (inrPrice <= 150000 || inrPrice > 500000)) return false
+      }
+
+      return true
+    })
+  }, [activeDepartures, packages, destinationFilter, priceFilter, settings])
+
+  const hasActiveFilters = destinationFilter !== 'all' || priceFilter !== 'all'
 
   const upcomingCount = departures.filter(d => d.status === 'scheduled' || d.status === 'confirmed').length
   const packagesCount = new Set(
@@ -175,29 +223,45 @@ export default function UpcomingTrips({ onBook, onViewPackage }) {
           </div>
         </div>
 
-        {/* Filter Tabs Bar */}
-        <div className="flex items-center justify-between gap-4 mb-4 sm:mb-5">
-          <div className="flex flex-wrap gap-2">
-            {[
-              { key: 'all', label: 'All Trips' },
-              { key: 'scheduled', label: 'Scheduled' },
-              { key: 'confirmed', label: 'Confirmed' }
-            ].map(tab => (
+        {/* Destination Dropdown & Price Band Filters */}
+        <div className="flex flex-wrap items-center gap-2.5 mb-5 sm:mb-6">
+          <div className="relative">
+            <select
+              aria-label="Filter departures by destination"
+              value={destinationFilter}
+              onChange={(e) => setDestinationFilter(e.target.value)}
+              className={`appearance-none rounded-full pl-4 pr-9 py-2 text-xs sm:text-[13px] font-medium bg-white border transition-colors cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
+                destinationFilter !== 'all'
+                  ? 'border-stone-900 text-stone-900 border-[1.5px]'
+                  : 'border-stone-900 text-stone-800 hover:bg-stone-50'
+              }`}
+            >
+              <option value="all">All Destinations</option>
+              {destinationOptions.map(dest => (
+                <option key={dest} value={dest}>{dest}</option>
+              ))}
+            </select>
+            <ChevronDown className="w-3.5 h-3.5 text-stone-700 pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" strokeWidth={2} />
+          </div>
+
+          {PRICE_BANDS.map(band => {
+            const isActive = priceFilter === band.key
+            return (
               <button
-                key={tab.key}
+                key={band.key}
                 type="button"
-                aria-pressed={statusFilter === tab.key}
-                onClick={() => setStatusFilter(tab.key)}
-                className={`px-4 py-2 rounded-full text-xs font-semibold transition-all border capitalize cursor-pointer shadow-xs ${
-                  statusFilter === tab.key
-                    ? 'bg-stone-900 text-white border-stone-900 shadow-sm'
-                    : 'bg-white text-stone-600 border-stone-200 hover:border-amber-400 hover:text-amber-800'
+                aria-pressed={isActive}
+                onClick={() => setPriceFilter(band.key)}
+                className={`px-4 py-2 rounded-full text-xs sm:text-[13px] font-medium transition-colors border cursor-pointer whitespace-nowrap ${
+                  isActive
+                    ? 'bg-stone-900 text-white border-stone-900'
+                    : 'bg-white text-stone-700 border-stone-200 hover:border-stone-400 hover:text-stone-900'
                 }`}
               >
-                {tab.label}
+                {band.label}
               </button>
-            ))}
-          </div>
+            )
+          })}
         </div>
 
         {/* Loading */}
@@ -212,14 +276,18 @@ export default function UpcomingTrips({ onBook, onViewPackage }) {
           <div className="text-center py-20">
             <CalendarDays className="w-10 h-10 text-stone-300 mx-auto mb-3" />
             <p className="text-stone-500 text-sm">
-              {statusFilter === 'all' ? 'No group departures scheduled yet.' : 'No departures scheduled for this filter.'}
+              {hasActiveFilters ? 'No departures match the selected filters.' : 'No group departures scheduled yet.'}
             </p>
-            {statusFilter !== 'all' && (
+            {hasActiveFilters && (
               <button
-                onClick={() => setStatusFilter('all')}
+                type="button"
+                onClick={() => {
+                  setDestinationFilter('all')
+                  setPriceFilter('all')
+                }}
                 className="mt-3 text-amber-700 text-xs font-semibold hover:underline cursor-pointer"
               >
-                Show All Departures
+                Reset Filters
               </button>
             )}
           </div>
@@ -289,7 +357,7 @@ export default function UpcomingTrips({ onBook, onViewPackage }) {
                 }`}
                 style={{ animationDelay: `${i * 60}ms` }}
               >
-                {/* Clean flush 4:3 Image — stacked date badge top-left, ctaBadge top-right when set */}
+                {/* Clean flush 4:3 Image — ctaBadge top-right when set */}
                 <div className="relative aspect-[4/3] w-full overflow-hidden bg-stone-200 shrink-0">
                   <OptimizedImage
                     src={dep.packageCardImage || dep.cardImage || depPkg?.cardImage || dep.packageHeroImage || depPkg?.heroImage || DEFAULT_FALLBACK_IMAGE}
@@ -299,17 +367,6 @@ export default function UpcomingTrips({ onBook, onViewPackage }) {
                     sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                     className={`w-full h-full object-cover transition-transform duration-700 ${isFull ? 'grayscale-[25%]' : 'group-hover:scale-[1.04]'}`}
                   />
-
-                  {dateParts && (
-                    <div className="absolute top-3 left-3 bg-white border border-stone-200/80 rounded-xl px-3 py-1.5 shadow-sm text-center min-w-[48px] leading-tight">
-                      <span className="block text-base font-extrabold text-stone-900 tabular-nums leading-none">
-                        {dateParts.day}
-                      </span>
-                      <span className="block text-[10px] font-bold text-amber-500 uppercase tracking-wider mt-0.5 leading-none">
-                        {dateParts.monthUpper}
-                      </span>
-                    </div>
-                  )}
 
                   {ctaBadgeText && (
                     <span className="absolute top-3 right-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-rose-600 text-white text-[11px] font-bold shadow-sm max-w-[65%] truncate">

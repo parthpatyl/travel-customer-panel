@@ -124,7 +124,7 @@ describe('Luxury Travel Card Redesign (Card 1 & Card 2)', () => {
     expect(screen.queryByRole('navigation', { name: 'Featured packages pagination' })).not.toBeInTheDocument()
   })
 
-  it('Card 2 (UpcomingTrips) renders frameless minimal card with stacked date badge, rose ctaBadge, 2-item metadata, tax subtitle, and Details pill', async () => {
+  it('Card 2 (UpcomingTrips) renders frameless minimal card with no top-left date badge, rose ctaBadge, 2-item metadata, tax subtitle, and Details pill', async () => {
     vi.stubGlobal('fetch', vi.fn().mockImplementation((url) => {
       if (url.includes('/api/group-departures')) {
         return Promise.resolve({
@@ -181,11 +181,9 @@ describe('Luxury Travel Card Redesign (Card 1 & Card 2)', () => {
 
     expect(await screen.findByText('Splendid Masai Mara Group Departure 2027')).toBeInTheDocument()
 
-    // Stacked top-left date badge (with subtle outline) + rose top-right ctaBadge
-    const dayText = screen.getByText('19')
-    expect(dayText).toBeInTheDocument()
-    expect(dayText.parentElement).toHaveClass('border', 'border-stone-200/80')
-    expect(screen.getByText('JUN')).toBeInTheDocument()
+    // Top-left date badge removed; rose top-right ctaBadge retained
+    expect(screen.queryByText('19')).not.toBeInTheDocument()
+    expect(screen.queryByText('JUN')).not.toBeInTheDocument()
     const badge = screen.getByText('Save ₹26,000')
     expect(badge.parentElement).toHaveClass('bg-rose-600', 'text-white')
 
@@ -201,7 +199,7 @@ describe('Luxury Travel Card Redesign (Card 1 & Card 2)', () => {
     // Removed elements
     expect(screen.queryByText(/Overview text/i)).not.toBeInTheDocument()
     expect(screen.queryByText('Kilimanjaro views & elephant herds')).not.toBeInTheDocument()
-    expect(screen.queryByText('Kenya')).not.toBeInTheDocument()
+    expect(screen.queryByRole('option', { name: 'Kenya' })).toBeInTheDocument()
     expect(screen.queryByText(/4 of 15 spots left/i)).not.toBeInTheDocument()
     expect(screen.queryByRole('progressbar')).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'View Itinerary' })).not.toBeInTheDocument()
@@ -215,6 +213,96 @@ describe('Luxury Travel Card Redesign (Card 1 & Card 2)', () => {
       departureId: 'dep-mara-2027',
       departureDate: '2027-06-19T00:00:00Z',
     }))
+  })
+
+  it('Card 2 (UpcomingTrips) filters by All Destinations dropdown and INR price band pills', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockImplementation((url) => {
+      if (url.includes('/api/group-departures')) {
+        return Promise.resolve({
+          ok: true,
+          json: () => Promise.resolve([
+            {
+              id: 'dep-budget',
+              packageId: 'pkg-goa',
+              packageName: 'Goa Weekend Escape',
+              packageRegion: 'India',
+              packageBasePrice: 35000,
+              packageCurrency: 'INR',
+              departureDate: '2027-02-10T00:00:00Z',
+              slots: { total: 15, booked: 2 },
+              status: 'scheduled',
+            },
+            {
+              id: 'dep-mid',
+              packageId: 'pkg-vietnam',
+              packageName: 'Vietnam Explorer',
+              packageRegion: 'Asia',
+              packageBasePrice: 75000,
+              packageCurrency: 'INR',
+              departureDate: '2027-03-10T00:00:00Z',
+              slots: { total: 15, booked: 2 },
+              status: 'scheduled',
+            },
+            {
+              id: 'dep-lux',
+              packageId: 'pkg-alps',
+              packageName: 'Swiss Alps Grand Tour',
+              packageRegion: 'Europe',
+              packageBasePrice: 2500, // ~$2500 * 83.5 = ₹2,08,750
+              packageCurrency: 'USD',
+              departureDate: '2027-05-10T00:00:00Z',
+              slots: { total: 15, booked: 2 },
+              status: 'confirmed',
+            },
+          ]),
+        })
+      }
+      return Promise.resolve({ ok: true, json: () => Promise.resolve([]) })
+    }))
+
+    render(<UpcomingTrips onBook={vi.fn()} onViewPackage={vi.fn()} />)
+    expect(await screen.findByText('Goa Weekend Escape')).toBeInTheDocument()
+    expect(screen.getByText('Vietnam Explorer')).toBeInTheDocument()
+    expect(screen.getByText('Swiss Alps Grand Tour')).toBeInTheDocument()
+
+    // Old status pills removed
+    expect(screen.queryByRole('button', { name: 'Scheduled' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Confirmed' })).not.toBeInTheDocument()
+
+    // Price band filtering (including USD -> INR conversion)
+    fireEvent.click(screen.getByRole('button', { name: 'Under ₹50K' }))
+    expect(screen.getByText('Goa Weekend Escape')).toBeInTheDocument()
+    expect(screen.queryByText('Vietnam Explorer')).not.toBeInTheDocument()
+    expect(screen.queryByText('Swiss Alps Grand Tour')).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: '₹50K to ₹1.5L' }))
+    expect(screen.getByText('Vietnam Explorer')).toBeInTheDocument()
+    expect(screen.queryByText('Goa Weekend Escape')).not.toBeInTheDocument()
+    expect(screen.queryByText('Swiss Alps Grand Tour')).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: '₹1.5L to ₹5L' }))
+    expect(screen.getByText('Swiss Alps Grand Tour')).toBeInTheDocument()
+    expect(screen.queryByText('Vietnam Explorer')).not.toBeInTheDocument()
+
+    // Destination dropdown combined with empty state + reset
+    const destSelect = screen.getByLabelText('Filter departures by destination')
+    fireEvent.change(destSelect, { target: { value: 'India' } })
+    expect(screen.getByText('No departures match the selected filters.')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Reset Filters' }))
+    expect(screen.getByText('Goa Weekend Escape')).toBeInTheDocument()
+    expect(screen.getByText('Vietnam Explorer')).toBeInTheDocument()
+    expect(screen.getByText('Swiss Alps Grand Tour')).toBeInTheDocument()
+
+    // Destination dropdown alone
+    fireEvent.change(destSelect, { target: { value: 'Asia' } })
+    expect(screen.getByText('Vietnam Explorer')).toBeInTheDocument()
+    expect(screen.queryByText('Goa Weekend Escape')).not.toBeInTheDocument()
+
+    // All Upcoming Trips resets price band
+    fireEvent.change(destSelect, { target: { value: 'all' } })
+    fireEvent.click(screen.getByRole('button', { name: 'All Upcoming Trips' }))
+    expect(screen.getByText('Goa Weekend Escape')).toBeInTheDocument()
+    expect(screen.getByText('Swiss Alps Grand Tour')).toBeInTheDocument()
   })
 
   it('Card 2 (UpcomingTrips) renders disabled Sold Out pill when full and omits ctaBadge when unset', async () => {

@@ -338,16 +338,16 @@ describe('Adversarial Group Departure & Resiliency Stress Tests', () => {
     });
   });
 
-  describe('5. Status Filtering Behavior', () => {
-    it('filters between All, Scheduled, Confirmed and excludes Cancelled from All', async () => {
+  describe('5. Cancelled Departure Exclusion & Filter Bar', () => {
+    it('shows scheduled and confirmed departures, excludes cancelled, and renders destination & price filters', async () => {
       vi.stubGlobal('fetch', vi.fn().mockImplementation((url) => {
         if (url.includes('/api/group-departures')) {
           return Promise.resolve({
             ok: true,
             json: () => Promise.resolve([
-              { id: 'd1', packageName: 'Trip S1', status: 'scheduled', departureDate: '2026-10-01T00:00:00Z' },
-              { id: 'd2', packageName: 'Trip C1', status: 'confirmed', departureDate: '2026-10-02T00:00:00Z' },
-              { id: 'd3', packageName: 'Trip X1', status: 'cancelled', departureDate: '2026-10-03T00:00:00Z' }
+              { id: 'd1', packageName: 'Trip S1', packageRegion: 'Asia', status: 'scheduled', departureDate: '2026-10-01T00:00:00Z' },
+              { id: 'd2', packageName: 'Trip C1', packageRegion: 'Europe', status: 'confirmed', departureDate: '2026-10-02T00:00:00Z' },
+              { id: 'd3', packageName: 'Trip X1', packageRegion: 'Africa', status: 'cancelled', departureDate: '2026-10-03T00:00:00Z' }
             ])
           });
         }
@@ -361,20 +361,17 @@ describe('Adversarial Group Departure & Resiliency Stress Tests', () => {
         render(<UpcomingTrips onBook={vi.fn()} />);
       });
 
-      // In All tab, cancelled should NOT be visible
+      // Cancelled should NOT be visible
       expect(await screen.findByText('Trip S1')).toBeInTheDocument();
       expect(screen.getByText('Trip C1')).toBeInTheDocument();
       expect(screen.queryByText('Trip X1')).not.toBeInTheDocument();
 
-      // Switch to Confirmed
-      fireEvent.click(screen.getByRole('button', { name: /^Confirmed$/i }));
-      expect(screen.queryByText('Trip S1')).not.toBeInTheDocument();
-      expect(screen.getByText('Trip C1')).toBeInTheDocument();
-
-      // Switch to Scheduled
-      fireEvent.click(screen.getByRole('button', { name: /^Scheduled$/i }));
-      expect(screen.getByText('Trip S1')).toBeInTheDocument();
-      expect(screen.queryByText('Trip C1')).not.toBeInTheDocument();
+      // Old status pills replaced by destination dropdown + price band pills
+      expect(screen.queryByRole('button', { name: /^Confirmed$/i })).not.toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: /^Scheduled$/i })).not.toBeInTheDocument();
+      expect(screen.getByLabelText('Filter departures by destination')).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'All Upcoming Trips' })).toBeInTheDocument();
+      expect(screen.queryByRole('option', { name: 'Africa' })).not.toBeInTheDocument();
     });
   });
 
