@@ -114,7 +114,14 @@ describe('PromoBannerCarousel', () => {
     )
 
     const section = screen.getByLabelText('Featured Promotion')
-    expect(section).toHaveClass('py-0', 'my-0')
+    expect(section).toHaveClass('py-4', 'sm:py-6', 'my-0')
+
+    // Content clamping & padding classes on active slide
+    const titleEl = screen.getByText('Northern Lights Russia')
+    expect(titleEl).toHaveClass('line-clamp-2')
+    expect(titleEl.parentElement).toHaveClass('px-6', 'py-6', 'sm:px-12', 'sm:py-8', 'lg:py-9', 'overflow-hidden')
+    const subtitleEl = screen.getByText('Bucket list aurora journey.')
+    expect(subtitleEl).toHaveClass('line-clamp-1', 'sm:line-clamp-2')
 
     // Controls above carousel: dots + always-enabled Previous / Next
     const prevBtn = screen.getByRole('button', { name: 'Previous Slide' })
@@ -162,7 +169,9 @@ describe('PromoBannerCarousel', () => {
     )
     expect(screen.queryByRole('button', { name: 'Previous Slide' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Next Slide' })).not.toBeInTheDocument()
-    expect(screen.getByLabelText('Featured Promotion')).toHaveClass('py-0', 'my-0')
+    expect(screen.getByLabelText('Featured Promotion')).toHaveClass('py-4', 'sm:py-6', 'my-0')
+    const singleCard = screen.getByRole('button', { name: 'View featured promotion' }).parentElement
+    expect(singleCard).toHaveClass('w-[86%]', 'sm:w-[88%]', 'lg:w-[90%]', 'mx-auto', 'rounded-2xl')
   })
 
   it('hides scheduled banners outside their startDate and endDate window', () => {

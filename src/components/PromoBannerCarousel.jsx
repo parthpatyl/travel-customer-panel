@@ -182,19 +182,19 @@ export default function PromoBannerCarousel({
         {hasText && (
           <>
             <div className="absolute inset-0 bg-gradient-to-r from-stone-950/90 via-stone-950/55 to-stone-950/15" />
-            <div className="absolute inset-y-0 left-0 pl-6 pr-6 sm:pl-12 flex flex-col justify-center max-w-xl text-left z-20">
+            <div className="absolute inset-y-0 left-0 px-6 py-6 sm:px-12 sm:py-8 lg:py-9 flex flex-col justify-center max-w-xl w-full text-left z-20 overflow-hidden">
               {badgeLabel && (
-                <span className="inline-block w-fit px-2.5 py-0.5 sm:py-1 rounded-full bg-amber-500/20 backdrop-blur-sm text-amber-200 text-[11px] sm:text-xs font-semibold uppercase tracking-[0.18em] border border-amber-300/30 mb-2 sm:mb-3">
+                <span className="inline-block w-fit max-w-full truncate px-2.5 py-0.5 sm:py-1 rounded-full bg-amber-500/20 backdrop-blur-sm text-amber-200 text-[11px] sm:text-xs font-semibold uppercase tracking-[0.18em] border border-amber-300/30 mb-2 sm:mb-3">
                   {badgeLabel}
                 </span>
               )}
               {titleText && (
-                <h2 className="font-display text-white leading-[1.08] tracking-[-0.02em] text-xl sm:text-3xl lg:text-4xl mb-1.5 sm:mb-2.5">
+                <h2 className="font-display text-white leading-[1.12] tracking-[-0.02em] text-xl sm:text-3xl lg:text-[34px] line-clamp-2 mb-2 sm:mb-2.5">
                   {titleText}
                 </h2>
               )}
               {subtitleText && (
-                <p className="text-stone-200/90 font-light leading-relaxed text-xs sm:text-sm mb-3 sm:mb-4 line-clamp-2 max-w-sm sm:max-w-md">
+                <p className="text-stone-200/90 font-light leading-relaxed text-xs sm:text-sm mb-3.5 sm:mb-4 line-clamp-1 sm:line-clamp-2 max-w-sm sm:max-w-md">
                   {subtitleText}
                 </p>
               )}
@@ -205,7 +205,7 @@ export default function PromoBannerCarousel({
                     e.stopPropagation()
                     handleOfferClick(offer)
                   }}
-                  className="px-5 py-2.5 bg-white hover:bg-amber-50 text-stone-900 rounded-full text-xs font-semibold transition-all duration-300 w-fit shrink-0 active:scale-95 shadow-sm group-hover:shadow-md cursor-pointer"
+                  className="px-5 py-2.5 bg-white hover:bg-amber-50 text-stone-900 rounded-full text-xs font-semibold transition-all duration-300 w-fit max-w-full whitespace-nowrap truncate shrink-0 active:scale-95 shadow-sm group-hover:shadow-md cursor-pointer"
                 >
                   {offer.buttonText || 'Explore Offer'}
                   <ArrowRight className="w-3.5 h-3.5 inline ml-1.5 transition-transform group-hover:translate-x-0.5" />
@@ -223,11 +223,11 @@ export default function PromoBannerCarousel({
     const hasMultiple = total > 1
     const prevIdx = (currentSlide - 1 + total) % total
     const nextIdx = (currentSlide + 1) % total
-    const slideHeightClass = 'h-[180px] sm:h-[240px] lg:h-[280px]'
+    const slideHeightClass = 'h-[220px] sm:h-[260px] lg:h-[300px]'
 
     return (
       <section
-        className="py-0 my-0 bg-[#FDFCF7] overflow-hidden"
+        className="py-4 sm:py-6 my-0 bg-[#FDFCF7] overflow-hidden"
         aria-label="Featured Promotion"
         onMouseEnter={() => setIsPaused(true)}
         onMouseLeave={() => setIsPaused(false)}
@@ -301,7 +301,7 @@ export default function PromoBannerCarousel({
             </div>
           </div>
         ) : (
-          <div className={`relative w-full ${slideHeightClass} overflow-hidden bg-stone-900 group`}>
+          <div className={`relative w-[86%] sm:w-[88%] lg:w-[90%] mx-auto ${slideHeightClass} overflow-hidden rounded-2xl bg-stone-900 group`}>
             {renderPeekSlideContent(activeOffers[0], 0, true)}
           </div>
         )}
