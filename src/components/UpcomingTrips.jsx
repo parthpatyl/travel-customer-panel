@@ -282,15 +282,15 @@ export default function UpcomingTrips({ onBook, onViewPackage }) {
                       },
                     }
                   : {})}
-                className={`animate-fade-in-up group flex flex-col h-full rounded-2xl ${
+                className={`animate-fade-in-up group flex flex-col h-full rounded-2xl border border-stone-300 overflow-hidden transition-colors duration-200 ${
                   isFull
                     ? ''
-                    : 'cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-500'
+                    : 'hover:border-stone-400 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-500'
                 }`}
                 style={{ animationDelay: `${i * 60}ms` }}
               >
-                {/* Clean rounded 4:3 Image — stacked date badge top-left, ctaBadge top-right when set */}
-                <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-stone-200 shrink-0">
+                {/* Clean flush 4:3 Image — stacked date badge top-left, ctaBadge top-right when set */}
+                <div className="relative aspect-[4/3] w-full overflow-hidden bg-stone-200 shrink-0">
                   <OptimizedImage
                     src={dep.packageCardImage || dep.cardImage || depPkg?.cardImage || dep.packageHeroImage || depPkg?.heroImage || DEFAULT_FALLBACK_IMAGE}
                     fallback={DEFAULT_FALLBACK_IMAGE}
@@ -301,7 +301,7 @@ export default function UpcomingTrips({ onBook, onViewPackage }) {
                   />
 
                   {dateParts && (
-                    <div className="absolute top-3 left-3 bg-white rounded-xl px-3 py-1.5 shadow-sm text-center min-w-[48px] leading-tight">
+                    <div className="absolute top-3 left-3 bg-white border border-stone-200/80 rounded-xl px-3 py-1.5 shadow-sm text-center min-w-[48px] leading-tight">
                       <span className="block text-base font-extrabold text-stone-900 tabular-nums leading-none">
                         {dateParts.day}
                       </span>
@@ -320,7 +320,7 @@ export default function UpcomingTrips({ onBook, onViewPackage }) {
                 </div>
 
                 {/* Minimal Card Body */}
-                <div className="pt-3.5 flex flex-col flex-1">
+                <div className="p-4 sm:p-5 flex flex-col flex-1">
                   <h3 className={`font-display text-lg sm:text-[19px] font-semibold text-stone-900 transition-colors leading-[1.28] tracking-tight line-clamp-2 mb-2.5 ${isFull ? '' : 'group-hover:text-amber-600'}`}>
                     {packageTitle}
                   </h3>
@@ -342,8 +342,8 @@ export default function UpcomingTrips({ onBook, onViewPackage }) {
                     </div>
                   )}
 
-                  {/* Price & Details Pill Footer */}
-                  <div className="flex items-end justify-between gap-3 mt-auto pt-1">
+                  {/* Price & Outlined Details Pill Footer */}
+                  <div className="flex items-end justify-between gap-3 mt-auto pt-3.5 border-t border-stone-200">
                     <div className="min-w-0">
                       <InlineCurrencyPrice
                         amount={totalPrice}
@@ -361,12 +361,12 @@ export default function UpcomingTrips({ onBook, onViewPackage }) {
                       <button
                         type="button"
                         disabled
-                        className="inline-flex items-center justify-center px-4 py-2 rounded-full bg-stone-200 text-stone-500 text-xs font-semibold cursor-not-allowed shrink-0 whitespace-nowrap"
+                        className="inline-flex items-center justify-center px-4 py-2 rounded-full border border-stone-300 text-stone-400 bg-transparent text-xs font-semibold cursor-not-allowed shrink-0 whitespace-nowrap"
                       >
                         Sold Out
                       </button>
                     ) : (
-                      <span className="inline-flex items-center gap-1 px-4 py-2 rounded-full bg-amber-500 group-hover:bg-amber-600 text-white text-xs font-semibold transition-colors duration-200 shrink-0 whitespace-nowrap shadow-xs">
+                      <span className="inline-flex items-center gap-1 px-4 py-2 rounded-full border border-amber-500 text-amber-600 bg-transparent group-hover:bg-amber-500 group-hover:text-white text-xs font-semibold transition-colors duration-200 shrink-0 whitespace-nowrap">
                         <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={2} />
                         Details
                       </span>

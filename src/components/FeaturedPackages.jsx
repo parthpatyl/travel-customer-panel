@@ -60,11 +60,11 @@ export default function FeaturedPackages({ packages = [], onViewPackage, setting
                     onViewPackage(pkg)
                   }
                 }}
-                className="animate-fade-in-up group cursor-pointer flex flex-col h-full rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-500"
+                className="animate-fade-in-up group cursor-pointer flex flex-col h-full rounded-2xl border border-stone-300 hover:border-stone-400 overflow-hidden transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-500"
                 style={{ animationDelay: `${index * 80 + 200}ms` }}
               >
-                {/* Clean overlay-free rounded 4:3 Image */}
-                <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl shrink-0 bg-stone-100">
+                {/* Clean overlay-free flush 4:3 Image */}
+                <div className="relative aspect-[4/3] w-full overflow-hidden shrink-0 bg-stone-100">
                   <OptimizedImage
                     src={pkg.cardImage}
                     alt={pkg.name}
@@ -75,7 +75,7 @@ export default function FeaturedPackages({ packages = [], onViewPackage, setting
                 </div>
 
                 {/* Minimal Card Body */}
-                <div className="pt-3.5 flex flex-col flex-grow">
+                <div className="p-4 sm:p-5 flex flex-col flex-grow">
                   <h3 className="font-display text-lg sm:text-[19px] font-semibold text-stone-900 group-hover:text-amber-600 transition-colors leading-[1.28] tracking-tight line-clamp-2 mb-2.5">
                     {pkg.name}
                   </h3>
@@ -97,8 +97,8 @@ export default function FeaturedPackages({ packages = [], onViewPackage, setting
                     </div>
                   )}
 
-                  {/* Price & Details Pill Footer */}
-                  <div className="flex items-end justify-between gap-3 mt-auto pt-1">
+                  {/* Price & Outlined Details Pill Footer */}
+                  <div className="flex items-end justify-between gap-3 mt-auto pt-3.5 border-t border-stone-200">
                     <div className="min-w-0">
                       <InlineCurrencyPrice
                         amount={rawPrice}
@@ -112,7 +112,7 @@ export default function FeaturedPackages({ packages = [], onViewPackage, setting
                         </span>
                       )}
                     </div>
-                    <span className="inline-flex items-center gap-1 px-4 py-2 rounded-full bg-amber-500 group-hover:bg-amber-600 text-white text-xs font-semibold transition-colors duration-200 shrink-0 whitespace-nowrap shadow-xs">
+                    <span className="inline-flex items-center gap-1 px-4 py-2 rounded-full border border-amber-500 text-amber-600 bg-transparent group-hover:bg-amber-500 group-hover:text-white text-xs font-semibold transition-colors duration-200 shrink-0 whitespace-nowrap">
                       <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={2} />
                       Details
                     </span>

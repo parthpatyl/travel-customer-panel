@@ -62,9 +62,13 @@ describe('Luxury Travel Card Redesign (Card 1 & Card 2)', () => {
     expect(screen.queryByText(/Only 2 left/i)).not.toBeInTheDocument()
     expect(screen.queryByText('Explore')).not.toBeInTheDocument()
 
-    // Keyboard & click accessibility
+    // Keyboard & click accessibility + outlined card/CTA styling
     const card = screen.getByRole('button', { name: /View Splendid Masai Mara Group Departure 2027/i })
-    expect(card).not.toHaveClass('border')
+    expect(card).toHaveClass('border', 'border-stone-300', 'rounded-2xl')
+    expect(card).not.toHaveClass('bg-white')
+    const detailsPill = screen.getByText('Details')
+    expect(detailsPill).toHaveClass('border', 'border-amber-500', 'text-amber-600', 'bg-transparent')
+    expect(detailsPill.parentElement).toHaveClass('border-t', 'border-stone-200')
     fireEvent.click(card)
     expect(onViewPackage).toHaveBeenCalledWith(pkg)
   })
@@ -126,18 +130,22 @@ describe('Luxury Travel Card Redesign (Card 1 & Card 2)', () => {
 
     expect(await screen.findByText('Splendid Masai Mara Group Departure 2027')).toBeInTheDocument()
 
-    // Stacked top-left date badge + rose top-right ctaBadge
-    expect(screen.getByText('19')).toBeInTheDocument()
+    // Stacked top-left date badge (with subtle outline) + rose top-right ctaBadge
+    const dayText = screen.getByText('19')
+    expect(dayText).toBeInTheDocument()
+    expect(dayText.parentElement).toHaveClass('border', 'border-stone-200/80')
     expect(screen.getByText('JUN')).toBeInTheDocument()
     const badge = screen.getByText('Save ₹26,000')
     expect(badge.parentElement).toHaveClass('bg-rose-600', 'text-white')
 
-    // 2-item metadata (Date · Duration) + price + tax subtitle + Details pill
+    // 2-item metadata (Date · Duration) + price + tax subtitle + outlined Details pill
     expect(screen.getByText('19 Jun')).toBeInTheDocument()
     expect(screen.getByText('8 Days / 7 Nights')).toBeInTheDocument()
     expect(screen.getByText('$1,590')).toBeInTheDocument()
     expect(screen.getByText('per person incl. taxes')).toBeInTheDocument()
-    expect(screen.getByText('Details')).toBeInTheDocument()
+    const detailsPill = screen.getByText('Details')
+    expect(detailsPill).toHaveClass('border', 'border-amber-500', 'text-amber-600', 'bg-transparent')
+    expect(detailsPill.parentElement).toHaveClass('border-t', 'border-stone-200')
 
     // Removed elements
     expect(screen.queryByText(/Overview text/i)).not.toBeInTheDocument()
@@ -185,6 +193,7 @@ describe('Luxury Travel Card Redesign (Card 1 & Card 2)', () => {
     expect(await screen.findByText('Sold Out Alpine Trip')).toBeInTheDocument()
     const soldOutBtn = screen.getByRole('button', { name: 'Sold Out' })
     expect(soldOutBtn).toBeDisabled()
+    expect(soldOutBtn).toHaveClass('border', 'border-stone-300', 'text-stone-400', 'bg-transparent')
     expect(screen.queryByText('Guaranteed Departure')).not.toBeInTheDocument()
     expect(screen.getByText('per person')).toBeInTheDocument()
   })
