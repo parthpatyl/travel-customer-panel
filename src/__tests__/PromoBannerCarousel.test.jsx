@@ -80,6 +80,91 @@ describe('PromoBannerCarousel', () => {
     expect(onNavigate).toHaveBeenCalledWith('group-tours')
   })
 
+  it('renders zero-margin full-bleed peek carousel with infinite loop controls for multiple after_packages slides', () => {
+    const onNavigate = vi.fn()
+    const offers = [
+      {
+        id: 'p1',
+        title: 'Northern Lights Russia',
+        subtitle: 'Bucket list aurora journey.',
+        imageUrl: '/russia.jpg',
+        placement: 'after_packages',
+        linkUrl: 'destinations',
+        isActive: true
+      },
+      {
+        id: 'p2',
+        title: '',
+        subtitle: '',
+        imageUrl: '/image-only.jpg',
+        placement: 'after_packages',
+        linkUrl: 'group-tours',
+        isActive: true
+      }
+    ]
+
+    render(
+      <PromoBannerCarousel
+        offers={offers}
+        placement="after_packages"
+        variant="showcase"
+        standalone
+        onNavigate={onNavigate}
+      />
+    )
+
+    const section = screen.getByLabelText('Featured Promotion')
+    expect(section).toHaveClass('py-0', 'my-0')
+
+    // Controls above carousel: dots + always-enabled Previous / Next
+    const prevBtn = screen.getByRole('button', { name: 'Previous Slide' })
+    const nextBtn = screen.getByRole('button', { name: 'Next Slide' })
+    expect(prevBtn).not.toBeDisabled()
+    expect(nextBtn).not.toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Go to slide 1' })).toHaveClass('bg-amber-500', 'w-5')
+
+    // Active slide 1 has HTML overlay text & dark gradient scrim
+    expect(screen.getByRole('button', { name: 'View offer: Northern Lights Russia' })).toBeInTheDocument()
+
+    // Click Next -> switches to slide 2 (image-only, NO dark gradient scrim or overlaid text)
+    fireEvent.click(nextBtn)
+    const imageOnlySlide = screen.getByRole('button', { name: 'View featured promotion' })
+    expect(imageOnlySlide).toBeInTheDocument()
+    expect(imageOnlySlide.querySelector('.bg-gradient-to-r')).toBeNull()
+    expect(screen.getByRole('button', { name: 'Go to slide 2' })).toHaveClass('bg-amber-500', 'w-5')
+
+    // Click Next again -> wraps infinitely back to slide 1
+    fireEvent.click(nextBtn)
+    expect(screen.getByRole('button', { name: 'View offer: Northern Lights Russia' })).toBeInTheDocument()
+
+    // Click Previous from slide 1 -> wraps infinitely to slide 2
+    fireEvent.click(prevBtn)
+    expect(screen.getByRole('button', { name: 'View featured promotion' })).toBeInTheDocument()
+  })
+
+  it('hides controls row when after_packages has only 1 active slide', () => {
+    render(
+      <PromoBannerCarousel
+        offers={[
+          {
+            id: 'solo',
+            title: '',
+            subtitle: '',
+            imageUrl: '/solo.jpg',
+            placement: 'after_packages',
+            isActive: true
+          }
+        ]}
+        placement="after_packages"
+        variant="showcase"
+        standalone
+      />
+    )
+    expect(screen.queryByRole('button', { name: 'Previous Slide' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Next Slide' })).not.toBeInTheDocument()
+    expect(screen.getByLabelText('Featured Promotion')).toHaveClass('py-0', 'my-0')
+  })
+
   it('hides scheduled banners outside their startDate and endDate window', () => {
     const offers = [
       {

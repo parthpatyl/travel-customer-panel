@@ -145,6 +145,170 @@ export default function PromoBannerCarousel({
   const activeOffer = activeOffers[currentSlide] || activeOffers[0]
   const effectiveStyle = (activeOffer && activeOffer.style) || variant
   const isCompact = effectiveStyle === 'compact'
+  const isPeekCarousel = placement === 'after_packages'
+
+  const renderPeekSlideContent = (offer, index, isInteractive) => {
+    const titleText = (offer.title || '').trim()
+    const subtitleText = (offer.subtitle || '').trim()
+    const hasText = Boolean(titleText || subtitleText)
+    const badgeLabel = offer.badgeText
+      || (useDefaultFallback ? 'Exclusive Opportunity' : 'Special Offer')
+
+    return (
+      <div
+        className={`relative w-full h-full ${isInteractive ? 'cursor-pointer' : ''}`}
+        onClick={isInteractive ? () => handleOfferClick(offer) : undefined}
+        onKeyDown={isInteractive ? (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault()
+            handleOfferClick(offer)
+          }
+        } : undefined}
+        role={isInteractive ? 'button' : undefined}
+        tabIndex={isInteractive ? 0 : undefined}
+        aria-label={isInteractive ? (titleText ? `View offer: ${titleText}` : 'View featured promotion') : undefined}
+      >
+        {offer.imageUrl && (
+          <OptimizedImage
+            src={offer.imageUrl}
+            alt={titleText || 'Featured promotion'}
+            width={1200}
+            sizes="90vw"
+            loading="lazy"
+            className={`w-full h-full object-cover ${isInteractive ? 'transition-transform duration-700 group-hover:scale-[1.03]' : ''}`}
+          />
+        )}
+
+        {hasText && (
+          <>
+            <div className="absolute inset-0 bg-gradient-to-r from-stone-950/90 via-stone-950/55 to-stone-950/15" />
+            <div className="absolute inset-y-0 left-0 pl-6 pr-6 sm:pl-12 flex flex-col justify-center max-w-xl text-left z-20">
+              {badgeLabel && (
+                <span className="inline-block w-fit px-2.5 py-0.5 sm:py-1 rounded-full bg-amber-500/20 backdrop-blur-sm text-amber-200 text-[11px] sm:text-xs font-semibold uppercase tracking-[0.18em] border border-amber-300/30 mb-2 sm:mb-3">
+                  {badgeLabel}
+                </span>
+              )}
+              {titleText && (
+                <h2 className="font-display text-white leading-[1.08] tracking-[-0.02em] text-xl sm:text-3xl lg:text-4xl mb-1.5 sm:mb-2.5">
+                  {titleText}
+                </h2>
+              )}
+              {subtitleText && (
+                <p className="text-stone-200/90 font-light leading-relaxed text-xs sm:text-sm mb-3 sm:mb-4 line-clamp-2 max-w-sm sm:max-w-md">
+                  {subtitleText}
+                </p>
+              )}
+              {isInteractive && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    handleOfferClick(offer)
+                  }}
+                  className="px-5 py-2.5 bg-white hover:bg-amber-50 text-stone-900 rounded-full text-xs font-semibold transition-all duration-300 w-fit shrink-0 active:scale-95 shadow-sm group-hover:shadow-md cursor-pointer"
+                >
+                  {offer.buttonText || 'Explore Offer'}
+                  <ArrowRight className="w-3.5 h-3.5 inline ml-1.5 transition-transform group-hover:translate-x-0.5" />
+                </button>
+              )}
+            </div>
+          </>
+        )}
+      </div>
+    )
+  }
+
+  if (isPeekCarousel) {
+    const total = activeOffers.length
+    const hasMultiple = total > 1
+    const prevIdx = (currentSlide - 1 + total) % total
+    const nextIdx = (currentSlide + 1) % total
+    const slideHeightClass = 'h-[180px] sm:h-[240px] lg:h-[280px]'
+
+    return (
+      <section
+        className="py-0 my-0 bg-[#FDFCF7] overflow-hidden"
+        aria-label="Featured Promotion"
+        onMouseEnter={() => setIsPaused(true)}
+        onMouseLeave={() => setIsPaused(false)}
+      >
+        {hasMultiple && (
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-1.5" role="tablist" aria-label="Promotion slides">
+              {activeOffers.map((_, idx) => (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => setCurrentSlide(idx)}
+                  aria-label={`Go to slide ${idx + 1}`}
+                  aria-current={idx === currentSlide ? 'true' : undefined}
+                  className={`h-2 rounded-full transition-all cursor-pointer ${
+                    idx === currentSlide ? 'bg-amber-500 w-5' : 'bg-stone-300 hover:bg-stone-400 w-2'
+                  }`}
+                />
+              ))}
+            </div>
+
+            <div className="flex items-center gap-4 text-xs font-medium">
+              <button
+                type="button"
+                onClick={prevSlide}
+                aria-label="Previous Slide"
+                className="inline-flex items-center gap-1 text-stone-600 hover:text-stone-900 transition-colors cursor-pointer"
+              >
+                <ChevronLeft className="w-3.5 h-3.5" />
+                <span>Previous</span>
+              </button>
+              <button
+                type="button"
+                onClick={nextSlide}
+                aria-label="Next Slide"
+                className="inline-flex items-center gap-1 text-stone-800 hover:text-stone-950 font-semibold transition-colors cursor-pointer"
+              >
+                <span>Next</span>
+                <ChevronRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
+        )}
+
+        {hasMultiple ? (
+          <div className="flex items-stretch justify-center gap-3 sm:gap-4 w-full">
+            <div
+              onClick={prevSlide}
+              aria-hidden="true"
+              className={`relative flex-1 min-w-0 ${slideHeightClass} overflow-hidden rounded-r-2xl cursor-pointer bg-stone-200`}
+            >
+              <div className="absolute inset-y-0 right-0 w-[86vw] sm:w-[88vw] lg:w-[90vw]">
+                {renderPeekSlideContent(activeOffers[prevIdx], prevIdx, false)}
+              </div>
+            </div>
+
+            <div
+              className={`relative w-[86%] sm:w-[88%] lg:w-[90%] shrink-0 ${slideHeightClass} overflow-hidden rounded-2xl bg-stone-900 group`}
+            >
+              {renderPeekSlideContent(activeOffers[currentSlide], currentSlide, true)}
+            </div>
+
+            <div
+              onClick={nextSlide}
+              aria-hidden="true"
+              className={`relative flex-1 min-w-0 ${slideHeightClass} overflow-hidden rounded-l-2xl cursor-pointer bg-stone-200`}
+            >
+              <div className="absolute inset-y-0 left-0 w-[86vw] sm:w-[88vw] lg:w-[90vw]">
+                {renderPeekSlideContent(activeOffers[nextIdx], nextIdx, false)}
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className={`relative w-full ${slideHeightClass} overflow-hidden bg-stone-900 group`}>
+            {renderPeekSlideContent(activeOffers[0], 0, true)}
+          </div>
+        )}
+      </section>
+    )
+  }
+
   const containerHeightClass = isCompact
     ? 'h-[168px] sm:h-[188px] lg:h-[200px] rounded-2xl'
     : `h-[220px] sm:h-[300px] lg:h-[340px] rounded-2xl sm:rounded-3xl ${standalone ? '' : 'mb-5 sm:mb-6'}`
