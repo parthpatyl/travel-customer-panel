@@ -105,9 +105,9 @@ describe('Customer Site App Component', () => {
 
     render(<App />);
     const banner = await screen.findByLabelText('Homepage banner');
-    expect(banner).toHaveClass('h-48', 'sm:h-64');
+    expect(banner).toHaveClass('h-72', 'sm:h-96', 'lg:h-[420px]');
     const img = banner.querySelector('img');
-    expect(img).toHaveClass('opacity-100');
+    expect(img).toHaveClass('opacity-100', 'object-cover', 'object-center');
     expect(screen.queryByText('Keep Saved Heading')).not.toBeInTheDocument();
     expect(screen.queryByText('Keep Saved Button')).not.toBeInTheDocument();
     expect(screen.queryByText(/Ready to start planning your escape\?/i)).not.toBeInTheDocument();
@@ -134,7 +134,9 @@ describe('Customer Site App Component', () => {
     });
 
     render(<App />);
-    expect(await screen.findByText('Only Heading Shown')).toBeInTheDocument();
+    const headingEl = await screen.findByText('Only Heading Shown');
+    expect(headingEl).toBeInTheDocument();
+    expect(headingEl.closest('section')).toHaveClass('min-h-[320px]', 'sm:min-h-[400px]', 'py-16', 'sm:py-24');
     expect(screen.queryByText(/Your Next Chapter/i)).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Request custom quote' })).not.toBeInTheDocument();
   });

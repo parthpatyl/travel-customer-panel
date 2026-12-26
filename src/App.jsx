@@ -500,7 +500,7 @@ function App() {
               if (!hasTextContent) {
                 return (
                   <section
-                    className="relative overflow-hidden h-48 sm:h-64 bg-stone-900"
+                    className="relative overflow-hidden h-72 sm:h-96 lg:h-[420px] bg-stone-900"
                     aria-label="Homepage banner"
                   >
                     <OptimizedImage
@@ -509,14 +509,14 @@ function App() {
                       alt="Homepage banner"
                       width={1920}
                       sizes="100vw"
-                      className="w-full h-full object-cover opacity-100"
+                      className="w-full h-full object-cover object-center opacity-100"
                     />
                   </section>
                 )
               }
 
               return (
-                <section className="py-6 sm:py-8 text-center relative overflow-hidden bg-stone-900 text-white">
+                <section className="min-h-[320px] sm:min-h-[400px] py-16 sm:py-24 flex items-center justify-center text-center relative overflow-hidden bg-stone-900 text-white">
                   <div className="absolute inset-0">
                     {bgImage && (
                       <OptimizedImage
@@ -525,7 +525,7 @@ function App() {
                         alt="CTA background image"
                         width={1920}
                         sizes="100vw"
-                        className="w-full h-full object-cover opacity-40"
+                        className="w-full h-full object-cover object-center opacity-40"
                       />
                     )}
                     <div className="absolute inset-0 bg-gradient-to-t from-stone-950 via-stone-950/50 to-transparent" />
