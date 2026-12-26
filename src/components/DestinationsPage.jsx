@@ -599,7 +599,7 @@ export default function DestinationsPage({ packages = [], onViewPackage, initial
         {/* ── Package Grid ── */}
         {filteredPackages.length > 0 ? (
           <>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {paginatedPackages.map((pkg, index) => {
               const spotsLeft = (pkg.slots?.total ?? pkg.slotsTotal ?? 20) - (pkg.slots?.booked ?? pkg.slotsBooked ?? 0)
               const travelType = inferType(pkg)

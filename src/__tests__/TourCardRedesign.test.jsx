@@ -71,6 +71,22 @@ describe('Luxury Travel Card Redesign (Card 1 & Card 2)', () => {
     expect(detailsPill.parentElement).toHaveClass('border-t', 'border-stone-200')
     fireEvent.click(card)
     expect(onViewPackage).toHaveBeenCalledWith(pkg)
+    expect(card.parentElement).toHaveClass('lg:grid-cols-4')
+  })
+
+  it('Card 1 (FeaturedPackages) renders up to 8 packages (2 rows of 4 on desktop)', () => {
+    const pkgs = Array.from({ length: 10 }, (_, idx) => ({
+      id: `pkg-${idx + 1}`,
+      name: `Journey ${idx + 1}`,
+      region: 'Asia',
+      duration: '5 Days',
+      price: 50000 + idx * 1000,
+      currency: 'INR',
+      cardImage: `/img-${idx + 1}.jpg`,
+    }))
+    render(<FeaturedPackages packages={pkgs} onViewPackage={vi.fn()} />)
+    expect(screen.getByText('Journey 8')).toBeInTheDocument()
+    expect(screen.queryByText('Journey 9')).not.toBeInTheDocument()
   })
 
   it('Card 2 (UpcomingTrips) renders frameless minimal card with stacked date badge, rose ctaBadge, 2-item metadata, tax subtitle, and Details pill', async () => {

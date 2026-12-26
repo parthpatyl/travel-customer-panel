@@ -70,18 +70,43 @@ export default function PromoBannerCarousel({
   const activeOffers = useDefaultFallback ? [defaultForSlot] : slotOffers
 
   const [currentSlide, setCurrentSlide] = useState(0)
+  const [trackIdx, setTrackIdx] = useState(2)
+  const [isSliding, setIsSliding] = useState(true)
   const [isPaused, setIsPaused] = useState(false)
+
+  const handleTrackTransitionEnd = () => {
+    const total = activeOffers.length
+    if (total <= 1) return
+    if (trackIdx >= total + 2) {
+      setIsSliding(false)
+      setTrackIdx(2)
+    } else if (trackIdx <= 1) {
+      setIsSliding(false)
+      setTrackIdx(total + 1)
+    }
+  }
+
+  useEffect(() => {
+    if (!isSliding) {
+      const raf = requestAnimationFrame(() => setIsSliding(true))
+      return () => cancelAnimationFrame(raf)
+    }
+  }, [isSliding])
 
   useEffect(() => {
     if (currentSlide >= activeOffers.length) {
       setCurrentSlide(0)
+      setIsSliding(false)
+      setTrackIdx(2)
     }
   }, [activeOffers.length, currentSlide])
 
   useEffect(() => {
     if (isPaused || activeOffers.length <= 1) return
     const interval = setInterval(() => {
+      setIsSliding(true)
       setCurrentSlide((prev) => (prev + 1) % activeOffers.length)
+      setTrackIdx((prev) => prev + 1)
     }, 5000)
     return () => clearInterval(interval)
   }, [isPaused, activeOffers.length])
@@ -134,12 +159,27 @@ export default function PromoBannerCarousel({
 
   const nextSlide = (e) => {
     if (e && e.stopPropagation) e.stopPropagation()
-    setCurrentSlide((prev) => (prev + 1) % activeOffers.length)
+    const total = activeOffers.length
+    if (total <= 1) return
+    setIsSliding(true)
+    setCurrentSlide((prev) => (prev + 1) % total)
+    setTrackIdx((prev) => (prev >= total + 2 ? 3 : prev + 1))
   }
 
   const prevSlide = (e) => {
     if (e && e.stopPropagation) e.stopPropagation()
-    setCurrentSlide((prev) => (prev - 1 + activeOffers.length) % activeOffers.length)
+    const total = activeOffers.length
+    if (total <= 1) return
+    setIsSliding(true)
+    setCurrentSlide((prev) => (prev - 1 + total) % total)
+    setTrackIdx((prev) => (prev <= 1 ? total : prev - 1))
+  }
+
+  const goToSlide = (idx) => {
+    if (idx === currentSlide) return
+    setIsSliding(true)
+    setCurrentSlide(idx)
+    setTrackIdx(idx + 2)
   }
 
   const activeOffer = activeOffers[currentSlide] || activeOffers[0]
@@ -221,9 +261,17 @@ export default function PromoBannerCarousel({
   if (isPeekCarousel) {
     const total = activeOffers.length
     const hasMultiple = total > 1
-    const prevIdx = (currentSlide - 1 + total) % total
-    const nextIdx = (currentSlide + 1) % total
     const slideHeightClass = 'h-[220px] sm:h-[260px] lg:h-[300px]'
+    // 2 wrap-around clones on each end keep both peek edges filled during infinite sliding
+    const extendedSlides = hasMultiple
+      ? [
+          activeOffers[(total - 2 + total) % total],
+          activeOffers[total - 1],
+          ...activeOffers,
+          activeOffers[0],
+          activeOffers[1 % total],
+        ]
+      : activeOffers
 
     return (
       <section
@@ -239,10 +287,10 @@ export default function PromoBannerCarousel({
                 <button
                   key={idx}
                   type="button"
-                  onClick={() => setCurrentSlide(idx)}
+                  onClick={() => goToSlide(idx)}
                   aria-label={`Go to slide ${idx + 1}`}
                   aria-current={idx === currentSlide ? 'true' : undefined}
-                  className={`h-2 rounded-full transition-all cursor-pointer ${
+                  className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
                     idx === currentSlide ? 'bg-amber-500 w-5' : 'bg-stone-300 hover:bg-stone-400 w-2'
                   }`}
                 />
@@ -273,31 +321,33 @@ export default function PromoBannerCarousel({
         )}
 
         {hasMultiple ? (
-          <div className="flex items-stretch justify-center gap-3 sm:gap-4 w-full">
+          <div className="w-full overflow-hidden [--slide-w:86%] sm:[--slide-w:88%] lg:[--slide-w:90%] [--slide-gap:0.75rem] sm:[--slide-gap:1rem]">
             <div
-              onClick={prevSlide}
-              aria-hidden="true"
-              className={`relative flex-1 min-w-0 ${slideHeightClass} overflow-hidden rounded-r-2xl cursor-pointer bg-stone-200`}
+              onTransitionEnd={handleTrackTransitionEnd}
+              className={`flex w-full items-stretch gap-[var(--slide-gap)] ${
+                isSliding ? 'transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none' : ''
+              }`}
+              style={{
+                transform: `translate3d(calc((100% - var(--slide-w)) / 2 - ${trackIdx} * (var(--slide-w) + var(--slide-gap))), 0, 0)`,
+              }}
             >
-              <div className="absolute inset-y-0 right-0 w-[86vw] sm:w-[88vw] lg:w-[90vw]">
-                {renderPeekSlideContent(activeOffers[prevIdx], prevIdx, false)}
-              </div>
-            </div>
-
-            <div
-              className={`relative w-[86%] sm:w-[88%] lg:w-[90%] shrink-0 ${slideHeightClass} overflow-hidden rounded-2xl bg-stone-900 group`}
-            >
-              {renderPeekSlideContent(activeOffers[currentSlide], currentSlide, true)}
-            </div>
-
-            <div
-              onClick={nextSlide}
-              aria-hidden="true"
-              className={`relative flex-1 min-w-0 ${slideHeightClass} overflow-hidden rounded-l-2xl cursor-pointer bg-stone-200`}
-            >
-              <div className="absolute inset-y-0 left-0 w-[86vw] sm:w-[88vw] lg:w-[90vw]">
-                {renderPeekSlideContent(activeOffers[nextIdx], nextIdx, false)}
-              </div>
+              {extendedSlides.map((offer, i) => {
+                const isCenter = i === trackIdx
+                const isPrevPeek = i === trackIdx - 1
+                const isNextPeek = i === trackIdx + 1
+                return (
+                  <div
+                    key={`${offer.id || 'slide'}-${i}`}
+                    onClick={isPrevPeek ? prevSlide : isNextPeek ? nextSlide : undefined}
+                    className={`relative w-[var(--slide-w)] shrink-0 ${slideHeightClass} overflow-hidden rounded-2xl bg-stone-900 ${
+                      isCenter ? 'group' : 'cursor-pointer opacity-90 hover:opacity-100 transition-opacity duration-300'
+                    }`}
+                    aria-hidden={!isCenter ? 'true' : undefined}
+                  >
+                    {renderPeekSlideContent(offer, i, isCenter)}
+                  </div>
+                )
+              })}
             </div>
           </div>
         ) : (

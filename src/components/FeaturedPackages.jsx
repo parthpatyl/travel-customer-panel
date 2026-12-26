@@ -5,8 +5,8 @@ import { getPerPersonTaxLabel } from '../utils/currency'
 import { ArrowRight, ArrowUpRight, MapPin, Clock } from 'lucide-react'
 
 export default function FeaturedPackages({ packages = [], onViewPackage, settings = {}, onNavigate }) {
-  // Show 2 balanced rows (6 packages) on the 3-column featured grid
-  const featured = packages.slice(0, 6)
+  // Show 2 balanced rows (8 packages) on the 4-column featured grid
+  const featured = packages.slice(0, 8)
   const offers = settings.specialOffers || []
 
   return (
@@ -42,7 +42,7 @@ export default function FeaturedPackages({ packages = [], onViewPackage, setting
         />
 
         {/* Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-6 sm:gap-x-7 gap-y-9">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-5 gap-y-7">
           {featured.map((pkg, index) => {
             const rawPrice = pkg.price ?? pkg.basePrice
             const hasNumericPrice = !pkg.isBespoke && Number.isFinite(Number(rawPrice)) && Number(rawPrice) > 0
