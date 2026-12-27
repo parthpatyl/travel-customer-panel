@@ -710,7 +710,7 @@ export default function PackageDetail({ pkg, onBook, settings = {}, onBack }) {
                 {activeTab === 'itinerary' && (
                   <div>
                     {itineraryItems.length > 0 && (
-                      <div className="flex items-center justify-between mb-5">
+                      <div className="flex items-center justify-between mb-6">
                         <span className="text-xs font-medium text-stone-500 tabular-nums">
                           {itineraryItems.length} {itineraryItems.length === 1 ? 'Day' : 'Days'}
                         </span>
@@ -723,68 +723,152 @@ export default function PackageDetail({ pkg, onBook, settings = {}, onBack }) {
                         </button>
                       </div>
                     )}
-                    <div className="relative border-l-2 border-stone-200 pl-6 ml-3 space-y-4">
-                      {itineraryItems.map((dayItem, idx) => {
-                        const isExpanded = expandedDays.has(idx)
-                        const headerId = `itinerary-day-header-${idx}`
-                        const panelId = `itinerary-day-panel-${idx}`
-                        return (
-                          <div key={idx} className="relative group">
-                            {/* Bullet circle */}
-                            <div
-                              className={`absolute -left-[34px] top-2.5 w-4 h-4 rounded-full border-4 border-white shadow-sm transition-all duration-300 ${
-                                isExpanded
-                                  ? 'bg-amber-600 scale-110'
-                                  : 'bg-stone-300 group-hover:bg-amber-500 group-hover:scale-110'
-                              }`}
-                            />
+                    {itineraryItems.length > 0 && (
+                      <div className="relative py-2">
+                        {/* Vertical center spine on md+, left spine on mobile */}
+                        <div
+                          aria-hidden="true"
+                          className="absolute top-0 bottom-0 left-3 md:left-1/2 md:-translate-x-1/2 w-0.5 bg-stone-200 rounded-full"
+                        />
 
-                            <div className="border-b border-stone-100 pb-4 last:border-b-0 last:pb-0">
-                              <button
-                                id={headerId}
-                                type="button"
-                                aria-expanded={isExpanded}
-                                aria-controls={panelId}
-                                onClick={() => toggleItineraryDay(idx)}
-                                className="w-full flex items-center justify-between gap-4 text-left py-1 cursor-pointer rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500"
-                              >
-                                <div className="min-w-0">
-                                  <span className="text-xs text-amber-700 font-bold uppercase tracking-[0.18em] block mb-0.5">
-                                    Day {dayItem.day}
-                                  </span>
-                                  <h4 className="font-display text-base text-stone-900 group-hover:text-amber-700 transition-colors">
-                                    {dayItem.title}
-                                  </h4>
-                                </div>
-                                <ChevronDown
-                                  className={`w-4 h-4 text-stone-400 shrink-0 transition-transform duration-300 ease-out ${
-                                    isExpanded ? 'rotate-180 text-amber-700' : ''
-                                  }`}
+                        {/* Top Timeline Pill */}
+                        <div className="relative z-10 flex md:justify-center pl-8 md:pl-0 mb-6">
+                          <span className="inline-flex items-center px-4 py-1 rounded-md bg-amber-600 text-white text-xs font-bold tracking-wider uppercase shadow-xs">
+                            {formattedDuration || `${itineraryItems.length} Days`}
+                          </span>
+                        </div>
+
+                        <div className="space-y-6">
+                          {itineraryItems.map((dayItem, idx) => {
+                            const isExpanded = expandedDays.has(idx)
+                            const isLeft = idx % 2 === 0
+                            const headerId = `itinerary-day-header-${idx}`
+                            const panelId = `itinerary-day-panel-${idx}`
+
+                            const dayCard = (
+                              <div className="relative bg-white border border-stone-200 hover:border-amber-300/80 rounded-xl shadow-2xs transition-colors">
+                                {/* Pointer arrow toward center spine */}
+                                <span
                                   aria-hidden="true"
+                                  className={
+                                    isLeft
+                                      ? 'hidden md:block absolute -right-[6px] top-4 w-2.5 h-2.5 rotate-45 bg-white border-t border-r border-stone-200 group-hover:border-amber-300/80 transition-colors'
+                                      : 'absolute -left-[6px] top-4 w-2.5 h-2.5 rotate-45 bg-white border-b border-l border-stone-200 group-hover:border-amber-300/80 transition-colors'
+                                  }
                                 />
-                              </button>
-
-                              <div
-                                id={panelId}
-                                role="region"
-                                aria-labelledby={headerId}
-                                aria-hidden={!isExpanded}
-                                inert={!isExpanded}
-                                className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out ${
-                                  isExpanded ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
-                                }`}
-                              >
-                                <div className="overflow-hidden">
-                                  <div className="pt-2.5 pr-6">
-                                    <SmartMarkdown content={dayItem.desc} className="text-sm text-stone-600 leading-relaxed font-light" />
+                                {isLeft && (
+                                  <span
+                                    aria-hidden="true"
+                                    className="md:hidden absolute -left-[6px] top-4 w-2.5 h-2.5 rotate-45 bg-white border-b border-l border-stone-200"
+                                  />
+                                )}
+                                <button
+                                  id={headerId}
+                                  type="button"
+                                  aria-expanded={isExpanded}
+                                  aria-controls={panelId}
+                                  onClick={() => toggleItineraryDay(idx)}
+                                  className="w-full flex items-center justify-between gap-3 text-left p-4 cursor-pointer rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500"
+                                >
+                                  <div className="min-w-0">
+                                    <span className="md:hidden text-[11px] text-amber-700 font-bold uppercase tracking-[0.15em] block mb-0.5">
+                                      Day {dayItem.day}
+                                    </span>
+                                    <h4 className="font-display text-sm sm:text-base text-stone-900 group-hover:text-amber-700 transition-colors leading-snug">
+                                      {dayItem.title}
+                                    </h4>
+                                    <span className="text-[11px] text-stone-400 font-medium block mt-0.5">
+                                      Day {dayItem.day}
+                                    </span>
+                                  </div>
+                                  <ChevronDown
+                                    className={`w-4 h-4 text-stone-400 shrink-0 transition-transform duration-300 ease-out ${
+                                      isExpanded ? 'rotate-180 text-amber-700' : '-rotate-90'
+                                    }`}
+                                    aria-hidden="true"
+                                  />
+                                </button>
+                                <div
+                                  id={panelId}
+                                  role="region"
+                                  aria-labelledby={headerId}
+                                  aria-hidden={!isExpanded}
+                                  inert={!isExpanded}
+                                  className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out ${
+                                    isExpanded ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+                                  }`}
+                                >
+                                  <div className="overflow-hidden">
+                                    <div className="px-4 pb-4 pt-1 border-t border-stone-100">
+                                      <SmartMarkdown content={dayItem.desc} className="text-sm text-stone-600 leading-relaxed font-light" />
+                                    </div>
                                   </div>
                                 </div>
                               </div>
-                            </div>
-                          </div>
-                        )
-                      })}
-                    </div>
+                            )
+
+                            return (
+                              <div
+                                key={idx}
+                                className="relative grid grid-cols-1 md:grid-cols-[1fr_2.5rem_1fr] items-start group"
+                              >
+                                {/* Mobile dot on left spine */}
+                                <div
+                                  aria-hidden="true"
+                                  className={`md:hidden absolute left-[5px] top-4 w-3.5 h-3.5 rounded-full border-2 border-white shadow-xs transition-all duration-300 z-10 ${
+                                    isExpanded
+                                      ? 'bg-amber-600 scale-110'
+                                      : 'bg-amber-500 group-hover:scale-110'
+                                  }`}
+                                />
+
+                                {/* Left Column (desktop) */}
+                                <div
+                                  className={`pl-9 md:pl-0 ${
+                                    isLeft
+                                      ? 'md:pr-2'
+                                      : 'hidden md:flex md:justify-end md:pr-2 md:pt-3'
+                                  }`}
+                                >
+                                  {isLeft ? dayCard : (
+                                    <span className="text-xs font-semibold text-stone-500 tabular-nums">
+                                      Day {dayItem.day}
+                                    </span>
+                                  )}
+                                </div>
+
+                                {/* Center Spine Dot (desktop) */}
+                                <div className="hidden md:flex justify-center pt-3.5 relative z-10">
+                                  <div
+                                    aria-hidden="true"
+                                    className={`w-3.5 h-3.5 rounded-full border-2 border-white shadow-xs transition-all duration-300 ${
+                                      isExpanded
+                                        ? 'bg-amber-600 scale-125'
+                                        : 'bg-amber-500 group-hover:scale-110'
+                                    }`}
+                                  />
+                                </div>
+
+                                {/* Right Column */}
+                                <div
+                                  className={`pl-9 md:pl-0 ${
+                                    !isLeft
+                                      ? 'md:pl-2'
+                                      : 'hidden md:flex md:justify-start md:pl-2 md:pt-3'
+                                  }`}
+                                >
+                                  {!isLeft ? dayCard : (
+                                    <span className="text-xs font-semibold text-stone-500 tabular-nums">
+                                      Day {dayItem.day}
+                                    </span>
+                                  )}
+                                </div>
+                              </div>
+                            )
+                          })}
+                        </div>
+                      </div>
+                    )}
                   </div>
                 )}
 
