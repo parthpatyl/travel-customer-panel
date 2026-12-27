@@ -621,6 +621,19 @@ export default function PackageDetail({ pkg, onBook, settings = {}, onBack }) {
             <div className="bg-white border border-stone-200/80 rounded-2xl p-6 md:p-8 shadow-sm">
               <h2 className="font-display text-xl text-stone-900 mb-3 tracking-tight">Overview</h2>
               <SmartMarkdown content={pkg.description} className="text-sm text-stone-600 leading-relaxed font-light" />
+              {Array.isArray(pkg.cities) && pkg.cities.length > 0 && (
+                <div className="flex flex-wrap gap-2 mt-4 pt-4 border-t border-stone-100" data-testid="package-city-capsules">
+                  {pkg.cities.map((city) => (
+                    <span
+                      key={city}
+                      className="inline-flex items-center gap-1.5 px-3 py-1 bg-stone-100 text-stone-700 border border-stone-200/80 rounded-full text-xs font-medium"
+                    >
+                      <MapPin className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                      <span>{city}</span>
+                    </span>
+                  ))}
+                </div>
+              )}
             </div>
 
             {/* Highlights Accordion (matches Overview/Itinerary white card style, collapsed by default) */}
