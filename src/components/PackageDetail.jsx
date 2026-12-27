@@ -749,18 +749,28 @@ export default function PackageDetail({ pkg, onBook, settings = {}, onBack }) {
                                 {/* Dot on left line tracker */}
                                 <div
                                   aria-hidden="true"
-                                  className={`absolute left-[5px] top-4 w-3.5 h-3.5 rounded-full border-2 border-white shadow-xs transition-all duration-300 z-10 ${
+                                  className={`absolute left-[5px] top-4 w-3.5 h-3.5 rounded-full border-2 border-white shadow-xs transition-all duration-300 ease-out motion-reduce:transition-none z-10 ${
                                     isExpanded
-                                      ? 'bg-amber-600 scale-125'
-                                      : 'bg-amber-500 group-hover:scale-110'
+                                      ? 'bg-amber-600 scale-125 ring-4 ring-amber-500/20'
+                                      : 'bg-amber-500 group-hover:scale-110 group-hover:ring-4 group-hover:ring-amber-500/10'
                                   }`}
                                 />
 
                                 {/* Day card on right side with left pointer arrow */}
-                                <div className="relative bg-white border border-stone-200 hover:border-amber-300/80 rounded-xl shadow-2xs transition-colors">
+                                <div
+                                  className={`relative bg-white border rounded-xl transition-all duration-300 ease-out motion-reduce:transition-none ${
+                                    isExpanded
+                                      ? 'border-amber-300 shadow-md ring-1 ring-amber-500/10'
+                                      : 'border-stone-200 hover:border-amber-300/80 shadow-2xs hover:shadow-sm'
+                                  }`}
+                                >
                                   <span
                                     aria-hidden="true"
-                                    className="absolute -left-[6px] top-4 w-2.5 h-2.5 rotate-45 bg-white border-b border-l border-stone-200 group-hover:border-amber-300/80 transition-colors"
+                                    className={`absolute -left-[6px] top-4 w-2.5 h-2.5 rotate-45 bg-white border-b border-l transition-colors duration-300 ease-out ${
+                                      isExpanded
+                                        ? 'border-amber-300'
+                                        : 'border-stone-200 group-hover:border-amber-300/80'
+                                    }`}
                                   />
                                   <button
                                     id={headerId}
@@ -774,13 +784,17 @@ export default function PackageDetail({ pkg, onBook, settings = {}, onBack }) {
                                       <span className="text-[11px] text-amber-700 font-bold uppercase tracking-[0.15em] block mb-0.5">
                                         Day {dayItem.day}
                                       </span>
-                                      <h4 className="font-display text-sm sm:text-base text-stone-900 group-hover:text-amber-700 transition-colors leading-snug">
+                                      <h4
+                                        className={`font-display text-sm sm:text-base transition-colors duration-200 leading-snug ${
+                                          isExpanded ? 'text-amber-800' : 'text-stone-900 group-hover:text-amber-700'
+                                        }`}
+                                      >
                                         {dayItem.title}
                                       </h4>
                                     </div>
                                     <ChevronDown
-                                      className={`w-4 h-4 text-stone-400 shrink-0 transition-transform duration-300 ease-out ${
-                                        isExpanded ? 'rotate-180 text-amber-700' : '-rotate-90'
+                                      className={`w-4 h-4 shrink-0 transition-transform duration-300 ease-out motion-reduce:transition-none ${
+                                        isExpanded ? 'rotate-180 text-amber-700' : '-rotate-90 text-stone-400 group-hover:text-amber-600'
                                       }`}
                                       aria-hidden="true"
                                     />
@@ -791,12 +805,16 @@ export default function PackageDetail({ pkg, onBook, settings = {}, onBack }) {
                                     aria-labelledby={headerId}
                                     aria-hidden={!isExpanded}
                                     inert={!isExpanded}
-                                    className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out ${
+                                    className={`grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
                                       isExpanded ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
                                     }`}
                                   >
                                     <div className="overflow-hidden">
-                                      <div className="px-4 pb-4 pt-1 border-t border-stone-100">
+                                      <div
+                                        className={`px-4 pb-4 pt-2 border-t border-stone-100 transition-transform duration-300 ease-out motion-reduce:transition-none ${
+                                          isExpanded ? 'translate-y-0' : '-translate-y-1.5'
+                                        }`}
+                                      >
                                         <SmartMarkdown content={dayItem.desc} className="text-sm text-stone-600 leading-relaxed font-light" />
                                       </div>
                                     </div>
