@@ -601,7 +601,7 @@ export default function DestinationsPage({ packages = [], onViewPackage, initial
                       {pkg.name}
                     </h3>
 
-                    {(pkg.region || pkg.duration) && (
+                    {(pkg.region || pkg.duration || pkg.year) && (
                       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-stone-600 font-medium mb-4">
                         {pkg.region && (
                           <span className="inline-flex items-center gap-1.5 min-w-0">
@@ -613,6 +613,11 @@ export default function DestinationsPage({ packages = [], onViewPackage, initial
                           <span className="inline-flex items-center gap-1.5 shrink-0">
                             <Clock className="w-3.5 h-3.5 text-stone-400 shrink-0" strokeWidth={1.75} />
                             <span>{pkg.duration}</span>
+                          </span>
+                        )}
+                        {pkg.year && (
+                          <span className="inline-flex items-center px-2 py-0.5 bg-amber-50 text-amber-800 border border-amber-200/80 rounded-full text-[11px] font-semibold shrink-0">
+                            {pkg.year}
                           </span>
                         )}
                       </div>

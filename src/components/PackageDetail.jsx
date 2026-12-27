@@ -608,6 +608,11 @@ export default function PackageDetail({ pkg, onBook, settings = {}, onBack }) {
                 Best in {pkg.bestMonth}
               </span>
             )}
+            {pkg.year && (
+              <span className="px-2.5 py-1 bg-stone-800/90 text-amber-300 border border-amber-500/40 text-xs font-bold uppercase tracking-[0.15em] rounded-full">
+                {pkg.year}
+              </span>
+            )}
           </div>
         </div>
       </div>
