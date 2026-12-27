@@ -127,10 +127,19 @@ export default function LuxuryExperiences({ onViewPackage, onBook }) {
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-stone-950/30 via-transparent to-transparent" />
-                  {pkg.ctaBadge && (
-                    <span className="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-amber-700/90 text-white text-xs font-semibold uppercase tracking-wider">
-                      {pkg.ctaBadge}
-                    </span>
+                  {(pkg.year || pkg.ctaBadge) && (
+                    <div className="absolute top-3 left-3 z-10 flex flex-wrap items-center gap-1.5">
+                      {pkg.year && (
+                        <span className="px-2.5 py-0.5 rounded-full bg-stone-900/85 backdrop-blur-sm text-amber-300 border border-amber-500/40 text-xs font-bold uppercase tracking-wider">
+                          {pkg.year}
+                        </span>
+                      )}
+                      {pkg.ctaBadge && (
+                        <span className="px-2.5 py-0.5 rounded-full bg-amber-700/90 text-white text-xs font-semibold uppercase tracking-wider">
+                          {pkg.ctaBadge}
+                        </span>
+                      )}
+                    </div>
                   )}
                   {spotsLeft <= 3 && (
                     <span className="absolute top-3 right-3 px-2.5 py-0.5 rounded-full bg-rose-600 text-white text-xs font-bold uppercase tracking-wider">
@@ -140,13 +149,8 @@ export default function LuxuryExperiences({ onViewPackage, onBook }) {
                 </div>
                 <div className="p-5 flex flex-col flex-grow">
                   <div>
-                    <div className="flex items-center justify-between gap-2 text-xs font-semibold tracking-[0.15em] text-amber-700 uppercase mb-2">
-                      <span>{pkg.region} · {pkg.duration}</span>
-                      {pkg.year && (
-                        <span className="px-2 py-0.5 bg-amber-50 text-amber-800 border border-amber-200/80 rounded-full text-[10px] font-bold tracking-wider">
-                          {pkg.year}
-                        </span>
-                      )}
+                    <div className="text-xs font-semibold tracking-[0.15em] text-amber-700 uppercase mb-2">
+                      {pkg.region} · {pkg.duration}
                     </div>
                     <h3 className="text-[15px] font-semibold text-stone-900 group-hover:text-amber-700 transition-colors leading-snug mb-2 font-display tracking-tight">
                       {pkg.name}

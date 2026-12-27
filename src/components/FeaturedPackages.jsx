@@ -68,7 +68,7 @@ export default function FeaturedPackages({ packages = [], onViewPackage, setting
                 className="animate-fade-in-up group cursor-pointer flex flex-col h-full rounded-2xl border border-stone-300 hover:border-stone-400 overflow-hidden transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-500"
                 style={{ animationDelay: `${index * 80 + 200}ms` }}
               >
-                {/* Clean overlay-free flush 4:3 Image */}
+                {/* Clean flush 4:3 Image — optional year badge top-left */}
                 <div className="relative aspect-[4/3] w-full overflow-hidden shrink-0 bg-stone-100">
                   <OptimizedImage
                     src={pkg.cardImage}
@@ -77,6 +77,11 @@ export default function FeaturedPackages({ packages = [], onViewPackage, setting
                     sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
                     className="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-700"
                   />
+                  {pkg.year && (
+                    <span className="absolute top-3 left-3 z-10 px-2.5 py-0.5 rounded-full bg-stone-900/85 backdrop-blur-sm text-amber-300 border border-amber-500/40 text-[11px] font-bold uppercase tracking-wider shadow-xs">
+                      {pkg.year}
+                    </span>
+                  )}
                 </div>
 
                 {/* Minimal Card Body */}
@@ -85,7 +90,7 @@ export default function FeaturedPackages({ packages = [], onViewPackage, setting
                     {pkg.name}
                   </h3>
 
-                  {(pkg.region || pkg.duration || pkg.year) && (
+                  {(pkg.region || pkg.duration) && (
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-stone-600 font-medium mb-4">
                       {pkg.region && (
                         <span className="inline-flex items-center gap-1.5 min-w-0">
@@ -97,11 +102,6 @@ export default function FeaturedPackages({ packages = [], onViewPackage, setting
                         <span className="inline-flex items-center gap-1.5 shrink-0">
                           <Clock className="w-3.5 h-3.5 text-stone-400 shrink-0" strokeWidth={1.75} />
                           <span>{pkg.duration}</span>
-                        </span>
-                      )}
-                      {pkg.year && (
-                        <span className="inline-flex items-center px-2 py-0.5 bg-amber-50 text-amber-800 border border-amber-200/80 rounded-full text-[11px] font-semibold shrink-0">
-                          {pkg.year}
                         </span>
                       )}
                     </div>
