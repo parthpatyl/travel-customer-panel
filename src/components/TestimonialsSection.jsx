@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { Star, ChevronLeft, ChevronRight, X, BadgeCheck } from 'lucide-react'
 import { DEFAULT_FALLBACK_IMAGE } from '../utils/image'
 import OptimizedImage from './OptimizedImage'
+import ReviewVideoCarousel from './ReviewVideoCarousel'
 
 const DEFAULT_AVATAR = 'data:image/svg+xml,' + encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#e4d5c5" rx="50"/><circle cx="50" cy="38" r="18" fill="#d4c4b5"/><path d="M20 80c0-18 13-32 30-32s30 14 30 32" fill="#d4c4b5"/></svg>'
@@ -89,6 +90,7 @@ export default function TestimonialsSection({ testimonials = [], onNavigate }) {
               Share Your Journey
             </button>
           )}
+          <ReviewVideoCarousel />
         </div>
       </section>
     )
@@ -243,6 +245,10 @@ export default function TestimonialsSection({ testimonials = [], onNavigate }) {
             </button>
           </div>
         )}
+      </div>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <ReviewVideoCarousel />
       </div>
 
       {/* Lightbox Modal */}
