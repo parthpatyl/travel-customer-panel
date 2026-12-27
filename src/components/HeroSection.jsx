@@ -29,17 +29,29 @@ export default function HeroSection({ onExplore, onBook, heroSettings }) {
 
   const slides = customImages
 
+  const isVideoMode = heroSettings?.mediaType === 'video' && Boolean(heroSettings?.videoUrl?.trim())
+  const rawVideoUrl = heroSettings?.videoUrl?.trim() || ''
+  const posterUrl = getImgUrl(heroSettings?.videoPoster) || '/assets/hero-tropical.webp'
+
   const [currentSlide, setCurrentSlide] = useState(0)
   const [isPaused, setIsPaused] = useState(false)
+  const [videoError, setVideoError] = useState(false)
+  const [prevVideoUrl, setPrevVideoUrl] = useState(rawVideoUrl)
+  if (rawVideoUrl !== prevVideoUrl) {
+    setPrevVideoUrl(rawVideoUrl)
+    setVideoError(false)
+  }
+
+  const prefersReducedMotion = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
   // Auto-advance hero carousel every 5 seconds (paused on hover)
   useEffect(() => {
-    if (isPaused || slides.length <= 1) return
+    if (isVideoMode || isPaused || slides.length <= 1) return
     const timer = setInterval(() => {
       setCurrentSlide(prev => (prev + 1) % slides.length)
     }, 5000)
     return () => clearInterval(timer)
-  }, [isPaused, slides.length])
+  }, [isVideoMode, isPaused, slides.length])
 
   const titleMain = heroSettings?.titleMain ?? 'Kraft your perfect'
   const titleItalic = heroSettings?.titleItalic ?? 'journey.'
@@ -63,33 +75,64 @@ export default function HeroSection({ onExplore, onBook, heroSettings }) {
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
     >
-      {/* Background Image Carousel with Crossfade */}
+      {/* Background Media: Ambient Video or Image Carousel */}
       <div className="absolute inset-0">
-        {slides.map((slide, idx) => {
-          const isActive = idx === currentSlide
-          return (
-            <div
-              key={idx}
-              className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
-                isActive ? 'opacity-100 z-0' : 'opacity-0 -z-10 pointer-events-none'
-              }`}
-            >
-              <OptimizedImage
-                src={slide.url}
-                fallback="/assets/hero-tropical.webp"
-                alt={slide.caption || 'Luxury travel destination'}
-                width={1920}
-                quality={85}
-                sizes="100vw"
-                className="w-full h-full object-cover scale-100 transform transition-transform duration-10000 ease-out"
-                fetchPriority={idx === 0 ? 'high' : 'auto'}
-                loading={idx === 0 ? 'eager' : 'lazy'}
-                decoding={idx === 0 ? 'sync' : 'async'}
-                disablePlaceholder={idx === 0}
-              />
-            </div>
+        {isVideoMode ? (
+          !videoError && !prefersReducedMotion ? (
+            <video
+              key={rawVideoUrl}
+              src={rawVideoUrl}
+              poster={posterUrl}
+              autoPlay
+              muted
+              loop
+              playsInline
+              onError={() => setVideoError(true)}
+              aria-hidden="true"
+              className="w-full h-full object-cover"
+            />
+          ) : (
+            <OptimizedImage
+              src={posterUrl}
+              fallback="/assets/hero-tropical.webp"
+              alt="Luxury travel destination"
+              width={1920}
+              quality={85}
+              sizes="100vw"
+              className="w-full h-full object-cover"
+              fetchPriority="high"
+              loading="eager"
+              decoding="sync"
+              disablePlaceholder
+            />
           )
-        })}
+        ) : (
+          slides.map((slide, idx) => {
+            const isActive = idx === currentSlide
+            return (
+              <div
+                key={idx}
+                className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
+                  isActive ? 'opacity-100 z-0' : 'opacity-0 -z-10 pointer-events-none'
+                }`}
+              >
+                <OptimizedImage
+                  src={slide.url}
+                  fallback="/assets/hero-tropical.webp"
+                  alt={slide.caption || 'Luxury travel destination'}
+                  width={1920}
+                  quality={85}
+                  sizes="100vw"
+                  className="w-full h-full object-cover scale-100 transform transition-transform duration-10000 ease-out"
+                  fetchPriority={idx === 0 ? 'high' : 'auto'}
+                  loading={idx === 0 ? 'eager' : 'lazy'}
+                  decoding={idx === 0 ? 'sync' : 'async'}
+                  disablePlaceholder={idx === 0}
+                />
+              </div>
+            )
+          })
+        )}
         <div className="absolute inset-0 bg-gradient-to-b from-stone-950/75 via-stone-950/45 to-stone-950/85 z-10" />
         <div className="absolute inset-0 bg-gradient-to-r from-stone-950/45 via-transparent to-stone-950/35 z-10" />
       </div>
@@ -144,7 +187,7 @@ export default function HeroSection({ onExplore, onBook, heroSettings }) {
         </div>
 
         {/* Carousel Indicators / Navigation Dots — positioned below all elements */}
-        {slides.length > 1 && (
+        {!isVideoMode && slides.length > 1 && (
           <div className="flex items-center justify-center gap-2 mt-8">
             {slides.map((_, dotIdx) => (
               <button
