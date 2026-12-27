@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { formatCurrency, formatDurationDisplay } from '../utils/currency'
+import { formatCurrency, formatDurationDisplay, getDiscountInfo } from '../utils/currency'
 import { API_URL, getImgUrl, DEFAULT_HERO_IMAGE } from '../utils/image'
 import OptimizedImage from './OptimizedImage'
 import {
@@ -1036,15 +1036,28 @@ export default function PackageDetail({ pkg, onBook, settings = {}, onBack }) {
                       </div>
                     ) : (
                       <div className="flex flex-wrap items-center justify-between gap-2 min-w-0">
-                        {unitPrice > 0 ? (
-                          <div>
-                            <div className="flex items-baseline gap-1.5">
-                              <span className="font-display text-3xl text-stone-900 tabular-nums">{formatCurrency(unitPrice, pkgCurrency)}</span>
-                              <span className="text-xs text-stone-400 font-medium">{pkgCurrency}</span>
+                        {unitPrice > 0 ? (() => {
+                          const discount = getDiscountInfo(unitPrice, pkg?.compareAtPrice)
+                          return (
+                            <div>
+                              <div className="flex flex-wrap items-baseline gap-2">
+                                <span className="font-display text-3xl text-stone-900 tabular-nums">{formatCurrency(unitPrice, pkgCurrency)}</span>
+                                <span className="text-xs text-stone-400 font-medium">{pkgCurrency}</span>
+                                {discount.hasDiscount && (
+                                  <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                                    <span className="text-sm font-medium text-stone-400 line-through">
+                                      {formatCurrency(discount.compareAtPrice, pkgCurrency)}
+                                    </span>
+                                    <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold tracking-wide">
+                                      {discount.discountPercent}% OFF
+                                    </span>
+                                  </span>
+                                )}
+                              </div>
+                              <span className="text-[11px] font-semibold text-red-600 tracking-wide block mt-0.5">per person + 5% GST + 2% TCS</span>
                             </div>
-                            <span className="text-[11px] font-semibold text-red-600 tracking-wide block mt-0.5">per person + 5% GST + 2% TCS</span>
-                          </div>
-                        ) : (
+                          )
+                        })() : (
                           <div className="min-h-[2.75rem]" aria-hidden="true" />
                         )}
                         {/* Icons next to the price */}

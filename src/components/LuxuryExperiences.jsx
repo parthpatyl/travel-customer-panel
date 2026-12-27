@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { ArrowRight, Sparkles, Search } from 'lucide-react'
-import { formatCurrency } from '../utils/currency'
+import { formatCurrency, getDiscountInfo } from '../utils/currency'
 import { API_URL } from '../utils/image'
 import OptimizedImage from './OptimizedImage'
 import Markdown from 'react-markdown'
@@ -167,12 +167,28 @@ export default function LuxuryExperiences({ onViewPackage, onBook }) {
                   </div>
                   <div className="flex items-center justify-between pt-4 mt-auto border-t border-stone-100">
                     <div>
-                      {Number(pkg.price ?? pkg.basePrice) > 0 ? (
-                        <>
-                          <span className="text-xs text-stone-400 font-semibold uppercase tracking-wider block">From</span>
-                          <span className="text-lg font-semibold text-stone-900 tabular-nums">{formatCurrency(pkg.price ?? pkg.basePrice, pkg.currency)}</span>
-                        </>
-                      ) : (
+                      {Number(pkg.price ?? pkg.basePrice) > 0 ? (() => {
+                        const livePrice = pkg.price ?? pkg.basePrice
+                        const discount = !pkg.isBespoke ? getDiscountInfo(livePrice, pkg.compareAtPrice) : { hasDiscount: false }
+                        return (
+                          <>
+                            <span className="text-xs text-stone-400 font-semibold uppercase tracking-wider block">From</span>
+                            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 tabular-nums">
+                              <span className="text-lg font-semibold text-stone-900">{formatCurrency(livePrice, pkg.currency)}</span>
+                              {discount.hasDiscount && (
+                                <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                                  <span className="text-xs font-medium text-stone-400 line-through">
+                                    {formatCurrency(discount.compareAtPrice, pkg.currency)}
+                                  </span>
+                                  <span className="px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold tracking-wide">
+                                    {discount.discountPercent}% OFF
+                                  </span>
+                                </span>
+                              )}
+                            </div>
+                          </>
+                        )
+                      })() : (
                         <div className="min-h-[2rem]" aria-hidden="true" />
                       )}
                     </div>

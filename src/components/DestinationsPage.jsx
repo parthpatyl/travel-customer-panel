@@ -628,6 +628,7 @@ export default function DestinationsPage({ packages = [], onViewPackage, initial
                       <div className="min-w-0">
                         <InlineCurrencyPrice
                           amount={rawPrice}
+                          compareAtPrice={pkg.compareAtPrice}
                           currency={pkg.currency}
                           isBespoke={Boolean(pkg.isBespoke)}
                           fallbackText={pkg.isBespoke ? 'Custom Quote' : 'On Request'}

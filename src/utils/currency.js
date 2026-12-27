@@ -52,6 +52,23 @@ export function formatCurrency(price, currency = 'INR', options = {}) {
 }
 
 /**
+ * Computes strikethrough compare-at discount metadata when compareAtPrice > price > 0.
+ */
+export function getDiscountInfo(price, compareAtPrice) {
+  const p = Number(price);
+  const c = Number(compareAtPrice);
+  if (!Number.isFinite(p) || p <= 0 || !Number.isFinite(c) || c <= p) {
+    return { hasDiscount: false, compareAtPrice: null, discountPercent: 0 };
+  }
+  const discountPercent = Math.round(((c - p) / c) * 100);
+  return {
+    hasDiscount: discountPercent > 0,
+    compareAtPrice: c,
+    discountPercent,
+  };
+}
+
+/**
  * Formats a numeric price to INR string with Indian locale formatting (lakhs/crores).
  *
  * @param {number} price - The price value (already in INR)
