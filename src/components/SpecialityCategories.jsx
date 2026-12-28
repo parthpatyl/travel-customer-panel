@@ -123,6 +123,16 @@ export default function SpecialityCategories({ packages = [], onSelectCategory }
     return counts
   }, [categories, packages])
 
+  const orderedCategories = useMemo(() => {
+    return categories
+      .filter((cat) => cat.isActive !== false)
+      .sort((a, b) => {
+        const hasA = (categoryCounts[a.id] ?? 0) > 0 ? 1 : 0
+        const hasB = (categoryCounts[b.id] ?? 0) > 0 ? 1 : 0
+        return hasB - hasA
+      })
+  }, [categories, categoryCounts])
+
   return (
     <section className="relative z-10 py-4 sm:py-5 bg-[#F1F2F4] border-t border-stone-200/60 overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -143,7 +153,7 @@ export default function SpecialityCategories({ packages = [], onSelectCategory }
 
         {/* ── Responsive Card Grid Layout with Photographic Backgrounds ── */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5 sm:gap-4 lg:gap-5">
-          {categories.filter((cat) => cat.isActive !== false).map((cat, idx) => {
+          {orderedCategories.map((cat, idx) => {
             const count = categoryCounts[cat.id]
             const imgSrc = cat.imageUrl || ''
 

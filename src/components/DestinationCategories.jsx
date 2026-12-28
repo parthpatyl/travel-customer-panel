@@ -63,6 +63,14 @@ export default function DestinationCategories({ onExplore, packages = [] }) {
     return map
   }, [destinations, packages])
 
+  const orderedDestinations = useMemo(() => {
+    return [...destinations].sort((a, b) => {
+      const hasA = (liveCounts[a.id || a.name] ?? 0) > 0 ? 1 : 0
+      const hasB = (liveCounts[b.id || b.name] ?? 0) > 0 ? 1 : 0
+      return hasB - hasA
+    })
+  }, [destinations, liveCounts])
+
   const checkScroll = () => {
     const el = scrollRef.current
     if (!el) return
@@ -78,9 +86,9 @@ export default function DestinationCategories({ onExplore, packages = [] }) {
     checkScroll()
     window.addEventListener('resize', checkScroll)
     return () => window.removeEventListener('resize', checkScroll)
-  }, [destinations])
+  }, [orderedDestinations])
 
-  if (destinations.length === 0) return null
+  if (orderedDestinations.length === 0) return null
 
   return (
     <section className="relative z-10 py-4 sm:py-5 bg-[#F1F2F4] overflow-hidden" aria-label="Explore destinations">
@@ -125,7 +133,7 @@ export default function DestinationCategories({ onExplore, packages = [] }) {
             style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
           >
             <div className="flex w-fit min-w-full justify-center gap-3 sm:gap-3.5">
-              {destinations.map((dest, index) => {
+              {orderedDestinations.map((dest, index) => {
                 const key = dest.id || dest.name
                 const dynamicCount = liveCounts[key] ?? 0
                 const fallback = dest.fallback || REGION_FALLBACKS[dest.region?.toLowerCase()] || REGION_FALLBACKS.europe
