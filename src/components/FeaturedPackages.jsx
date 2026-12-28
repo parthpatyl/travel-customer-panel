@@ -108,14 +108,14 @@ export default function FeaturedPackages({ packages = [], onViewPackage, setting
                   )}
 
                   {/* Price & Outlined Details Pill Footer */}
-                  <div className="flex items-end justify-between gap-3 mt-auto pt-3.5 border-t border-stone-200">
+                  <div className="flex flex-col items-stretch gap-3 mt-auto pt-3.5 border-t border-stone-200">
                     <div className="min-w-0">
                       <InlineCurrencyPrice
                         amount={rawPrice}
                         compareAtPrice={pkg.compareAtPrice}
                         currency={pkg.currency}
                         isBespoke={Boolean(pkg.isBespoke)}
-                        fallbackText={pkg.isBespoke ? 'Custom Quote' : 'On Request'}
+                        fallbackText={pkg.isBespoke ? 'Custom Quote' : 'Price on Request'}
                       />
                       {hasNumericPrice && (
                         <span className="block text-[11px] text-stone-500 font-normal mt-0.5 leading-snug">
@@ -123,7 +123,7 @@ export default function FeaturedPackages({ packages = [], onViewPackage, setting
                         </span>
                       )}
                     </div>
-                    <span className="inline-flex items-center gap-1 px-4 py-2 rounded-full border border-amber-500 text-amber-600 bg-transparent group-hover:bg-amber-500 group-hover:text-white text-xs font-semibold transition-colors duration-200 shrink-0 whitespace-nowrap">
+                    <span className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-full border border-amber-500 text-amber-600 bg-transparent group-hover:bg-amber-500 group-hover:text-white text-xs font-semibold transition-colors duration-200 whitespace-nowrap">
                       <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={2} />
                       Details
                     </span>

@@ -165,22 +165,22 @@ export default function LuxuryExperiences({ onViewPackage, onBook }) {
                       </div>
                     )}
                   </div>
-                  <div className="flex items-center justify-between pt-4 mt-auto border-t border-stone-100">
-                    <div>
+                  <div className="flex flex-col items-stretch gap-3 pt-4 mt-auto border-t border-stone-100">
+                    <div className="min-w-0">
                       {Number(pkg.price ?? pkg.basePrice) > 0 ? (() => {
                         const livePrice = pkg.price ?? pkg.basePrice
                         const discount = !pkg.isBespoke ? getDiscountInfo(livePrice, pkg.compareAtPrice) : { hasDiscount: false }
                         return (
                           <>
                             <span className="text-xs text-stone-400 font-semibold uppercase tracking-wider block">From</span>
-                            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 tabular-nums">
+                            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 tabular-nums">
                               <span className="text-lg font-semibold text-stone-900">{formatCurrency(livePrice, pkg.currency)}</span>
                               {discount.hasDiscount && (
-                                <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-                                  <span className="text-xs font-medium text-stone-400 line-through">
+                                <span className="inline-flex flex-wrap items-center gap-1.5">
+                                  <span className="text-xs font-medium text-stone-400 line-through whitespace-nowrap">
                                     {formatCurrency(discount.compareAtPrice, pkg.currency)}
                                   </span>
-                                  <span className="px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold tracking-wide">
+                                  <span className="px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold tracking-wide whitespace-nowrap">
                                     {discount.discountPercent}% OFF
                                   </span>
                                 </span>
@@ -189,10 +189,10 @@ export default function LuxuryExperiences({ onViewPackage, onBook }) {
                           </>
                         )
                       })() : (
-                        <div className="min-h-[2rem]" aria-hidden="true" />
+                        <span className="text-sm font-semibold text-stone-700">Price on Request</span>
                       )}
                     </div>
-                    <span className="text-stone-700 group-hover:text-amber-700 text-xs font-semibold transition-colors flex items-center gap-1.5">
+                    <span className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-full border border-stone-200 text-stone-700 group-hover:border-amber-500 group-hover:bg-amber-500 group-hover:text-white text-xs font-semibold transition-colors duration-200">
                       Explore
                       <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform duration-300" />
                     </span>
