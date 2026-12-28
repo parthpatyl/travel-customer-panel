@@ -300,10 +300,10 @@ export default function Navbar({ activePage, onNavigate, settings = {} }) {
               {/* Book Now Button (shifted here from navigation row) */}
               <button
                 onClick={() => handleNav('booking')}
-                className="flex items-center gap-1.5 px-4 py-1.5 bg-amber-500 hover:bg-amber-400 text-stone-900 rounded-full text-xs font-bold shadow-md shadow-black/20 transition-all hover:scale-105 border border-amber-400/30 cursor-pointer"
+                className="flex items-center gap-1.5 px-4 py-1.5 bg-amber-500 hover:bg-amber-400 text-white rounded-full text-xs font-bold shadow-md shadow-black/20 transition-all hover:scale-105 border border-amber-400/30 cursor-pointer"
                 aria-label="Book Now"
               >
-                <CalendarDays className="w-3.5 h-3.5 text-stone-900" />
+                <CalendarDays className="w-3.5 h-3.5 text-white" />
                 <span>Book Now</span>
               </button>
             </div>
