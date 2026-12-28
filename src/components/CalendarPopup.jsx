@@ -183,7 +183,7 @@ export default function CalendarPopup({
     <div
       ref={ref}
       onMouseLeave={() => setHoveredDate('')}
-      className="absolute top-full mt-2 left-0 z-50 bg-white border border-stone-200 rounded-2xl shadow-xl p-4 w-[295px] animate-fade-in"
+      className="absolute top-full mt-2 left-0 z-50 bg-white border border-stone-200 rounded-2xl shadow-xl p-4 w-[295px] max-w-[calc(100vw-2rem)] animate-fade-in"
     >
       {/* Step prompt banner */}
       {isEndDateLocked ? (

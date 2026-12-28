@@ -333,14 +333,14 @@ export default function Navbar({ activePage, onNavigate, settings = {} }) {
             <div className="flex items-center gap-1.5">
               <button
                 onClick={() => handleNav('booking')}
-                className="p-2 rounded-xl text-amber-400 hover:bg-white/10 transition-all"
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-amber-400 hover:bg-white/10 transition-all"
                 aria-label="Book your trip"
               >
                 <CalendarDays className="w-5 h-5" />
               </button>
               <button
                 onClick={() => setMobileOpen(!mobileOpen)}
-                className="p-2 rounded-xl text-stone-200 hover:bg-white/10 transition-all"
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-stone-200 hover:bg-white/10 transition-all"
                 aria-label="Toggle menu"
               >
                 {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}

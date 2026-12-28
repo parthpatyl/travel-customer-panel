@@ -1385,46 +1385,46 @@ export default function PackageDetail({ pkg, onBook, settings = {}, onBack }) {
                                 {guestCount} {guestCount === 1 ? 'Guest' : 'Guests'}
                               </span>
                             </div>
-                            <div className="grid grid-cols-2 gap-2">
-                              <div className="flex items-center justify-between border border-stone-200 rounded-xl bg-stone-50 overflow-hidden px-2 py-1">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                              <div className="flex items-center justify-between border border-stone-200 rounded-xl bg-stone-50 overflow-hidden px-2.5 py-1.5 min-h-[44px]">
                                 <span className="text-[11px] font-semibold text-stone-600">Adults</span>
                                 <div className="flex items-center">
                                   <button
                                     type="button"
                                     aria-label="Decrease adults"
                                     onClick={() => setAdults(Math.max(1, adults - 1))}
-                                    className="w-6 h-6 text-stone-600 hover:bg-stone-200 rounded-md text-xs font-bold cursor-pointer"
+                                    className="w-8 h-8 text-stone-600 hover:bg-stone-200 rounded-md text-xs font-bold cursor-pointer"
                                   >
                                     -
                                   </button>
-                                  <span className="w-5 text-center text-xs font-bold text-stone-900 tabular-nums">{adults}</span>
+                                  <span className="w-6 text-center text-xs font-bold text-stone-900 tabular-nums">{adults}</span>
                                   <button
                                     type="button"
                                     aria-label="Increase adults"
                                     onClick={() => setAdults(Math.min(20 - children, adults + 1))}
-                                    className="w-6 h-6 text-stone-600 hover:bg-stone-200 rounded-md text-xs font-bold cursor-pointer"
+                                    className="w-8 h-8 text-stone-600 hover:bg-stone-200 rounded-md text-xs font-bold cursor-pointer"
                                   >
                                     +
                                   </button>
                                 </div>
                               </div>
-                              <div className="flex items-center justify-between border border-stone-200 rounded-xl bg-stone-50 overflow-hidden px-2 py-1">
+                              <div className="flex items-center justify-between border border-stone-200 rounded-xl bg-stone-50 overflow-hidden px-2.5 py-1.5 min-h-[44px]">
                                 <span className="text-[11px] font-semibold text-stone-600">Children</span>
                                 <div className="flex items-center">
                                   <button
                                     type="button"
                                     aria-label="Decrease children"
                                     onClick={() => setChildren(Math.max(0, children - 1))}
-                                    className="w-6 h-6 text-stone-600 hover:bg-stone-200 rounded-md text-xs font-bold cursor-pointer"
+                                    className="w-8 h-8 text-stone-600 hover:bg-stone-200 rounded-md text-xs font-bold cursor-pointer"
                                   >
                                     -
                                   </button>
-                                  <span className="w-5 text-center text-xs font-bold text-stone-900 tabular-nums">{children}</span>
+                                  <span className="w-6 text-center text-xs font-bold text-stone-900 tabular-nums">{children}</span>
                                   <button
                                     type="button"
                                     aria-label="Increase children"
                                     onClick={() => setChildren(Math.min(20 - adults, children + 1))}
-                                    className="w-6 h-6 text-stone-600 hover:bg-stone-200 rounded-md text-xs font-bold cursor-pointer"
+                                    className="w-8 h-8 text-stone-600 hover:bg-stone-200 rounded-md text-xs font-bold cursor-pointer"
                                   >
                                     +
                                   </button>
@@ -1488,7 +1488,7 @@ export default function PackageDetail({ pkg, onBook, settings = {}, onBack }) {
                 <h4 className="text-xs font-semibold text-stone-900 uppercase tracking-[0.15em] mb-3 flex items-center gap-2">
                   <span aria-hidden>🌤️</span> Monthly Weather — {weather.locationLabel || weather.city || weather._country}
                 </h4>
-                <div className="grid grid-cols-4 gap-1.5">
+                <div className="grid grid-cols-3 sm:grid-cols-4 gap-1.5">
                   {weather.months.map((m) => {
                     const currentMonth = new Date().toLocaleString('en', { month: 'short' })
                     const isCurrentMonth = m.month === currentMonth
@@ -1561,7 +1561,7 @@ export default function PackageDetail({ pkg, onBook, settings = {}, onBack }) {
 
       {/* Share Toast Banner */}
       {shareToast && (
-        <div className="fixed bottom-6 right-6 z-50 bg-stone-900 text-white px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-3 border border-stone-700 animate-fade-in-up">
+        <div className="fixed bottom-4 left-4 right-4 sm:bottom-6 sm:left-auto sm:right-6 z-50 sm:max-w-md bg-stone-900 text-white px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-3 border border-stone-700 animate-fade-in-up">
           <CheckCheck className="w-5 h-5 text-emerald-400 shrink-0" />
           <span className="text-xs font-medium">{shareToast}</span>
         </div>
@@ -1629,7 +1629,7 @@ export default function PackageDetail({ pkg, onBook, settings = {}, onBack }) {
                 </button>
               </div>
 
-              <div className="grid grid-cols-2 gap-3 pt-1">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                 <a
                   href={`https://api.whatsapp.com/send?text=${encodeURIComponent(formattedShareText)}`}
                   target="_blank"

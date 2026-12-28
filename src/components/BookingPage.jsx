@@ -141,7 +141,7 @@ function ToastBanner({ toast, onDismiss }) {
     <div
       role={isError ? 'alert' : 'status'}
       aria-live={isError ? 'assertive' : 'polite'}
-      className="fixed top-16 lg:top-28 right-4 z-50 max-w-sm animate-fade-in"
+      className="fixed top-16 lg:top-28 left-4 right-4 sm:left-auto sm:right-4 z-50 sm:max-w-sm animate-fade-in"
     >
       <div
         className={`px-4 py-3 rounded-xl shadow-xl flex items-center gap-2.5 text-white ${

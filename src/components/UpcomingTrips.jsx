@@ -604,7 +604,7 @@ export default function UpcomingTrips({ onBook, onViewPackage }) {
       {toast && (
         <div
           role="alert"
-          className="fixed bottom-6 right-6 z-50 flex items-center gap-2 rounded-xl bg-rose-600 px-5 py-3 text-white shadow-lg"
+          className="fixed bottom-4 left-4 right-4 sm:bottom-6 sm:left-auto sm:right-6 z-50 sm:max-w-md flex items-center gap-2 rounded-xl bg-rose-600 px-5 py-3 text-white shadow-lg"
         >
           <span className="text-sm font-medium">{toast}</span>
         </div>

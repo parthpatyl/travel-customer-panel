@@ -169,16 +169,16 @@ export default function HeroSection({ onExplore, onBook, heroSettings }) {
         </div>
 
         {/* Floating Stats — clear of the categories strip below */}
-        <div className="grid grid-cols-3 gap-3 sm:gap-6 max-w-3xl mx-auto pt-7 border-t border-white/15">
+        <div className="grid grid-cols-3 gap-2 sm:gap-6 max-w-3xl mx-auto pt-7 border-t border-white/15">
           {displayStats.map((stat, i) => {
             const IconComponent = iconMap[stat.icon] || Compass
             return (
-              <div key={i} className="text-center flex flex-col items-center">
-                <IconComponent className="w-5 h-5 text-amber-300 mb-2.5" />
-                <span className="text-2xl sm:text-3xl lg:text-4xl font-display text-white tracking-tight">
+              <div key={i} className="text-center flex flex-col items-center min-w-0">
+                <IconComponent className="w-4 h-4 sm:w-5 sm:h-5 text-amber-300 mb-2 sm:mb-2.5" />
+                <span className="text-xl sm:text-3xl lg:text-4xl font-display text-white tracking-tight">
                   {stat.value}
                 </span>
-                <p className="text-xs sm:text-xs text-white/70 font-medium mt-1 uppercase tracking-[0.15em]">
+                <p className="text-[10px] sm:text-xs text-white/70 font-medium mt-1 uppercase tracking-[0.08em] sm:tracking-[0.15em]">
                   {stat.label}
                 </p>
               </div>
