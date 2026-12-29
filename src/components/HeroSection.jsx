@@ -29,7 +29,7 @@ export default function HeroSection({ onExplore, onBook, heroSettings }) {
 
   const slides = customImages
 
-  const isVideoMode = heroSettings?.mediaType === 'video' && Boolean(heroSettings?.videoUrl?.trim())
+  const isVideoMode = (heroSettings?.mediaType === 'video' || !heroSettings?.mediaType) && Boolean(heroSettings?.videoUrl?.trim())
   const rawVideoUrl = heroSettings?.videoUrl?.trim() || ''
   const posterUrl = getImgUrl(heroSettings?.videoPoster) || '/assets/hero-tropical.webp'
 
@@ -41,8 +41,6 @@ export default function HeroSection({ onExplore, onBook, heroSettings }) {
     setPrevVideoUrl(rawVideoUrl)
     setVideoError(false)
   }
-
-  const prefersReducedMotion = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
   // Auto-advance hero carousel every 5 seconds (paused on hover)
   useEffect(() => {
@@ -78,7 +76,7 @@ export default function HeroSection({ onExplore, onBook, heroSettings }) {
       {/* Background Media: Ambient Video or Image Carousel */}
       <div className="absolute inset-0">
         {isVideoMode ? (
-          !videoError && !prefersReducedMotion ? (
+          !videoError ? (
             <video
               key={rawVideoUrl}
               src={rawVideoUrl}
