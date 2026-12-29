@@ -4,6 +4,7 @@ import HeroSection from './components/HeroSection'
 import FeaturedPackages from './components/FeaturedPackages'
 import TestimonialsSection from './components/TestimonialsSection'
 import Footer from './components/Footer'
+import FloatingWhatsApp from './components/FloatingWhatsApp'
 import DestinationCategories from './components/DestinationCategories'
 import UpcomingTrips from './components/UpcomingTrips'
 import SpecialityCategories from './components/SpecialityCategories'
@@ -655,6 +656,9 @@ function App() {
 
       {/* Footer Branding & Links */}
       <Footer onNavigate={(page) => navigate(page)} settings={settings} />
+
+      {/* Floating WhatsApp Island */}
+      <FloatingWhatsApp settings={settings} />
     </div>
   )
 }
