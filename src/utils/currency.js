@@ -180,12 +180,12 @@ export function formatDurationDisplay(duration, itinerary = [], explicitDays = n
 }
 
 /**
- * Formats the per-person tax subtitle displayed beneath card prices.
+ * Formats the starting-price and tax subtitle displayed beneath card prices.
  */
 export function getPerPersonTaxLabel(taxRate, taxInclusive = true) {
   const rate = Number(taxRate);
   if (Number.isFinite(rate) && rate > 0) {
-    return taxInclusive ? 'per person incl. taxes' : `per person + ${rate}% GST`;
+    return taxInclusive ? 'Price starting from incl. taxes' : `Price starting from + ${rate}% GST`;
   }
-  return 'per person';
+  return 'Price starting from';
 }

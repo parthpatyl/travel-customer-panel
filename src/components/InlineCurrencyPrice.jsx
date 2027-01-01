@@ -14,7 +14,7 @@ export default function InlineCurrencyPrice({
 }) {
   const num = Number(amount)
   const hasPrice = !isBespoke && Number.isFinite(num) && num > 0
-  if (!isBespoke && !hasPrice) {
+  if (!hasPrice) {
     return (
       <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 tabular-nums">
         <span className="text-base font-semibold tracking-tight text-stone-700 leading-tight">
@@ -23,11 +23,8 @@ export default function InlineCurrencyPrice({
       </div>
     )
   }
-  const primaryText = isBespoke
-    ? fallbackText
-    : formatCurrency(num, currency)
-
-  const discount = !isBespoke ? getDiscountInfo(num, compareAtPrice) : { hasDiscount: false }
+  const primaryText = formatCurrency(num, currency)
+  const discount = getDiscountInfo(num, compareAtPrice)
 
   return (
     <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 tabular-nums">

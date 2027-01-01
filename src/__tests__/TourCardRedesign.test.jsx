@@ -51,7 +51,7 @@ describe('Luxury Travel Card Redesign (Card 1 & Card 2)', () => {
     const primaryPrice = screen.getByText('$1,590')
     expect(primaryPrice).toBeInTheDocument()
     expect(primaryPrice).toHaveClass('text-2xl')
-    expect(screen.getByText('per person + 5% GST')).toBeInTheDocument()
+    expect(screen.getByText('Price starting from + 5% GST')).toBeInTheDocument()
     expect(screen.getByText('Details')).toBeInTheDocument()
 
     // Removed overview, highlights, bestMonth, and overlays
@@ -191,7 +191,7 @@ describe('Luxury Travel Card Redesign (Card 1 & Card 2)', () => {
     expect(screen.getByText('19 Jun')).toBeInTheDocument()
     expect(screen.getByText('8 Days / 7 Nights')).toBeInTheDocument()
     expect(screen.getByText('$1,590')).toBeInTheDocument()
-    expect(screen.getByText('per person incl. taxes')).toBeInTheDocument()
+    expect(screen.getByText('Price starting from incl. taxes')).toBeInTheDocument()
     const detailsPill = screen.getByText('Details')
     expect(detailsPill).toHaveClass('border', 'border-amber-500', 'text-amber-600', 'bg-transparent')
     expect(detailsPill.parentElement).toHaveClass('border-t', 'border-stone-200')
@@ -334,7 +334,7 @@ describe('Luxury Travel Card Redesign (Card 1 & Card 2)', () => {
     expect(soldOutBtn).toBeDisabled()
     expect(soldOutBtn).toHaveClass('border', 'border-stone-300', 'text-stone-400', 'bg-transparent')
     expect(screen.queryByText('Guaranteed Departure')).not.toBeInTheDocument()
-    expect(screen.getByText('per person')).toBeInTheDocument()
+    expect(screen.getByText('Price starting from')).toBeInTheDocument()
   })
 
   it('DestinationCategories renders full-bleed portrait cards with bottom-left white name and no heading or bottom link', async () => {
@@ -461,7 +461,7 @@ describe('Luxury Travel Card Redesign (Card 1 & Card 2)', () => {
     expect(within(card).getByText('Kyoto Temples & Mount Fuji')).toBeInTheDocument()
     expect(within(card).getByText('Asia')).toBeInTheDocument()
     expect(within(card).getByText('7 Days / 6 Nights')).toBeInTheDocument()
-    expect(within(card).getByText('per person + 5% GST')).toBeInTheDocument()
+    expect(within(card).getByText('Price starting from + 5% GST')).toBeInTheDocument()
     const detailsPill = within(card).getByText('Details')
     expect(detailsPill).toHaveClass('border', 'border-amber-500', 'text-amber-600', 'bg-transparent')
 
