@@ -1054,7 +1054,7 @@ export default function PackageDetail({ pkg, onBook, settings = {}, onBack }) {
                                   </span>
                                 )}
                               </div>
-                              <span className="text-[11px] font-semibold text-red-600 tracking-wide block mt-0.5">Price starting from + 5% GST + 2% TCS</span>
+                              <span className="text-[11px] font-semibold text-red-600 tracking-wide block mt-0.5">per person + 5% GST + 2% TCS</span>
                             </div>
                           )
                         })() : (
