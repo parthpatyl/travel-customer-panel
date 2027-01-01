@@ -986,7 +986,7 @@ export default function PackageDetail({ pkg, onBook, settings = {}, onBack }) {
                 className="w-full px-6 py-4 flex items-center justify-between gap-3 text-left hover:bg-stone-50/70 transition-colors cursor-pointer"
               >
                 <span className="text-xs text-stone-700 font-bold uppercase tracking-[0.15em]">
-                  {pkg.isBespoke ? 'Pricing & Details' : 'Price Per Person'}
+                  {pkg.isBespoke ? 'Pricing & Details' : 'Price Starting From'}
                 </span>
                 <ChevronDown
                   className={`w-4 h-4 text-stone-500 shrink-0 transition-transform duration-300 ${
@@ -1054,7 +1054,7 @@ export default function PackageDetail({ pkg, onBook, settings = {}, onBack }) {
                                   </span>
                                 )}
                               </div>
-                              <span className="text-[11px] font-semibold text-red-600 tracking-wide block mt-0.5">per person + 5% GST + 2% TCS</span>
+                              <span className="text-[11px] font-semibold text-red-600 tracking-wide block mt-0.5">Price starting from + 5% GST + 2% TCS</span>
                             </div>
                           )
                         })() : (
